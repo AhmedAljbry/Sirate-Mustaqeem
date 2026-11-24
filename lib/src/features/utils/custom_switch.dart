@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../core/util/constants.dart';
@@ -7,10 +7,7 @@ class CustomSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  CustomSwitch({
-    required this.value,
-    required this.onChanged,
-  });
+  CustomSwitch({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -30,18 +27,20 @@ class CustomSwitch extends StatelessWidget {
               : Theme.of(context).colorScheme.surface,
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 4.0.w,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 4.0.w),
           child: AnimatedAlign(
             duration: kAnimationDuration,
             curve: kAnimationCurve,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             child: Container(
               width: 24.0.w,
               height: 24.0.w,
-              decoration:
-                  BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
             ),
           ),
         ),

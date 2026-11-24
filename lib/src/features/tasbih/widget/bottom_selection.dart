@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 
 import '../../../core/util/constants.dart';
 import '../../../core/util/model/tasbih.dart';
@@ -41,48 +43,45 @@ class _BottomSelectionState extends State<BottomSelection> {
     return Container(
       padding: kCardPadding,
       decoration: ShapeDecoration(
-        shape: RoundedRectangleBorder(
-          borderRadius: kBottomSheetBorderRadius,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: kBottomSheetBorderRadius),
         color: Theme.of(context).scaffoldBackgroundColor,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          LocalizedText(
             'Actions:',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  color: Theme.of(context).primaryColor,
-                  fontWeight: FontWeight.bold,
-                ),
+              color: Theme.of(context).primaryColor,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          SizedBox(
-            height: 24.h,
-          ),
+          SizedBox(height: 24.h),
           GestureDetector(
             onTap: () async {
               await showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: kBottomSheetBorderRadius,
-                  ),
-                  builder: (context) {
-                    return DetailDialog(
-                      title: 'Edit Tasbih',
-                      nameController: nameController,
-                      counterController: counterController,
-                      submitFunction: () async {
-                        await editTasbih(
-                          context,
-                          widget.tasbih,
-                          nameController,
-                          counterController,
-                        );
-                      },
-                    );
-                  });
+                context: context,
+                isScrollControlled: true,
+                shape: RoundedRectangleBorder(
+                  borderRadius: kBottomSheetBorderRadius,
+                ),
+                builder: (context) {
+                  return DetailDialog(
+                    title: 'Edit Tasbih',
+                    nameController: nameController,
+                    counterController: counterController,
+                    submitFunction: () async {
+                      await editTasbih(
+                        context,
+                        widget.tasbih,
+                        nameController,
+                        counterController,
+                      );
+                    },
+                  );
+                },
+              );
               Navigator.of(context).pop();
             },
             child: Row(
@@ -91,18 +90,16 @@ class _BottomSelectionState extends State<BottomSelection> {
                 SvgPicture.asset(
                   'assets/images/tasbih_icon/svg/edit.svg',
                   width: 24.w,
-                  color: Theme.of(context).textTheme.bodyLarge!.color,
+                  colorFilter: svgColorFilter(
+                    Theme.of(context).textTheme.bodyLarge!.color,
+                  ),
                 ),
-                SizedBox(
-                  width: 8.w,
-                ),
-                Text('Edit'),
+                SizedBox(width: 8.w),
+                LocalizedText('Edit'),
               ],
             ),
           ),
-          SizedBox(
-            height: 32.h,
-          ),
+          SizedBox(height: 32.h),
           GestureDetector(
             onTap: () async {
               await copyTasbih(context, widget.tasbih);
@@ -113,18 +110,16 @@ class _BottomSelectionState extends State<BottomSelection> {
                 SvgPicture.asset(
                   'assets/images/tasbih_icon/svg/copy.svg',
                   width: 24.w,
-                  color: Theme.of(context).textTheme.bodyLarge!.color,
+                  colorFilter: svgColorFilter(
+                    Theme.of(context).textTheme.bodyLarge!.color,
+                  ),
                 ),
-                SizedBox(
-                  width: 8.w,
-                ),
-                Text('Copy'),
+                SizedBox(width: 8.w),
+                LocalizedText('Copy'),
               ],
             ),
           ),
-          SizedBox(
-            height: 32.h,
-          ),
+          SizedBox(height: 32.h),
           GestureDetector(
             onTap: () async {
               await deleteTasbih(context, widget.tasbih);
@@ -135,20 +130,16 @@ class _BottomSelectionState extends State<BottomSelection> {
                 SvgPicture.asset(
                   'assets/images/tasbih_icon/svg/delete.svg',
                   width: 24.w,
-                  color: Theme.of(context).textTheme.bodyLarge!.color,
+                  colorFilter: svgColorFilter(
+                    Theme.of(context).textTheme.bodyLarge!.color,
+                  ),
                 ),
-                SizedBox(
-                  width: 8.w,
-                ),
-                Text(
-                  'Delete',
-                ),
+                SizedBox(width: 8.w),
+                LocalizedText('Delete'),
               ],
             ),
           ),
-          SizedBox(
-            height: 16.h,
-          ),
+          SizedBox(height: 16.h),
         ],
       ),
     );

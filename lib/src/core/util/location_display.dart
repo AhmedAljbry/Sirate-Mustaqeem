@@ -19,7 +19,8 @@ bool looksLikeCoordinates(String s) {
 String cityCountryFromPlacemark(Placemark? p) {
   if (p == null) return '';
 
-  String? city = _nonEmpty(p.locality) ??
+  String? city =
+      _nonEmpty(p.locality) ??
       _nonEmpty(p.subAdministrativeArea) ??
       _nonEmpty(p.administrativeArea);
 

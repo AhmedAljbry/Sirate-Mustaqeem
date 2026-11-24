@@ -39,200 +39,222 @@ String _defaultTranslationFontForMode(String mode) {
 
 class QuranThemeBloc extends HydratedBloc<QuranThemeEvent, QuranThemeState> {
   QuranThemeBloc()
-      : super(
-          QuranThemeState(
-            quranType: 'Normal',
-            showTranslation: true,
-            translationMode: 'English (Clear Quran)',
-            quranFontSize: 24,
-            quranFontFamily: 'Uthman',
-            translationFontSize: 16,
-            translationFontFamily: 'Poppins',
-            qcfScrollDirection: 'Vertical',
-            audioEdition: 'ar.alafasy',
-            audioBitrate: 128,
-          ),
-        ) {
+    : super(
+        QuranThemeState(
+          quranType: 'Normal',
+          showTranslation: true,
+          translationMode: 'English (Clear Quran)',
+          quranFontSize: 24,
+          quranFontFamily: 'Uthman',
+          translationFontSize: 16,
+          translationFontFamily: 'Poppins',
+          qcfScrollDirection: 'Vertical',
+          audioEdition: 'ar.alafasy',
+          audioBitrate: 128,
+        ),
+      ) {
     on<QuranThemeEvent>((event, emit) async {
       if (event is SetQuranType) {
-        emit(QuranThemeState(
-          quranType: event.type,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: event.type == 'QCF' ? 'qcf' : 'Uthman',
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: event.type,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: event.type == 'QCF' ? 'qcf' : 'Uthman',
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is ShowTranslation) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: event.show,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: event.show,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is SwitchTranslationMode) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: event.mode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: _defaultTranslationFontForMode(event.mode),
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: event.mode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: _defaultTranslationFontForMode(event.mode),
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is SetAudioEdition) {
         final matched = findQuranAudioById(event.edition);
         final bitrate = matched?.quality ?? state.audioBitrate;
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: event.edition,
-          audioBitrate: bitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: event.edition,
+            audioBitrate: bitrate,
+          ),
+        );
       }
       if (event is SetAudioBitrate) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: event.bitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: event.bitrate,
+          ),
+        );
       }
       if (event is AddQuranFontSize) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize + 1,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize + 1,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is ReduceQuranFontSize) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize - 1,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize - 1,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is SetQuranFontFamily) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: event.family,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: event.family,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is AddTranslationFontSize) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize + 1,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize + 1,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is ReduceTranslationFontSize) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize - 1,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize - 1,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is SetTranslationFontFamily) {
         final safeFontFamily = state.translationMode == 'Urdu'
             ? 'Jameel'
             : event.family;
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: safeFontFamily,
-          qcfScrollDirection: state.qcfScrollDirection,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: safeFontFamily,
+            qcfScrollDirection: state.qcfScrollDirection,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
       if (event is SetQcfScrollDirection) {
-        emit(QuranThemeState(
-          quranType: state.quranType,
-          showTranslation: state.showTranslation,
-          translationMode: state.translationMode,
-          quranFontSize: state.quranFontSize,
-          quranFontFamily: state.quranFontFamily,
-          translationFontSize: state.translationFontSize,
-          translationFontFamily: state.translationFontFamily,
-          qcfScrollDirection: event.direction,
-          audioEdition: state.audioEdition,
-          audioBitrate: state.audioBitrate,
-        ));
+        emit(
+          QuranThemeState(
+            quranType: state.quranType,
+            showTranslation: state.showTranslation,
+            translationMode: state.translationMode,
+            quranFontSize: state.quranFontSize,
+            quranFontFamily: state.quranFontFamily,
+            translationFontSize: state.translationFontSize,
+            translationFontFamily: state.translationFontFamily,
+            qcfScrollDirection: event.direction,
+            audioEdition: state.audioEdition,
+            audioBitrate: state.audioBitrate,
+          ),
+        );
       }
     });
   }
 
-  Stream<QuranThemeState> mapEventToState(
-    QuranThemeEvent event,
-  ) async* {}
+  Stream<QuranThemeState> mapEventToState(QuranThemeEvent event) async* {}
 
   @override
   QuranThemeState? fromJson(Map<String, dynamic> json) {
@@ -242,8 +264,8 @@ class QuranThemeBloc extends HydratedBloc<QuranThemeEvent, QuranThemeState> {
       final safeFamily = mode == 'Urdu'
           ? 'Jameel'
           : (savedFamily.isEmpty
-              ? _defaultTranslationFontForMode(mode)
-              : savedFamily);
+                ? _defaultTranslationFontForMode(mode)
+                : savedFamily);
 
       return QuranThemeState(
         quranType: json['quranType']?.toString() ?? 'Normal',

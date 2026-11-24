@@ -1,5 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart'
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart'
     show Theme, Colors, BorderRadius, BoxDecoration, Divider, LinearGradient;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -38,7 +39,7 @@ class AyatCard extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 12.w),
-              Text(
+              LocalizedText(
                 'Quran Ayat of the Day',
                 style: TextStyle(
                   fontSize: 17.sp,
@@ -54,21 +55,19 @@ class AyatCard extends StatelessWidget {
             padding: EdgeInsets.all(20.w),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
                 colors: [
                   primaryColor.withValues(alpha: 0.1),
                   primaryColor.withValues(alpha: 0.05),
                 ],
               ),
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(
-                color: primaryColor.withValues(alpha: 0.2),
-              ),
+              border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
             ),
             child: Column(
               children: [
-                Text(
+                LocalizedText(
                   randomVerse.verse,
                   style: TextStyle(
                     fontFamily: GoogleFonts.zain().fontFamily,
@@ -79,12 +78,9 @@ class AyatCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 12.h),
-                Divider(
-                  color: primaryColor.withValues(alpha: 0.3),
-                  height: 1,
-                ),
+                Divider(color: primaryColor.withValues(alpha: 0.3), height: 1),
                 SizedBox(height: 12.h),
-                Text(
+                LocalizedText(
                   randomVerse.translation,
                   style: TextStyle(
                     fontSize: 14.sp,
@@ -94,7 +90,7 @@ class AyatCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 12.h),
-                Text(
+                LocalizedText(
                   'Surah ${quran.getSurahName(randomVerse.surahNumber)} - Ayah ${randomVerse.verseNumber}',
                   style: TextStyle(
                     fontSize: 13.sp,

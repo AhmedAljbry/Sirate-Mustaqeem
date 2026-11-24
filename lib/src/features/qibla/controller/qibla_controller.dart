@@ -16,9 +16,9 @@
 ///
 import 'dart:math' show sin, cos, atan2, pi;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:motion_sensors/motion_sensors.dart';
+import 'package:dchs_motion_sensors/dchs_motion_sensors.dart';
 import 'package:vector_math/vector_math.dart' show radians;
 
 import '../blocs/angle_bloc/angle_bloc.dart';
@@ -67,9 +67,7 @@ void updateEvent(MagnetometerEvent event, BuildContext context) {
   {
     events.add(event);
 
-    BlocProvider.of<AngleBloc>(context).add(
-      SetMagnetometerValue(events),
-    );
+    BlocProvider.of<AngleBloc>(context).add(SetMagnetometerValue(events));
     if (count <= window) {
       count++;
     }
@@ -88,10 +86,7 @@ double getCompassAngle(List<MagnetometerEvent> events) {
   late double angleInRad;
 
   for (final MagnetometerEvent event in events) {
-    angleInRad = atan2(
-      event.x,
-      event.y,
-    );
+    angleInRad = atan2(event.x, event.y);
 
     anglesInRad.add(angleInRad);
   }
@@ -110,7 +105,8 @@ double getCompassAngle(List<MagnetometerEvent> events) {
     sum = anglesInRad.reduce((current, next) => current + next);
   } else {
     negRad = negRad.map((e) => e + 2 * pi).toList();
-    sum = negRad.reduce((current, next) => current + next) +
+    sum =
+        negRad.reduce((current, next) => current + next) +
         posRad.reduce((current, next) => current + next);
   }
 

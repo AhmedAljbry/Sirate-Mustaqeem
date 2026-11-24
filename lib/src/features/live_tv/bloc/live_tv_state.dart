@@ -11,14 +11,15 @@ class LiveTvState extends Equatable {
     required this.failure,
   });
 
-  const LiveTvState.initial() : this._(isLoading: false, channels: const [], failure: null);
-  const LiveTvState.loading() : this._(isLoading: true, channels: const [], failure: null);
+  const LiveTvState.initial()
+    : this._(isLoading: false, channels: const [], failure: null);
+  const LiveTvState.loading()
+    : this._(isLoading: true, channels: const [], failure: null);
   const LiveTvState.loaded(List<LiveTvChannel> channels)
-      : this._(isLoading: false, channels: channels, failure: null);
+    : this._(isLoading: false, channels: channels, failure: null);
   const LiveTvState.failed(Failure failure)
-      : this._(isLoading: false, channels: const [], failure: failure);
+    : this._(isLoading: false, channels: const [], failure: failure);
 
   @override
   List<Object?> get props => [isLoading, channels, failure];
 }
-

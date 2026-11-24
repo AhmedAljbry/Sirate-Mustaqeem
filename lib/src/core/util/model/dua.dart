@@ -31,8 +31,11 @@ class Duas {
       );
     }
 
-    final List<String> surahs =
-        _duas.map((dua) => dua.surah).toList().toSet().toList();
+    final List<String> surahs = _duas
+        .map((dua) => dua.surah)
+        .toList()
+        .toSet()
+        .toList();
 
     for (final surah in surahs) {
       final List<Dua> filteredDua = [];

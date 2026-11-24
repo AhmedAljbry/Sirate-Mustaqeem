@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -17,9 +18,7 @@ class LiveTvScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => LiveTvBloc()..add(const FetchLiveTvChannels()),
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Live TV'),
-        ),
+        appBar: AppBar(title: const LocalizedText('Live TV')),
         body: SafeArea(
           child: Padding(
             padding: kPagePadding,
@@ -29,14 +28,11 @@ class LiveTvScreen extends StatelessWidget {
                   return const LoadingWidget();
                 }
                 if (state.failure != null) {
-                  return FailureWidget(
-                    state.failure!,
-                    () {
-                      BlocProvider.of<LiveTvBloc>(context)
-                          .add(const FetchLiveTvChannels());
-                    },
-                    withAppbar: true,
-                  );
+                  return FailureWidget(state.failure!, () {
+                    BlocProvider.of<LiveTvBloc>(
+                      context,
+                    ).add(const FetchLiveTvChannels());
+                  }, withAppbar: true);
                 }
 
                 return AlignedGridView.count(
@@ -51,7 +47,8 @@ class LiveTvScreen extends StatelessWidget {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) => LiveTvPlayerScreen(channel: channel),
+                            builder: (_) =>
+                                LiveTvPlayerScreen(channel: channel),
                           ),
                         );
                       },
@@ -68,10 +65,7 @@ class LiveTvScreen extends StatelessWidget {
 }
 
 class _ChannelCard extends StatelessWidget {
-  const _ChannelCard({
-    required this.title,
-    required this.onTap,
-  });
+  const _ChannelCard({required this.title, required this.onTap});
 
   final String title;
   final VoidCallback onTap;
@@ -96,8 +90,9 @@ class _ChannelCard extends StatelessWidget {
                   width: 46.w,
                   height: 46.w,
                   decoration: BoxDecoration(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: 0.14),
+                    color: Theme.of(
+                      context,
+                    ).primaryColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   child: Icon(
@@ -107,13 +102,13 @@ class _ChannelCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 12.h),
-                Text(
+                LocalizedText(
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 Row(
@@ -123,15 +118,15 @@ class _ChannelCard extends StatelessWidget {
                       color: Theme.of(context).primaryColor,
                     ),
                     SizedBox(width: 8.w),
-                    Text(
+                    LocalizedText(
                       'Watch',
                       style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                            color: Theme.of(context).primaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: Theme.of(context).primaryColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
-                )
+                ),
               ],
             ),
           ),
@@ -140,4 +135,3 @@ class _ChannelCard extends StatelessWidget {
     );
   }
 }
-

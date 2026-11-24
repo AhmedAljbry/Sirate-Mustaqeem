@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -14,31 +15,25 @@ class DuaScreen extends StatelessWidget {
     return BlocBuilder<DuaBloc, DuaState>(
       builder: (context, state) {
         return Scaffold(
-          appBar: AppBar(
-            title: Text('Dua'),
-          ),
+          appBar: AppBar(title: LocalizedText('Dua')),
           body: SafeArea(
             child: ListView.builder(
-                itemCount: state.duas.categorizedDuas.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: index == 0
-                        ? EdgeInsets.only(
-                            top: 16.h,
-                            bottom: 8.0.h,
-                          )
-                        : EdgeInsets.symmetric(
-                            vertical: 8.0.h,
-                          ),
-                    child: BlocProvider(
-                      create: (context) => DropdownBloc(),
-                      child: DuaCategoryCard(
-                        state.duas.categorizedDuasList[index],
-                        index + 1,
-                      ),
+              itemCount: state.duas.categorizedDuas.length,
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: index == 0
+                      ? EdgeInsets.only(top: 16.h, bottom: 8.0.h)
+                      : EdgeInsets.symmetric(vertical: 8.0.h),
+                  child: BlocProvider(
+                    create: (context) => DropdownBloc(),
+                    child: DuaCategoryCard(
+                      state.duas.categorizedDuasList[index],
+                      index + 1,
                     ),
-                  );
-                }),
+                  ),
+                );
+              },
+            ),
           ),
         );
       },

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -18,8 +18,6 @@ void notificationSwitchOnToggle(NotificationState state, BuildContext context) {
     } else if (state.status == PermissionStatus.restricted) {
       BlocProvider.of<TimingBloc>(context).add(PushNotification());
     }
-    BlocProvider.of<NotificationBloc>(context).add(
-      ToggleNotification(),
-    );
+    BlocProvider.of<NotificationBloc>(context).add(ToggleNotification());
   }
 }

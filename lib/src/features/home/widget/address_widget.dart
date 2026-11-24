@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,24 +13,26 @@ class AddressWidget extends StatelessWidget {
   void _onTap(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      shape: RoundedRectangleBorder(
-        borderRadius: kBottomSheetBorderRadius,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: kBottomSheetBorderRadius),
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
-            24.w, 20.h, 24.w, 24.h + MediaQuery.paddingOf(ctx).bottom),
+          24.w,
+          20.h,
+          24.w,
+          24.h + MediaQuery.paddingOf(ctx).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            LocalizedText(
               'Location',
-              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                ctx,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 12.h),
-            Text(
+            LocalizedText(
               'Prayer times use your saved location. To change it, update '
               'location permission and accuracy in your device settings.',
               style: Theme.of(ctx).textTheme.bodyMedium,
@@ -39,7 +42,7 @@ class AddressWidget extends StatelessWidget {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: const LocalizedText('OK'),
               ),
             ),
           ],
@@ -94,14 +97,12 @@ class AddressWidget extends StatelessWidget {
                         SizedBox(width: 8.w),
                         ConstrainedBox(
                           constraints: BoxConstraints(maxWidth: textMaxWidth),
-                          child: Text(
+                          child: LocalizedText(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.start,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w600,

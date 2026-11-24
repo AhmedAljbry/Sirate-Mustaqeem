@@ -20,10 +20,10 @@ class AzkarCategoriesState extends Equatable {
   });
 
   factory AzkarCategoriesState.initial() => const AzkarCategoriesState(
-        status: AzkarLoadStatus.initial,
-        language: Language.en,
-        categories: [],
-      );
+    status: AzkarLoadStatus.initial,
+    language: Language.en,
+    categories: [],
+  );
 
   AzkarCategoriesState copyWith({
     AzkarLoadStatus? status,
@@ -45,32 +45,35 @@ class AzkarCategoriesState extends Equatable {
 
 class AzkarCategoriesCubit extends Cubit<AzkarCategoriesState> {
   AzkarCategoriesCubit({AzkarRepository? repository})
-      : _repository = repository ?? AzkarRepository(),
-        super(AzkarCategoriesState.initial());
+    : _repository = repository ?? AzkarRepository(),
+      super(AzkarCategoriesState.initial());
 
   final AzkarRepository _repository;
 
   Future<void> load({Language? language}) async {
     final nextLanguage = language ?? state.language;
-    emit(state.copyWith(
-      status: AzkarLoadStatus.loading,
-      language: nextLanguage,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: AzkarLoadStatus.loading,
+        language: nextLanguage,
+        errorMessage: null,
+      ),
+    );
 
     try {
-      final categories =
-          await _repository.getCategories(language: nextLanguage);
-      emit(state.copyWith(
-        status: AzkarLoadStatus.loaded,
-        categories: categories,
-      ));
+      final categories = await _repository.getCategories(
+        language: nextLanguage,
+      );
+      emit(
+        state.copyWith(status: AzkarLoadStatus.loaded, categories: categories),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: AzkarLoadStatus.error,
-        errorMessage: 'Unable to load Azkars right now.',
-      ));
+      emit(
+        state.copyWith(
+          status: AzkarLoadStatus.error,
+          errorMessage: 'Unable to load Azkars right now.',
+        ),
+      );
     }
   }
 }
-

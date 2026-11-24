@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../bloc/tab/tab_bloc.dart';
 
 class SiratNavigationBar extends StatelessWidget {
@@ -12,101 +11,35 @@ class SiratNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<TabBloc, TabState>(
       builder: (context, state) {
-        return BottomNavigationBar(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          type: BottomNavigationBarType.fixed,
-          currentIndex: state.index,
-          onTap: (index) => BlocProvider.of<TabBloc>(context).add(
-            SetTab(index),
-          ),
-          selectedFontSize: Theme.of(context).textTheme.bodyMedium!.fontSize!,
-          unselectedFontSize: Theme.of(context).textTheme.bodyMedium!.fontSize!,
-          elevation: 0,
-          items: [
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/home_nfill.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .unselectedItemColor,
-                width: 24.sp,
-              ),
-              label: 'Home',
-              activeIcon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/home_nfill.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .selectedItemColor,
-                width: 24.sp,
-              ),
+        return NavigationBar(
+          selectedIndex: state.index,
+          onDestinationSelected: (index) =>
+              BlocProvider.of<TabBloc>(context).add(SetTab(index)),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: context.tr('Home'),
             ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/search.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .unselectedItemColor,
-                width: 24.sp,
-              ),
-              label: 'Search',
-              activeIcon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/search.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .selectedItemColor,
-                width: 24.sp,
-              ),
+            NavigationDestination(
+              icon: const Icon(Icons.menu_book_outlined),
+              selectedIcon: const Icon(Icons.menu_book_rounded),
+              label: context.tr('Quran'),
             ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/quran_nfill.svg',
-                width: 24.sp,
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .unselectedItemColor,
-              ),
-              label: 'Quran',
-              activeIcon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/quran_nfill.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .selectedItemColor,
-                width: 24.sp,
-              ),
+            NavigationDestination(
+              icon: const Icon(Icons.volunteer_activism_outlined),
+              selectedIcon: const Icon(Icons.volunteer_activism_rounded),
+              label: context.tr('My Worship'),
             ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/bookmark_nfill.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .unselectedItemColor,
-                width: 24.sp,
-              ),
-              label: 'Bookmark',
-              activeIcon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/bookmark_nfill.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .selectedItemColor,
-                width: 24.sp,
-              ),
+            NavigationDestination(
+              icon: const Icon(Icons.grid_view_outlined),
+              selectedIcon: const Icon(Icons.grid_view_rounded),
+              label: context.tr('Services'),
             ),
-            BottomNavigationBarItem(
-              icon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/setting_nfill.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .unselectedItemColor,
-                width: 24.sp,
-              ),
-              label: 'Setting',
-              activeIcon: SvgPicture.asset(
-                'assets/images/navigation_icon/svg/setting_nfill.svg',
-                color: Theme.of(context)
-                    .bottomNavigationBarTheme
-                    .selectedItemColor,
-                width: 24.sp,
-              ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings_rounded),
+              label: context.tr('Settings'),
             ),
           ],
         );

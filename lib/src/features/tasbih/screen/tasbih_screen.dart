@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 
 import '../../../core/util/bloc/tasbih/tasbih_bloc.dart';
 import '../../../core/util/constants.dart';
+import '../../../core/util/bloc/database/database_bloc.dart';
+import '../screen/tasbih_history_screen.dart';
 import '../controller/tasbih_controller.dart';
 import '../widget/detail_dialog.dart';
 import '../widget/tasbih_card.dart';
@@ -40,63 +44,68 @@ class _TasbihScreenState extends State<TasbihScreen> {
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(
-            title: Text('Tasbih'),
+            title: LocalizedText('Tasbih'),
             actions: [
+              IconButton(
+                tooltip: 'Tasbih history',
+                icon: const Icon(Icons.history),
+                onPressed: () {
+                  final database = context.read<DatabaseBloc>().db;
+                  if (database == null) return;
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => TasbihHistoryScreen(database: database),
+                    ),
+                  );
+                },
+              ),
               GestureDetector(
                 onTap: () async {
                   await showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: kBottomSheetBorderRadius,
-                      ),
-                      builder: (context) {
-                        return DetailDialog(
-                          title: 'Add New Tasbih',
-                          nameController: nameController,
-                          counterController: counterController,
-                          submitFunction: () async {
-                            await createTasbih(
-                              context,
-                              nameController,
-                              counterController,
-                            );
-                          },
-                        );
-                      });
+                    context: context,
+                    isScrollControlled: true,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: kBottomSheetBorderRadius,
+                    ),
+                    builder: (context) {
+                      return DetailDialog(
+                        title: 'Add New Tasbih',
+                        nameController: nameController,
+                        counterController: counterController,
+                        submitFunction: () async {
+                          await createTasbih(
+                            context,
+                            nameController,
+                            counterController,
+                          );
+                        },
+                      );
+                    },
+                  );
                 },
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: SvgPicture.asset(
                     'assets/images/tasbih_icon/svg/add.svg',
                     width: 24.w,
-                    color: kDarkTextColor,
+                    colorFilter: svgColorFilter(kDarkTextColor),
                   ),
                 ),
-              )
+              ),
             ],
           ),
           body: SafeArea(
             child: ListView.builder(
-                itemCount: state.tasbihs.tasbihs.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: index == 0
-                        ? EdgeInsets.only(
-                            top: 16.h,
-                            bottom: 8.0.h,
-                          )
-                        : EdgeInsets.symmetric(
-                            vertical: 8.0.h,
-                          ),
-                    child: TasbihCard(
-                      state.tasbihs.tasbihs[index],
-                      index + 1,
-                    ),
-                  );
-                }),
+              itemCount: state.tasbihs.tasbihs.length,
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: index == 0
+                      ? EdgeInsets.only(top: 16.h, bottom: 8.0.h)
+                      : EdgeInsets.symmetric(vertical: 8.0.h),
+                  child: TasbihCard(state.tasbihs.tasbihs[index], index + 1),
+                );
+              },
+            ),
           ),
         );
       },

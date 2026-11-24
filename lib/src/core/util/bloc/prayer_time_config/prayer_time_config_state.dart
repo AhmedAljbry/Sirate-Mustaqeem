@@ -28,11 +28,5 @@ class PrayerTimeConfigState extends Equatable {
   }
 
   @override
-  List<Object> get props => [
-        method,
-        school,
-        dayOffset,
-        hijriAdjustmentDays,
-      ];
+  List<Object> get props => [method, school, dayOffset, hijriAdjustmentDays];
 }
-

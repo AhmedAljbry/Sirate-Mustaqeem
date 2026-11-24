@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/util/constants.dart';
@@ -7,10 +8,7 @@ class ChangeFormatSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  ChangeFormatSwitch({
-    required this.value,
-    required this.onChanged,
-  });
+  ChangeFormatSwitch({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -34,35 +32,37 @@ class ChangeFormatSwitch extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 6.w),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [Text('12'), Text('24')],
+                  children: [LocalizedText('12'), LocalizedText('24')],
                 ),
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 4.0.w,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 4.0.w),
               child: AnimatedAlign(
                 duration: kAnimationDuration,
                 curve: kAnimationCurve,
-                alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+                alignment: value
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
                 child: Container(
                   width: 28.0.w,
                   height: 28.0.w,
                   decoration: BoxDecoration(
-                      shape: BoxShape.circle, color: Colors.white),
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                  ),
                   child: AnimatedSwitcher(
                     duration: kAnimationDuration,
                     switchInCurve: kAnimationCurve,
                     reverseDuration: Duration.zero,
                     child: value
-                        ? Text(
+                        ? LocalizedText(
                             '24',
                             style: TextStyle(
                               color: Theme.of(context).primaryColor,
                             ),
                           )
-                        : Text(
+                        : LocalizedText(
                             '12',
                             style: TextStyle(
                               color: Theme.of(context).primaryColor,

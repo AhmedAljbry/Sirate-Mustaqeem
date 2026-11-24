@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../routes/routes.dart';
 import '../../../core/util/bloc/location/location_bloc.dart';
@@ -13,9 +15,12 @@ class LocationPermissionScreen extends StatelessWidget {
   const LocationPermissionScreen({super.key});
 
   Future<void> _continue(BuildContext context) async {
-    Navigator.of(context).pushReplacementNamed(
-      RouteGenerator.notificationPermission,
-    );
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool('location_permission_prompt_dismissed', true);
+    if (!context.mounted) return;
+    Navigator.of(
+      context,
+    ).pushReplacementNamed(RouteGenerator.notificationPermission);
   }
 
   @override
@@ -28,36 +33,28 @@ class LocationPermissionScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 500.h,
-                  maxHeight: 0.5.sh,
-                ),
+                constraints: BoxConstraints(maxWidth: 500.h, maxHeight: 0.5.sh),
                 child: LottieBuilder.asset(
                   'assets/images/permission/lottie_json/location_permission.json',
                 ),
               ),
-              SizedBox(
-                height: 32.h,
-              ),
-              Text(
+              SizedBox(height: 32.h),
+              LocalizedText(
                 'Allow your location',
                 style: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              SizedBox(
-                height: 8.h,
-              ),
-              Text(
-                'We will need your location to provide you better experience.',
+              SizedBox(height: 8.h),
+              LocalizedText(
+                'Your location is used to calculate prayer times and point the Qibla. When prayer times are refreshed online, your coordinates are sent to the Aladhan prayer-times service.',
                 textAlign: TextAlign.center,
               ),
-              SizedBox(
-                height: 32.h,
-              ),
+              SizedBox(height: 32.h),
               CustomElevatedButton(
                 onPressed: () async {
                   final status = await Permission.location.request();
+                  if (!context.mounted) return;
                   if (status.isGranted) {
                     BlocProvider.of<LocationBloc>(context).add(InitLocation());
                   }
@@ -65,16 +62,12 @@ class LocationPermissionScreen extends StatelessWidget {
                 },
                 text: 'Sure, I like that',
               ),
-              SizedBox(
-                height: 8.h,
-              ),
+              SizedBox(height: 8.h),
               TextButton(
                 onPressed: () async {
                   await _continue(context);
                 },
-                child: Text(
-                  'Not now',
-                ),
+                child: LocalizedText('Not now'),
               ),
             ],
           ),

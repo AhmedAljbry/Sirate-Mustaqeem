@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../error/exceptions.dart';
 
@@ -7,32 +8,39 @@ class NetworkClient {
 
   NetworkClient(String baseUrl) {
     BaseOptions baseOptions = BaseOptions(
-        receiveTimeout: Duration(
-            seconds:
-                30), // db file size 15,665,152 byte minimum 5kbps 3133seconds
-        connectTimeout: Duration(seconds: 30),
-        baseUrl: baseUrl,
-        maxRedirects: 2);
+      receiveTimeout: Duration(
+        seconds: 30,
+      ), // db file size 15,665,152 byte minimum 5kbps 3133seconds
+      connectTimeout: Duration(seconds: 30),
+      baseUrl: baseUrl,
+      maxRedirects: 2,
+    );
     _dio = Dio(baseOptions);
-    // adding logging interceptor.
-    _dio.interceptors.add(LogInterceptor(
-        requestBody: false,
-        error: true,
-        request: true,
-        requestHeader: true,
-        responseBody: false,
-        responseHeader: true));
+    // Request URLs can contain precise location data. Keep diagnostics out of
+    // production logs, where device logs may be collected or shared.
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        LogInterceptor(
+          requestBody: false,
+          error: true,
+          request: true,
+          requestHeader: false,
+          responseBody: false,
+          responseHeader: false,
+        ),
+      );
+    }
   }
 
   // for HTTP.GET Request.
   Future<Response> get(String url, Map<String, Object> params) async {
     Response response;
     try {
-      response = await _dio.get(url,
-          queryParameters: params,
-          options: Options(
-            responseType: ResponseType.json,
-          ));
+      response = await _dio.get(
+        url,
+        queryParameters: params,
+        options: Options(responseType: ResponseType.json),
+      );
     } on DioException catch (e) {
       throw RemoteException(dioError: e.type);
     }
@@ -43,11 +51,11 @@ class NetworkClient {
   Future<Response> post(String url, Map<String, Object> params) async {
     Response response;
     try {
-      response = await _dio.post(url,
-          data: params,
-          options: Options(
-            responseType: ResponseType.json,
-          ));
+      response = await _dio.post(
+        url,
+        data: params,
+        options: Options(responseType: ResponseType.json),
+      );
     } on DioException catch (e) {
       throw RemoteException(dioError: e.type);
     }
@@ -58,11 +66,11 @@ class NetworkClient {
   Future<Response> patch(String url, Map<String, Object> params) async {
     Response response;
     try {
-      response = await _dio.patch(url,
-          data: params,
-          options: Options(
-            responseType: ResponseType.json,
-          ));
+      response = await _dio.patch(
+        url,
+        data: params,
+        options: Options(responseType: ResponseType.json),
+      );
     } on DioException catch (e) {
       throw RemoteException(dioError: e.type);
     }
@@ -70,8 +78,11 @@ class NetworkClient {
   }
 
   // for dwonload Request.
-  Future<Response> download(String url, String pathName,
-      void Function(int, int)? onReceiveProgress) async {
+  Future<Response> download(
+    String url,
+    String pathName,
+    void Function(int, int)? onReceiveProgress,
+  ) async {
     Response response;
     try {
       response = await _dio.download(

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
@@ -50,11 +51,11 @@ class _BookmarkContentState extends State<BookmarkContent> {
                         'assets/images/core/json/empty_bookmark.json',
                       ),
                     ),
-                    Text(
+                    LocalizedText(
                       'You have not favorited or bookmarked any Qurans, Tasbihs or Duas.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge,
-                    )
+                    ),
                   ],
                 ),
               ),

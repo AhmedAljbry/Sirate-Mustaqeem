@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../bloc/tab/tab_bloc.dart';
 import '../cubit/quran_cubit.dart';
 import '../cubit/quran_reading_cubit.dart';
+import '../cubit/quran_section_cubit.dart';
+import 'quran_audio_index_screen.dart';
+import 'quran_wird_screen.dart';
 import '../widget/quran_scaffold.dart';
 
 class QuranScreen extends StatefulWidget {
@@ -22,7 +26,6 @@ class _QuranScreenState extends State<QuranScreen> {
   @override
   void initState() {
     controller = PageController(initialPage: 0);
-
     super.initState();
   }
 
@@ -36,17 +39,48 @@ class _QuranScreenState extends State<QuranScreen> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (context) => TabBloc(controller),
-        ),
-        BlocProvider(
-          create: (context) => QuranCubit(widget.fromNav),
-        ),
-        BlocProvider(
-          create: (context) => QuranReadingCubit(),
-        ),
+        BlocProvider(create: (context) => TabBloc(controller)),
+        BlocProvider(create: (context) => QuranCubit(widget.fromNav)),
+        BlocProvider(create: (context) => QuranReadingCubit()),
       ],
-      child: QuranScaffold(),
+      child: BlocBuilder<QuranSectionCubit, int>(
+        builder: (context, selectedSection) => Scaffold(
+          body: IndexedStack(
+            index: selectedSection,
+            sizing: StackFit.expand,
+            children: const [
+              QuranScaffold(),
+              QuranWirdScreen(embedded: true),
+              QuranAudioIndexScreen(),
+            ],
+          ),
+          bottomNavigationBar: BottomNavigationBar(
+            type: BottomNavigationBarType.fixed,
+            currentIndex: selectedSection,
+            onTap: (index) => context.read<QuranSectionCubit>().select(index),
+            backgroundColor: const Color(0xFFF2F0E7),
+            selectedItemColor: const Color(0xFF3D7900),
+            unselectedItemColor: const Color(0xFF666666),
+            elevation: 0,
+            selectedFontSize: 12.sp,
+            unselectedFontSize: 12.sp,
+            items: [
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.list_rounded),
+                label: context.tr('Index'),
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.menu_book_rounded),
+                label: context.tr('Quran'),
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.headphones_rounded),
+                label: context.tr('Quran audio'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

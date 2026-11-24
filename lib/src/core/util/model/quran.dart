@@ -31,9 +31,7 @@ class Quran {
     required this.favorite,
   });
 
-  Quran copyWith({
-    int? favorite,
-  }) {
+  Quran copyWith({int? favorite}) {
     return Quran(
       ayatId: ayatId,
       ayatNumber: ayatNumber,
@@ -89,17 +87,16 @@ class Quran {
     }
   }
 
-  String getVerseText({
-    int? verseNumberOverride,
-  }) {
+  String getVerseText({int? verseNumberOverride}) {
     final effectiveVerseNumber = verseNumberOverride ?? ayatNumber;
-    return quran_package.getVerse(surahId, effectiveVerseNumber,
-        verseEndSymbol: true);
+    return quran_package.getVerse(
+      surahId,
+      effectiveVerseNumber,
+      verseEndSymbol: true,
+    );
   }
 
-  int getVerseCount({
-    int? surahNumber,
-  }) {
+  int getVerseCount({int? surahNumber}) {
     return quran_package.getVerseCount(surahId);
   }
 }
@@ -186,14 +183,11 @@ class Qurans {
     return _qurans.where((Quran quran) => quran.paraId == id).toList();
   }
 
-  List<Quran> get getFavoritesQuran =>
-      _favoriteAyatIdsByLatest
-          .map(
-            (ayatId) => _qurans.where((quran) => quran.ayatId == ayatId),
-          )
-          .where((matches) => matches.isNotEmpty)
-          .map((matches) => matches.first)
-          .toList();
+  List<Quran> get getFavoritesQuran => _favoriteAyatIdsByLatest
+      .map((ayatId) => _qurans.where((quran) => quran.ayatId == ayatId))
+      .where((matches) => matches.isNotEmpty)
+      .map((matches) => matches.first)
+      .toList();
 
   List<Quran> get qurans => _qurans;
 }

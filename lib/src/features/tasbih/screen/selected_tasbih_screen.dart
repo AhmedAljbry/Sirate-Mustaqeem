@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 
 import '../../../core/util/constants.dart';
 import '../bloc/selected_tasbih/selected_tasbih_bloc.dart';
@@ -15,31 +17,27 @@ class SelectedTasbihScreen extends StatelessWidget {
     return BlocBuilder<SelectedTasbihBloc, SelectedTasbihState>(
       builder: (context, state) {
         return Scaffold(
-          appBar: AppBar(
-            title: Text('Tasbih'),
-          ),
+          appBar: AppBar(title: LocalizedText('Tasbih')),
           body: SafeArea(
             child: Center(
               child: Column(
                 children: [
-                  SizedBox(
-                    height: 32.h,
-                  ),
+                  SizedBox(height: 32.h),
                   Padding(
                     padding: kPagePadding,
-                    child: Text(
+                    child: LocalizedText(
                       state.tasbih.name,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge!
-                          .copyWith(fontFamily: 'Uthman'),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge!.copyWith(fontFamily: 'Uthman'),
                       textAlign: TextAlign.center,
                     ),
                   ),
                   GestureDetector(
                     onTap: () {
-                      BlocProvider.of<SelectedTasbihBloc>(context)
-                          .add(AddCounter());
+                      BlocProvider.of<SelectedTasbihBloc>(
+                        context,
+                      ).add(AddCounter());
                     },
                     child: Container(
                       width: 1.sw,
@@ -53,13 +51,15 @@ class SelectedTasbihScreen extends StatelessWidget {
                             padding: kPagePadding,
                             child: CustomPaint(
                               foregroundPainter: CircleProgress(
-                                  currentProgress:
-                                      state.count / state.tasbih.counter * 100,
-                                  foregroundColor:
-                                      Theme.of(context).primaryColor,
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.surface,
-                                  strokeWidth: 8.sp),
+                                currentProgress: state.tasbih.counter == 0
+                                    ? 0
+                                    : state.count / state.tasbih.counter * 100,
+                                foregroundColor: Theme.of(context).primaryColor,
+                                backgroundColor: Theme.of(
+                                  context,
+                                ).colorScheme.surface,
+                                strokeWidth: 8.sp,
+                              ),
                             ),
                           ),
                           Align(
@@ -68,7 +68,7 @@ class SelectedTasbihScreen extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text(
+                                LocalizedText(
                                   state.count.toString(),
                                   style: Theme.of(context)
                                       .textTheme
@@ -77,12 +77,12 @@ class SelectedTasbihScreen extends StatelessWidget {
                                         color: Theme.of(context).primaryColor,
                                       ),
                                 ),
-                                Text(
+                                LocalizedText(
                                   '/ ${state.tasbih.counter}',
                                   style: TextStyle(
                                     color: Theme.of(context).primaryColor,
                                   ),
-                                )
+                                ),
                               ],
                             ),
                           ),
@@ -90,32 +90,24 @@ class SelectedTasbihScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 16.h,
-                  ),
+                  SizedBox(height: 16.h),
                   ElevatedButton(
                     style: ButtonStyle(
                       shape: WidgetStateProperty.all(
                         RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            8.r,
-                          ),
+                          borderRadius: BorderRadius.circular(8.r),
                         ),
                       ),
-                      minimumSize: WidgetStateProperty.all(
-                        Size(
-                          0,
-                          56.h,
-                        ),
-                      ),
+                      minimumSize: WidgetStateProperty.all(Size(0, 56.h)),
                     ),
                     onPressed: () {
-                      BlocProvider.of<SelectedTasbihBloc>(context)
-                          .add(ResetCounter());
+                      BlocProvider.of<SelectedTasbihBloc>(
+                        context,
+                      ).add(ResetCounter());
                     },
                     child: SvgPicture.asset(
                       'assets/images/tasbih_icon/svg/restart.svg',
-                      color: kDarkTextColor,
+                      colorFilter: svgColorFilter(kDarkTextColor),
                     ),
                   ),
                 ],

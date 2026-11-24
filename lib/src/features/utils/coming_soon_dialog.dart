@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 
@@ -12,10 +13,7 @@ class ComingSoonDialog extends StatelessWidget {
     return Center(
       child: Container(
         margin: kPagePadding,
-        padding: EdgeInsets.symmetric(
-          vertical: 48.h,
-          horizontal: 16.w,
-        ),
+        padding: EdgeInsets.symmetric(vertical: 48.h, horizontal: 16.w),
         decoration: BoxDecoration(
           borderRadius: kCardBorderRadius,
           color: Theme.of(context).colorScheme.surface,
@@ -29,7 +27,7 @@ class ComingSoonDialog extends StatelessWidget {
                 'assets/images/error/lottie_json/construction.json',
               ),
             ),
-            Text(
+            LocalizedText(
               'The team is working on this feature and it will be '
               'available soon. Stay tuned!',
               style: Theme.of(context).textTheme.titleLarge,

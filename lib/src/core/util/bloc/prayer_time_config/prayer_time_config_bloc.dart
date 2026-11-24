@@ -7,14 +7,14 @@ part 'prayer_time_config_state.dart';
 class PrayerTimeConfigBloc
     extends HydratedBloc<PrayerTimeConfigEvent, PrayerTimeConfigState> {
   PrayerTimeConfigBloc()
-      : super(
-          const PrayerTimeConfigState(
-            method: PrayerTimeMethod.mwl,
-            school: PrayerTimeSchool.shafi,
-            dayOffset: 0,
-            hijriAdjustmentDays: 0,
-          ),
-        ) {
+    : super(
+        const PrayerTimeConfigState(
+          method: PrayerTimeMethod.mwl,
+          school: PrayerTimeSchool.shafi,
+          dayOffset: 0,
+          hijriAdjustmentDays: 0,
+        ),
+      ) {
     on<PrayerTimeConfigEvent>((event, emit) async {
       if (event is SetPrayerTimeMethod) {
         emit(state.copyWith(method: event.method));
@@ -25,12 +25,14 @@ class PrayerTimeConfigBloc
       } else if (event is SetHijriAdjustmentDays) {
         emit(state.copyWith(hijriAdjustmentDays: event.offset.clamp(0, 2)));
       } else if (event is ResetPrayerTimeConfig) {
-        emit(const PrayerTimeConfigState(
-          method: PrayerTimeMethod.mwl,
-          school: PrayerTimeSchool.shafi,
-          dayOffset: 0,
-          hijriAdjustmentDays: 0,
-        ));
+        emit(
+          const PrayerTimeConfigState(
+            method: PrayerTimeMethod.mwl,
+            school: PrayerTimeSchool.shafi,
+            dayOffset: 0,
+            hijriAdjustmentDays: 0,
+          ),
+        );
       }
     });
   }
@@ -74,15 +76,7 @@ class PrayerTimeConfigBloc
   }
 }
 
-enum PrayerTimeMethod {
-  mwl,
-  isna,
-  egyptian,
-  makkah,
-  karachi,
-  tehran,
-  jafari,
-}
+enum PrayerTimeMethod { mwl, isna, egyptian, makkah, karachi, tehran, jafari }
 
 extension PrayerTimeMethodX on PrayerTimeMethod {
   int get id {
@@ -132,10 +126,7 @@ extension PrayerTimeMethodX on PrayerTimeMethod {
   }
 }
 
-enum PrayerTimeSchool {
-  shafi,
-  hanafi,
-}
+enum PrayerTimeSchool { shafi, hanafi }
 
 extension PrayerTimeSchoolX on PrayerTimeSchool {
   int get id {
@@ -164,4 +155,3 @@ extension PrayerTimeSchoolX on PrayerTimeSchool {
     return null;
   }
 }
-

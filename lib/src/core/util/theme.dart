@@ -1,241 +1,207 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import 'constants.dart';
+import '../design/app_design_system.dart';
 
 enum AppTheme { dark, light }
 
 final Map<AppTheme, ThemeData> kAppThemeData = {
-  AppTheme.dark: ThemeData.dark().copyWith(
-    primaryColor: kDarkPrimary,
-    scaffoldBackgroundColor: kDarkBg,
-    cardColor: kDarkPlaceholderText,
-    dividerTheme: DividerThemeData(color: kDarkPlaceholder),
-    textTheme: GoogleFonts.openSansTextTheme(
-      TextTheme().copyWith(
-        displayLarge: TextStyle(
-          fontSize: 64.sp,
-          color: kDarkTextColor,
-        ),
-        displayMedium: TextStyle(
-          fontSize: 32.sp,
-          color: kDarkTextColor,
-        ),
-        displaySmall: TextStyle(
-          fontSize: 24.sp,
-          color: kDarkTextColor,
-          fontWeight: FontWeight.bold,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 24.sp,
-          color: kDarkTextColor,
-        ),
-        headlineSmall: TextStyle(
-          fontSize: 20.sp,
-          color: kDarkTextColor,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 16.sp,
-          color: kDarkTextColor,
-        ),
-        bodyLarge: TextStyle(
-          fontSize: 12.sp,
-          color: kDarkTextColor,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14.sp,
-          color: kDarkTextColor,
-        ),
-      ),
-    ),
-    dropdownMenuTheme: DropdownMenuThemeData(
-      textStyle: TextStyle(
-        fontSize: 14.sp,
-        color: kDarkTextColor,
-      ),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ButtonStyle(
-        elevation: WidgetStateProperty.all(0),
-        minimumSize: WidgetStateProperty.all(
-          Size(double.infinity, 56.h),
-        ),
-        shape: WidgetStateProperty.all(
-          const StadiumBorder(),
-        ),
-        foregroundColor: WidgetStateProperty.all(
-          kDarkTextColor,
-        ),
-        textStyle: WidgetStateProperty.all(
-          TextStyle(
-            fontSize: 16.sp,
-            color: kDarkTextColor,
-          ),
-        ),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: ButtonStyle(
-        foregroundColor: WidgetStateProperty.all(kDarkPrimary),
-        textStyle: WidgetStateProperty.all(
-          TextStyle(
-            fontSize: 16.sp,
-            color: kDarkPrimary,
-          ),
-        ),
-      ),
-    ),
-    bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: kDarkBg,
-      selectedItemColor: kDarkPrimary,
-      selectedIconTheme: IconThemeData(
-        color: kDarkPrimary,
-        size: 24.sp,
-      ),
-      unselectedItemColor: Color(0xFF7A7E88),
-      unselectedIconTheme: IconThemeData(
-        color: kDarkPlaceholderText,
-        size: 24.sp,
-      ),
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: kDarkBg,
-      elevation: 0,
-      centerTitle: true,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      iconTheme: IconThemeData(
-        color: kDarkTextColor,
-      ),
-      titleTextStyle: TextStyle(
-        fontSize: 16.sp,
-        fontWeight: FontWeight.bold,
-        color: kDarkTextColor,
-      ),
-    ),
-    colorScheme: ColorScheme.dark()
-        .copyWith(
-          surface: kDarkPlaceholderText,
-          primary: kDarkPrimary,
-          secondary: kDarkAccent,
-        )
-        .copyWith(surface: kDarkPlaceholder)
-        .copyWith(error: kDarkError),
-  ),
-  AppTheme.light: ThemeData.light().copyWith(
-    primaryColor: kLightPrimary,
-    scaffoldBackgroundColor: kLightBg,
-    cardColor: Color(0xFFF8FAF9),
-    dividerTheme: DividerThemeData(color: kLightPlaceholder),
-    textTheme: GoogleFonts.openSansTextTheme(
-      TextTheme().copyWith(
-        displayLarge: TextStyle(
-          fontSize: 64.sp,
-          color: kLightTextColor,
-        ),
-        displayMedium: TextStyle(
-          fontSize: 32.sp,
-          color: kLightTextColor,
-        ),
-        displaySmall: TextStyle(
-          fontSize: 24.sp,
-          color: kLightTextColor,
-          fontWeight: FontWeight.bold,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 24.sp,
-          color: kLightTextColor,
-        ),
-        headlineSmall: TextStyle(
-          fontSize: 20.sp,
-          color: kLightTextColor,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 16.sp,
-          color: kLightTextColor,
-        ),
-        bodyLarge: TextStyle(
-          fontSize: 12.sp,
-          color: kLightTextColor,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14.sp,
-          color: kLightTextColor,
-        ),
-      ),
-    ),
-    dropdownMenuTheme: DropdownMenuThemeData(
-      // dropdownColor: kLightBg,
-      textStyle: TextStyle(
-        fontSize: 14.sp,
-        color: kLightTextColor,
-      ),
-      // iconEnabledColor: kLightTextColor,
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ButtonStyle(
-        elevation: WidgetStateProperty.all(5),
-        minimumSize: WidgetStateProperty.all(
-          Size(double.infinity, 56.h),
-        ),
-        shape: WidgetStateProperty.all(
-          const StadiumBorder(),
-        ),
-        foregroundColor: WidgetStateProperty.all(
-          kDarkTextColor,
-        ),
-        textStyle: WidgetStateProperty.all(
-          TextStyle(
-            fontSize: 16.sp,
-            color: kDarkTextColor,
-          ),
-        ),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: ButtonStyle(
-        foregroundColor: WidgetStateProperty.all(kLightPrimary),
-        textStyle: WidgetStateProperty.all(
-          TextStyle(
-            fontSize: 16.sp,
-            color: kLightPrimary,
-          ),
-        ),
-      ),
-    ),
-    appBarTheme: AppBarTheme(
-      systemOverlayStyle: SystemUiOverlayStyle.dark,
-      elevation: 0,
-      centerTitle: true,
-      scrolledUnderElevation: 0,
-      backgroundColor: kDarkTextColor,
-      titleTextStyle: TextStyle(
-        fontSize: 16.sp,
-        fontWeight: FontWeight.bold,
-        color: kLightTextColor,
-      ),
-    ),
-    bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: kLightBg,
-      selectedItemColor: kLightPrimary,
-      selectedIconTheme: IconThemeData(
-        color: kLightPrimary,
-        size: 24.sp,
-      ),
-      unselectedItemColor: kLightPlaceholderText,
-      unselectedIconTheme: IconThemeData(
-        color: kLightPlaceholderText,
-        size: 24.sp,
-      ),
-    ),
-    colorScheme: ColorScheme.light()
-        .copyWith(
-          surface: kLightPlaceholderText,
-          primary: kLightPrimary,
-          secondary: kLightAccent,
-        )
-        .copyWith(surface: kLightPlaceholder)
-        .copyWith(error: kLightError),
-  )
+  AppTheme.light: _buildTheme(Brightness.light),
+  AppTheme.dark: _buildTheme(Brightness.dark),
 };
+
+ThemeData _buildTheme(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+  final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+  final background = isDark
+      ? AppColors.darkBackground
+      : AppColors.lightBackground;
+  final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+  final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
+  final accent = isDark ? AppColors.darkAccent : AppColors.accent;
+  final text = isDark ? AppColors.darkText : AppColors.lightText;
+  final secondaryText = isDark
+      ? AppColors.darkSecondaryText
+      : AppColors.lightSecondaryText;
+  final scheme =
+      ColorScheme.fromSeed(seedColor: primary, brightness: brightness).copyWith(
+        primary: primary,
+        onPrimary: isDark ? AppColors.darkBackground : Colors.white,
+        primaryContainer: isDark
+            ? AppColors.darkElevatedSurface
+            : AppColors.lightSoftGreen,
+        onPrimaryContainer: text,
+        secondary: accent,
+        onSecondary: AppColors.deepEmerald,
+        surface: surface,
+        onSurface: text,
+        onSurfaceVariant: secondaryText,
+        outline: border,
+        outlineVariant: border,
+        error: isDark ? AppColors.darkError : AppColors.lightError,
+        onError: Colors.white,
+      );
+  final roundedInputBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppRadius.medium),
+    borderSide: BorderSide(color: border),
+  );
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: scheme,
+    primaryColor: primary,
+    scaffoldBackgroundColor: background,
+    canvasColor: background,
+    cardColor: surface,
+    textTheme: AppTypography.forBrightness(brightness),
+    extensions: [isDark ? AppSemanticColors.dark : AppSemanticColors.light],
+    dividerTheme: DividerThemeData(
+      color: border,
+      thickness: 1,
+      space: AppSpacing.x4,
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: background,
+      foregroundColor: text,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      systemOverlayStyle: isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      titleTextStyle: AppTypography.forBrightness(
+        brightness,
+      ).titleLarge?.copyWith(fontWeight: FontWeight.w700, color: text),
+    ),
+    cardTheme: CardThemeData(
+      color: surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        side: BorderSide(color: border.withValues(alpha: isDark ? 0.7 : 0.8)),
+      ),
+    ),
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      backgroundColor: surface,
+      selectedItemColor: primary,
+      unselectedItemColor: secondaryText,
+      selectedLabelStyle: AppTypography.forBrightness(
+        brightness,
+      ).labelSmall?.copyWith(fontWeight: FontWeight.w700),
+      unselectedLabelStyle: AppTypography.forBrightness(brightness).labelSmall,
+      type: BottomNavigationBarType.fixed,
+      elevation: 0,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: surface,
+      indicatorColor: isDark
+          ? AppColors.darkElevatedSurface
+          : AppColors.lightSoftGreen,
+      elevation: 0,
+      height: 72,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return AppTypography.forBrightness(brightness).labelSmall?.copyWith(
+          color: selected ? primary : secondaryText,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        );
+      }),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x5,
+          vertical: AppSpacing.x3,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+        ),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x5,
+          vertical: AppSpacing.x3,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        side: BorderSide(color: border),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x5,
+          vertical: AppSpacing.x3,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.small),
+        ),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: surface,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.x4,
+        vertical: AppSpacing.x3,
+      ),
+      border: roundedInputBorder,
+      enabledBorder: roundedInputBorder,
+      focusedBorder: roundedInputBorder.copyWith(
+        borderSide: BorderSide(color: primary, width: 1.5),
+      ),
+      errorBorder: roundedInputBorder.copyWith(
+        borderSide: BorderSide(color: scheme.error),
+      ),
+      focusedErrorBorder: roundedInputBorder.copyWith(
+        borderSide: BorderSide(color: scheme.error, width: 1.5),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: isDark
+          ? AppColors.darkElevatedSurface
+          : AppColors.deepEmerald,
+      contentTextStyle: TextStyle(color: Colors.white),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
+      ),
+    ),
+  );
+}

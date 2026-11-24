@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -102,8 +103,9 @@ class _JuzContentState extends State<JuzContent> {
       } else {
         _estimatedItemExtent ??= _measureFirstItemExtent();
         final avg = _averageItemExtentFromScrollMetrics();
-        final extent =
-            (avg != null && avg > 0) ? avg : (_estimatedItemExtent ?? 200.0);
+        final extent = (avg != null && avg > 0)
+            ? avg
+            : (_estimatedItemExtent ?? 200.0);
 
         final targetOffset = targetIndex * extent;
         final clamped = targetOffset.clamp(lowOffset, highOffset);
@@ -134,7 +136,8 @@ class _JuzContentState extends State<JuzContent> {
       if (_sorted.isEmpty) return;
 
       final initialFromWidget = widget.initialAyatId;
-      final initialId = initialFromWidget != null &&
+      final initialId =
+          initialFromWidget != null &&
               _sorted.any((e) => e.ayatId == initialFromWidget)
           ? initialFromWidget
           : _sorted.first.ayatId;
@@ -204,8 +207,9 @@ class _JuzContentState extends State<JuzContent> {
       builder: (context, currentJuzState) {
         return BlocBuilder<QuranBloc, QuranState>(
           builder: (context, quranState) {
-            final items =
-                quranState.qurans.getQuransByJuz(currentJuzState.juz.id);
+            final items = quranState.qurans.getQuransByJuz(
+              currentJuzState.juz.id,
+            );
             final sorted = List.of(items)
               ..sort((a, b) => a.ayatId.compareTo(b.ayatId));
 
@@ -215,15 +219,12 @@ class _JuzContentState extends State<JuzContent> {
             }
 
             final counters = <int, int>{};
-            final qcfVerseNumbers = List<int>.generate(
-              sorted.length,
-              (index) {
-                final surahId = sorted[index].surahId;
-                final next = (counters[surahId] ?? 0) + 1;
-                counters[surahId] = next;
-                return next;
-              },
-            );
+            final qcfVerseNumbers = List<int>.generate(sorted.length, (index) {
+              final surahId = sorted[index].surahId;
+              final next = (counters[surahId] ?? 0) + 1;
+              counters[surahId] = next;
+              return next;
+            });
 
             _maybeInitOnce(currentJuzState.juz.id);
 
@@ -234,22 +235,22 @@ class _JuzContentState extends State<JuzContent> {
                 children: [
                   Padding(
                     padding: EdgeInsets.only(left: 32.w),
-                    child: Text(
+                    child: LocalizedText(
                       currentJuzState.juz.englishName,
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: kDarkTextColor,
-                          ),
+                        fontWeight: FontWeight.bold,
+                        color: kDarkTextColor,
+                      ),
                     ),
                   ),
                   Padding(
                     padding: EdgeInsets.only(left: 32.w),
-                    child: Text(
+                    child: LocalizedText(
                       currentJuzState.juz.arabicName,
                       style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                            color: kDarkTextColor,
-                            fontFamily: 'Uthman',
-                          ),
+                        color: kDarkTextColor,
+                        fontFamily: 'Uthman',
+                      ),
                     ),
                   ),
                   SizedBox(height: 8.h),
@@ -282,10 +283,7 @@ class _JuzContentState extends State<JuzContent> {
                               qcfVerseNumberOverride: qcfVerseNumbers[index],
                             );
 
-                            final wrapped = KeyedSubtree(
-                              key: key,
-                              child: card,
-                            );
+                            final wrapped = KeyedSubtree(key: key, child: card);
 
                             if (widget.scrollDirection == Axis.horizontal) {
                               return SizedBox(width: 1.sw, child: wrapped);

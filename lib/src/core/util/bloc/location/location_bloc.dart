@@ -13,14 +13,14 @@ part 'location_state.dart';
 
 class LocationBloc extends HydratedBloc<LocationEvent, LocationState> {
   LocationBloc()
-      : super(LocationInitial(
-            0,
-            0,
-            LocalFailure(
-              error: 0,
-              message: 'initializing',
-            ),
-            null)) {
+    : super(
+        LocationInitial(
+          0,
+          0,
+          LocalFailure(error: 0, message: 'initializing'),
+          null,
+        ),
+      ) {
     on<LocationEvent>((event, emit) async {
       if (event is InitLocation) {
         emit(LocationLoading(state.latitude, state.longitude));
@@ -30,8 +30,10 @@ class LocationBloc extends HydratedBloc<LocationEvent, LocationState> {
             emit(LocationFailed(state.latitude, state.longitude, failure));
           },
           (position) async {
-            final placemark =
-                await getAddressFromLatLng(position.latitude, position.longitude);
+            final placemark = await getAddressFromLatLng(
+              position.latitude,
+              position.longitude,
+            );
             emit(
               LocationSuccess(
                 position.latitude,
@@ -46,8 +48,10 @@ class LocationBloc extends HydratedBloc<LocationEvent, LocationState> {
 
       if (event is SetLocation) {
         emit(LocationLoading(state.latitude, state.longitude));
-        final placemark =
-            await getAddressFromLatLng(event.latitude, event.longitude);
+        final placemark = await getAddressFromLatLng(
+          event.latitude,
+          event.longitude,
+        );
         emit(
           LocationSuccess(
             event.latitude,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +8,6 @@ import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
 import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
-import '../../../core/util/constants.dart';
 import '../../utils/loading_widget.dart';
 import '../bloc/tab/tab_bloc.dart';
 import 'sirat_bottom_tab.dart';
@@ -41,10 +40,12 @@ class _TabScaffoldState extends State<TabScaffold> {
 
     return base.copyWith(
       statusBarColor: statusBarColor,
-      statusBarIconBrightness:
-          brightness == Brightness.dark ? Brightness.light : Brightness.dark,
-      statusBarBrightness:
-          brightness == Brightness.dark ? Brightness.dark : Brightness.light,
+      statusBarIconBrightness: brightness == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark,
+      statusBarBrightness: brightness == Brightness.dark
+          ? Brightness.dark
+          : Brightness.light,
     );
   }
 
@@ -113,14 +114,15 @@ class _TabScaffoldState extends State<TabScaffold> {
               if (nextSolid != _solidStatusBar) {
                 setState(() => _solidStatusBar = nextSolid);
               }
-              if (tabState.index != 2) {
-                BlocProvider.of<QuranAudioBloc>(context)
-                    .add(const StopAudio());
+              if (tabState.index != 1) {
+                BlocProvider.of<QuranAudioBloc>(context).add(const StopAudio());
               }
             },
             child: BlocBuilder<TabBloc, TabState>(
               builder: (context, state) {
-                final statusBarFillColor = Theme.of(context).scaffoldBackgroundColor;
+                final statusBarFillColor = Theme.of(
+                  context,
+                ).scaffoldBackgroundColor;
                 final statusBarHeight = MediaQuery.of(context).padding.top;
                 final showStatusBarFill = _effectiveSolidForTab(state.index);
 
@@ -140,11 +142,7 @@ class _TabScaffoldState extends State<TabScaffold> {
                   },
                   child: Stack(
                     children: [
-                      AnimatedSwitcher(
-                        duration: kAnimationDuration,
-                        switchInCurve: kAnimationCurve,
-                        child: state.screen,
-                      ),
+                      IndexedStack(index: state.index, children: pages),
                       if (showStatusBarFill && statusBarHeight > 0)
                         Positioned(
                           top: 0,

@@ -2,14 +2,13 @@ import 'package:hijri_calendar/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 
 /// function to get today's date
-String getTodayDate() {
-  return DateFormat.yMMMMd().format(
-    DateTime.now(),
-  );
+String getTodayDate({String locale = 'en'}) {
+  return DateFormat.yMMMMd(locale).format(DateTime.now());
 }
 
 /// function to get the islamic date,
-String getIslamicDate({int adjustmentDays = 0}) {
+String getIslamicDate({int adjustmentDays = 0, String locale = 'en'}) {
+  HijriCalendarConfig.language = locale == 'ar' ? 'ar' : 'en';
   try {
     final date = DateTime.now().add(Duration(days: adjustmentDays));
     return HijriCalendarConfig.fromGregorian(date).toFormat("dd MMMM, yyyy");

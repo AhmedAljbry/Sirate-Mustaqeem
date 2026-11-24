@@ -3,11 +3,7 @@ class Juz {
   final String englishName;
   final String arabicName;
 
-  Juz({
-    required this.id,
-    required this.englishName,
-    required this.arabicName,
-  });
+  Juz({required this.id, required this.englishName, required this.arabicName});
 }
 
 class Juzs {

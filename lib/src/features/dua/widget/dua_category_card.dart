@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 
 import '../../../core/util/constants.dart';
 import '../../../core/util/model/dua.dart';
@@ -20,9 +22,7 @@ class DuaCategoryCard extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: () {
-            BlocProvider.of<DropdownBloc>(context).add(
-              ToggleDropdown(),
-            );
+            BlocProvider.of<DropdownBloc>(context).add(ToggleDropdown());
           },
           child: Container(
             width: double.infinity,
@@ -37,10 +37,7 @@ class DuaCategoryCard extends StatelessWidget {
                 Container(
                   width: 28.w,
                   height: 28.w,
-                  padding: EdgeInsets.symmetric(
-                    vertical: 4.w,
-                    horizontal: 8.w,
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: 4.w, horizontal: 8.w),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
@@ -49,7 +46,7 @@ class DuaCategoryCard extends StatelessWidget {
                     ),
                   ),
                   child: FittedBox(
-                    child: Text(
+                    child: LocalizedText(
                       index.toString(),
                       style: TextStyle(
                         color: Theme.of(context).primaryColor,
@@ -59,13 +56,13 @@ class DuaCategoryCard extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     surah.key,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                          fontFamily: 'Jameel',
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontFamily: 'Jameel',
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 BlocBuilder<DropdownBloc, DropdownState>(
@@ -74,7 +71,9 @@ class DuaCategoryCard extends StatelessWidget {
                       state.expanded
                           ? 'assets/images/dua_icon/svg/riseup.svg'
                           : 'assets/images/dua_icon/svg/dropdown.svg',
-                      color: Theme.of(context).primaryColor,
+                      colorFilter: svgColorFilter(
+                        Theme.of(context).primaryColor,
+                      ),
                       width: 24.w,
                     );
                   },
@@ -94,23 +93,16 @@ class DuaCategoryCard extends StatelessWidget {
                       children: List.generate(surah.value.length, (index) {
                         return Padding(
                           padding: index == 0
-                              ? EdgeInsets.only(
-                                  top: 8.h,
-                                  bottom: 4.0.h,
-                                )
-                              : EdgeInsets.symmetric(
-                                  vertical: 4.0.h,
-                                ),
-                          child: DuaCard(
-                            surah.value[index],
-                          ),
+                              ? EdgeInsets.only(top: 8.h, bottom: 4.0.h)
+                              : EdgeInsets.symmetric(vertical: 4.0.h),
+                          child: DuaCard(surah.value[index]),
                         );
                       }),
                     )
                   : Container(),
             );
           },
-        )
+        ),
       ],
     );
   }

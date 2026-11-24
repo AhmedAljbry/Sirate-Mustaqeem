@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:qcf_quran/qcf_quran.dart';
 
-import '../../../core/util/constants.dart';
+import '../../../core/localization/app_localization.dart';
+import '../../../core/localization/localized_text.dart';
 import '../../../core/util/model/surah.dart';
 import '../bloc/selected_surah/selected_surah_bloc.dart';
 import '../cubit/quran_reading_cubit.dart';
@@ -10,127 +12,93 @@ import '../cubit/quran_cubit.dart';
 import '../screen/selected_quran_screen.dart';
 
 class SurahCard extends StatelessWidget {
-  const SurahCard(this.surahs, this.index);
+  const SurahCard(this.surahs, this.index, {this.onOpenPageRange});
 
   final Surahs surahs;
   final int index;
+  final void Function(int startPage, int endPage)? onOpenPageRange;
 
   @override
   Widget build(BuildContext context) {
-    final bool fromNav = BlocProvider.of<QuranCubit>(context).state.fromNav;
+    final fromNav = context.read<QuranCubit>().state.fromNav;
     QuranReadingCubit? readingCubit;
     try {
-      readingCubit = BlocProvider.of<QuranReadingCubit>(context);
+      readingCubit = context.read<QuranReadingCubit>();
     } catch (_) {
       readingCubit = null;
     }
 
-    return GestureDetector(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (context) => SelectedSurahBloc(surahs, index),
-              child: BlocProvider(
-                create: (context) => QuranCubit(fromNav),
-                child: readingCubit != null
-                    ? BlocProvider.value(
-                        value: readingCubit,
-                        child: const SelectedQuranScreen(surah: true),
-                      )
-                    : BlocProvider(
-                        create: (context) => QuranReadingCubit(),
-                        child: const SelectedQuranScreen(surah: true),
-                      ),
+    final surah = surahs.surahs[index];
+    final page = getPageNumber(surah.id, 1);
+    final endPage = getPageNumber(surah.id, getVerseCount(surah.id));
+    return Material(
+      color: Colors.white,
+      child: InkWell(
+        onTap: () {
+          if (onOpenPageRange != null) {
+            onOpenPageRange!(page, endPage);
+            return;
+          }
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => BlocProvider(
+                create: (_) => SelectedSurahBloc(surahs, index),
+                child: BlocProvider(
+                  create: (_) => QuranCubit(fromNav),
+                  child: readingCubit != null
+                      ? BlocProvider.value(
+                          value: readingCubit,
+                          child: const SelectedQuranScreen(surah: true),
+                        )
+                      : BlocProvider(
+                          create: (_) => QuranReadingCubit(),
+                          child: const SelectedQuranScreen(surah: true),
+                        ),
+                ),
               ),
+            ),
+          );
+        },
+        child: Container(
+          height: 80.h,
+          padding: EdgeInsets.symmetric(horizontal: 28.w),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: const Color(0xFFE0E0E0), width: 1.h),
             ),
           ),
-        );
-      },
-      child: Container(
-        padding: EdgeInsets.only(
-          left: 16.w,
-        ),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.surface,
-              width: 1.sp,
-            ),
+          child: Row(
+            children: [
+              Text(
+                '${surah.id}.',
+                style: TextStyle(
+                  color: const Color(0xFF3F5E2E),
+                  fontSize: 19.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: LocalizedText(
+                  context.isArabic ? surah.nameAr : surah.nameEn,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: const Color(0xFF3F5E2E),
+                    fontSize: 19.sp,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              LocalizedText(
+                context.isArabic ? 'صفحة $page' : 'Page $page',
+                style: TextStyle(
+                  color: const Color(0xFF888888),
+                  fontSize: 18.sp,
+                ),
+              ),
+            ],
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              decoration: ShapeDecoration(
-                shape: RoundedRectangleBorder(
-                  borderRadius: kAppIconBorderRadius,
-                ),
-                color: Theme.of(context).primaryColor.withValues(
-                      alpha: 0.2,
-                    ),
-              ),
-              width: 48.w,
-              height: 48.w,
-              alignment: Alignment.center,
-              child: FittedBox(
-                child: Text(
-                  '${index + 1}',
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 16.w,
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: 12.h,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            surahs.surahs[index].nameEn,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium!
-                                .copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          SizedBox(
-                            height: 2.h,
-                          ),
-                          Text(
-                            '${surahs.surahs[index].place} - ${surahs.surahs[index].ayats} ayat',
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          )
-                        ],
-                      ),
-                    ),
-                    Text(
-                      '${index + 1}',
-                      style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                            fontFamily: 'arsura',
-                            fontSize: 30.sp,
-                          ),
-                    ),
-                    SizedBox(
-                      width: 16.w,
-                    )
-                  ],
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

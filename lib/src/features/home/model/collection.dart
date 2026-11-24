@@ -16,8 +16,8 @@ List<Collection> collections = [
   ),
   Collection(
     'assets/images/collection_icon/svg/hadees.svg',
-    'Hadees',
-    'Coming Soon',
+    'Hadiths',
+    RouteGenerator.hadith,
   ),
   Collection(
     'assets/images/collection_icon/svg/duas.svg',
@@ -45,6 +45,11 @@ List<Collection> collections = [
     RouteGenerator.prayerTimingPage,
   ),
   Collection(
+    'assets/images/collection_icon/svg/prayer_time.svg',
+    'Salah Tracker',
+    RouteGenerator.salahTracking,
+  ),
+  Collection(
     'assets/images/collection_icon/svg/kiblat.svg',
     'Qabah Direction',
     RouteGenerator.qibla,
@@ -56,7 +61,12 @@ List<Collection> collections = [
   ),
   Collection(
     'assets/images/collection_icon/svg/other.svg',
-    'Others',
-    'Coming Soon',
+    'Fasting Tracker',
+    RouteGenerator.fastingTracker,
+  ),
+  Collection(
+    'assets/images/collection_icon/svg/other.svg',
+    'Zakat Calculator',
+    RouteGenerator.zakatCalculator,
   ),
 ];

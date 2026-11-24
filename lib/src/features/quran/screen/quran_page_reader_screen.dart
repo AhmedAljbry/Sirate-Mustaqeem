@@ -1,0 +1,568 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:qcf_quran/qcf_quran.dart';
+
+import '../../../core/localization/app_localization.dart';
+import '../../../core/localization/localized_text.dart';
+import '../../../core/util/bloc/quran/quran_bloc.dart';
+import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
+import '../../../core/util/model/quran.dart';
+import '../controller/quran_controller.dart';
+import '../cubit/quran_cubit.dart';
+import '../cubit/quran_reading_cubit.dart';
+import '../bloc/quran_theme/quran_theme_bloc.dart';
+import '../data/alquran_cloud_repository.dart';
+import 'quran_search_screen.dart';
+import 'quran_wird_screen.dart';
+
+const _mushafCream = Color(0xFFF9F3E7);
+
+Widget _buildMushafSurahHeader(int surahNumber) => Builder(
+  builder: (context) {
+    final isPortrait =
+        MediaQuery.of(context).orientation == Orientation.portrait;
+    final isLargeScreen = getScreenType(context) == ScreenType.large;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final headerWidth = isPortrait
+        ? isLargeScreen
+              ? 250.0
+              : 372.0
+        : screenWidth * 0.8;
+    final headerFontSize = isPortrait
+        ? isLargeScreen
+              ? 16.0
+              : 29.0
+        : screenWidth * 0.05;
+
+    return Container(
+      decoration: const BoxDecoration(color: null),
+      width: double.infinity,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Image(
+            image: const AssetImage(
+              'assets/mainframe.png',
+              package: 'qcf_quran',
+            ),
+            width: headerWidth,
+          ),
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              text: 'surah${surahNumber.toString().padLeft(3, '0')}',
+              style: TextStyle(
+                fontFamily: SurahFontHelper.fontFamily,
+                package: 'qcf_quran',
+                fontSize: headerFontSize,
+                color: const Color(0xFF433C32),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+);
+
+class QuranPageReaderScreen extends StatefulWidget {
+  const QuranPageReaderScreen({
+    super.key,
+    required this.startPage,
+    required this.endPage,
+    this.initialPage,
+    this.isWird = true,
+    this.onPageChanged,
+  });
+
+  final int startPage;
+  final int endPage;
+  final int? initialPage;
+  final bool isWird;
+  final ValueChanged<int>? onPageChanged;
+
+  @override
+  State<QuranPageReaderScreen> createState() => _QuranPageReaderScreenState();
+}
+
+class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
+  final AlQuranCloudRepository _repository = AlQuranCloudRepository.instance;
+  late final PageController _pageController;
+  late int _currentPage;
+  int? _activeAudioPage;
+  int? _lastTappedSurah;
+  int? _lastTappedVerse;
+  bool _loadingAudio = false;
+  bool _loadingBookmark = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentPage = (widget.initialPage ?? widget.startPage)
+        .clamp(widget.startPage, widget.endPage)
+        .toInt();
+    _pageController = PageController(
+      initialPage: _currentPage - widget.startPage,
+    );
+    if (!widget.isWird && widget.onPageChanged != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onPageChanged!.call(_currentPage);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _onPageChanged(int index) {
+    final page = widget.startPage + index;
+    if (_activeAudioPage != null && _activeAudioPage != page) {
+      context.read<QuranAudioBloc>().add(const StopAudio());
+      _activeAudioPage = null;
+    }
+    setState(() => _currentPage = page);
+    widget.onPageChanged?.call(page);
+  }
+
+  Future<void> _togglePageAudio() async {
+    final audioState = context.read<QuranAudioBloc>().state;
+    if (audioState.mode == QuranAudioMode.page &&
+        audioState.isActive &&
+        _activeAudioPage == _currentPage) {
+      context.read<QuranAudioBloc>().add(const TogglePlayPause());
+      return;
+    }
+
+    setState(() => _loadingAudio = true);
+    try {
+      final edition = context.read<QuranThemeBloc>().state.audioEdition;
+      final audioAyahs = await _repository.getPageAudio(_currentPage, edition);
+      final playable = audioAyahs
+          .where(
+            (ayah) =>
+                ayah.audioUrl != null && ayah.audioUrl!.startsWith('https://'),
+          )
+          .toList(growable: false);
+      if (playable.isEmpty) {
+        throw const FormatException('Page audio is unavailable.');
+      }
+
+      _activeAudioPage = _currentPage;
+      context.read<QuranAudioBloc>().add(
+        PlayAudioPlaylist(
+          surahId: playable.first.surahNumber,
+          ayatIds: playable.map((ayah) => ayah.number).toList(),
+          audioUrls: playable.map((ayah) => ayah.audioUrl!).toList(),
+        ),
+      );
+    } catch (_) {
+      _repository.clearPageAudioCache(_currentPage);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: LocalizedText('Could not load audio for this page.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingAudio = false);
+    }
+  }
+
+  Future<void> _playAyahAudio(int surahNumber, int verseNumber) async {
+    _lastTappedSurah = surahNumber;
+    _lastTappedVerse = verseNumber;
+    setState(() => _loadingAudio = true);
+    try {
+      final edition = context.read<QuranThemeBloc>().state.audioEdition;
+      final pageAyahs = await _repository.getPageAudio(_currentPage, edition);
+      final selected = pageAyahs.where(
+        (ayah) =>
+            ayah.surahNumber == surahNumber &&
+            ayah.numberInSurah == verseNumber &&
+            ayah.audioUrl != null,
+      );
+      if (selected.isEmpty) {
+        throw const FormatException('Ayah audio is unavailable.');
+      }
+      final ayah = selected.first;
+      _activeAudioPage = _currentPage;
+      context.read<QuranAudioBloc>().add(
+        PlayAudioPlaylist(
+          surahId: surahNumber,
+          ayatIds: [ayah.number],
+          audioUrls: [ayah.audioUrl!],
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: LocalizedText('Could not load audio for this page.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingAudio = false);
+    }
+  }
+
+  void _openDailyWird() {
+    final readingCubit = context.read<QuranReadingCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider<QuranReadingCubit>.value(
+          value: readingCubit,
+          child: const QuranWirdScreen(),
+        ),
+      ),
+    );
+  }
+
+  void _openAyahSearch() {
+    final quranCubit = context.read<QuranCubit>();
+    final readingCubit = context.read<QuranReadingCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider<QuranCubit>.value(value: quranCubit),
+            BlocProvider<QuranReadingCubit>.value(value: readingCubit),
+          ],
+          child: const QuranSearchScreen(),
+        ),
+      ),
+    );
+  }
+
+  void _togglePageBookmark() {
+    final readingCubit = context.read<QuranReadingCubit>();
+    readingCubit.togglePageBookmark(page: _currentPage);
+    final isSaved = readingCubit.state.bookmarkedPage == _currentPage;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: LocalizedText(
+          isSaved ? 'Page saved for later.' : 'Page bookmark removed.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _bookmarkCurrentAyah() async {
+    if (_loadingBookmark) return;
+    setState(() => _loadingBookmark = true);
+    try {
+      final pageAyahs = await _repository.getPage(_currentPage);
+      if (pageAyahs.isEmpty) throw const FormatException('Page has no ayahs.');
+
+      QuranCloudAyah target = pageAyahs.first;
+      if (_lastTappedSurah != null && _lastTappedVerse != null) {
+        for (final ayah in pageAyahs) {
+          if (ayah.surahNumber == _lastTappedSurah &&
+              ayah.numberInSurah == _lastTappedVerse) {
+            target = ayah;
+            break;
+          }
+        }
+      }
+
+      Quran? localAyah;
+      for (final ayah in context.read<QuranBloc>().state.qurans.qurans) {
+        if (ayah.surahId == target.surahNumber &&
+            ayah.ayatNumber == target.numberInSurah) {
+          localAyah = ayah;
+          break;
+        }
+      }
+      if (localAyah == null) {
+        throw const FormatException('Could not match the ayah locally.');
+      }
+
+      final willBookmark = localAyah.favorite == 0;
+      await toggleQuranFavorite(context, localAyah);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: LocalizedText(
+            willBookmark ? 'Ayah bookmarked.' : 'Bookmark removed.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: LocalizedText('Unable to save bookmark.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loadingBookmark = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pageCount = widget.endPage - widget.startPage + 1;
+    final pagesRead = (_currentPage - widget.startPage + 1)
+        .clamp(0, pageCount)
+        .toInt();
+    final wirdProgress = pageCount == 0 ? 0.0 : pagesRead / pageCount;
+    return Scaffold(
+      backgroundColor: _mushafCream,
+      appBar: AppBar(
+        backgroundColor: _mushafCream,
+        titleSpacing: 8.w,
+        title: FutureBuilder<List<QuranCloudAyah>>(
+          future: _repository.getPage(_currentPage),
+          builder: (context, snapshot) {
+            final ayahs = snapshot.data;
+            final pageInfo = ayahs == null || ayahs.isEmpty
+                ? (context.isArabic
+                      ? 'صفحة $_currentPage'
+                      : 'Page $_currentPage')
+                : context.isArabic
+                ? '${ayahs.first.surahName} • صفحة $_currentPage'
+                : '${ayahs.first.surahName} • Page $_currentPage';
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LocalizedText(
+                  widget.isWird ? 'Current Wird' : 'Uthmani Mushaf',
+                ),
+                Text(
+                  '$pageInfo  •  ${context.isArabic ? '$_currentPage من ${widget.endPage}' : '$_currentPage of ${widget.endPage}'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            );
+          },
+        ),
+        actions: [
+          if (!widget.isWird)
+            PopupMenuButton<String>(
+              tooltip: context.tr('Reading actions'),
+              onSelected: (action) {
+                switch (action) {
+                  case 'search':
+                    _openAyahSearch();
+                  case 'bookmark':
+                    unawaited(_bookmarkCurrentAyah());
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem<String>(
+                  value: 'search',
+                  child: const LocalizedText('Search Quran'),
+                ),
+                PopupMenuItem<String>(
+                  value: 'bookmark',
+                  child: _loadingBookmark
+                      ? SizedBox(
+                          width: 18.w,
+                          height: 18.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const LocalizedText('Bookmark ayah'),
+                ),
+              ],
+              icon: const Icon(Icons.more_vert_rounded),
+            ),
+          if (!widget.isWird)
+            IconButton(
+              tooltip: context.tr('Daily Quran Wird'),
+              onPressed: _openDailyWird,
+              icon: const Icon(Icons.event_note_rounded),
+            ),
+          BlocBuilder<QuranReadingCubit, QuranReadingState>(
+            builder: (context, readingState) {
+              final isSaved = readingState.bookmarkedPage == _currentPage;
+              return IconButton(
+                tooltip: context.tr(
+                  isSaved ? 'Remove page bookmark' : 'Save page for later',
+                ),
+                onPressed: _togglePageBookmark,
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_add_outlined,
+                  color: isSaved ? const Color(0xFF3D7900) : null,
+                ),
+              );
+            },
+          ),
+          BlocBuilder<QuranAudioBloc, QuranAudioState>(
+            builder: (context, audioState) {
+              final playingThisPage =
+                  audioState.mode == QuranAudioMode.page &&
+                  audioState.isActive &&
+                  _activeAudioPage == _currentPage;
+              return IconButton(
+                tooltip: context.tr('Listen to this page'),
+                onPressed: _loadingAudio ? null : _togglePageAudio,
+                icon:
+                    _loadingAudio ||
+                        (playingThisPage &&
+                            audioState.status == QuranAudioStatus.loading)
+                    ? SizedBox(
+                        width: 22.w,
+                        height: 22.w,
+                        child: const CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        playingThisPage &&
+                                audioState.status == QuranAudioStatus.playing
+                            ? Icons.pause_circle_filled_rounded
+                            : Icons.play_circle_fill_rounded,
+                        size: 30.sp,
+                      ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: pageCount,
+                  onPageChanged: _onPageChanged,
+                  itemBuilder: (context, index) {
+                    final page = widget.startPage + index;
+                    return Container(
+                      color: _mushafCream,
+                      margin: EdgeInsets.symmetric(horizontal: 5.w),
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            left: BorderSide(
+                              color: Color(0xFFCBC4B5),
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                        child: Material(
+                          color: _mushafCream,
+                          child: QcfPage(
+                            pageNumber: page,
+                            theme: QcfThemeData(
+                              pageBackgroundColor: _mushafCream,
+                              verseTextColor: Color(0xFF17130F),
+                              verseNumberColor: Color(0xFF618750),
+                              headerTextColor: Color(0xFF433C32),
+                              basmalaColor: Color(0xFF17130F),
+                              verseHeight: 2.15,
+                              showHeader: true,
+                              showBasmala: true,
+                              customHeaderBuilder: _buildMushafSurahHeader,
+                            ),
+                            onTap: _playAyahAudio,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            Container(
+              color: _mushafCream,
+              padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 12.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.isWird) ...[
+                    Row(
+                      children: [
+                        const LocalizedText(
+                          'Daily portion progress',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const Spacer(),
+                        Text(
+                          context.isArabic
+                              ? '$pagesRead من $pageCount صفحة'
+                              : '$pagesRead of $pageCount pages',
+                          style: TextStyle(
+                            color: const Color(0xFF49443D),
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 7.h),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8.r),
+                      child: LinearProgressIndicator(
+                        value: wirdProgress,
+                        minHeight: 7.h,
+                        backgroundColor: const Color(0xFFD9D8D1),
+                        color: const Color(0xFF3D7900),
+                      ),
+                    ),
+                  ],
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: context.isArabic
+                            ? 'الصفحة السابقة'
+                            : 'Previous page',
+                        onPressed: _currentPage > widget.startPage
+                            ? () => _pageController.previousPage(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOut,
+                              )
+                            : null,
+                        icon: const Icon(Icons.chevron_left_rounded),
+                      ),
+                      Expanded(
+                        child: Text(
+                          context.isArabic
+                              ? 'صفحة $_currentPage من ${widget.endPage}'
+                              : 'Page $_currentPage of ${widget.endPage}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: const Color(0xFF49443D),
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: context.isArabic
+                            ? 'الصفحة التالية'
+                            : 'Next page',
+                        onPressed: _currentPage < widget.endPage
+                            ? () => _pageController.nextPage(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOut,
+                              )
+                            : null,
+                        icon: const Icon(Icons.chevron_right_rounded),
+                      ),
+                      SizedBox(width: 6.w),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

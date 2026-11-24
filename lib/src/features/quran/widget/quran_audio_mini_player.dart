@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -8,10 +9,7 @@ import '../../../core/util/constants.dart';
 import '../bloc/quran_theme/quran_theme_bloc.dart';
 
 class QuranAudioMiniPlayer extends StatelessWidget {
-  const QuranAudioMiniPlayer({
-    super.key,
-    required this.surahId,
-  });
+  const QuranAudioMiniPlayer({super.key, required this.surahId});
 
   final int surahId;
 
@@ -27,11 +25,7 @@ class QuranAudioMiniPlayer extends StatelessWidget {
         return SafeArea(
           top: false,
           child: Container(
-            margin: EdgeInsets.only(
-              left: 12.w,
-              right: 12.w,
-              bottom: 10.h,
-            ),
+            margin: EdgeInsets.only(left: 12.w, right: 12.w, bottom: 10.h),
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
@@ -50,22 +44,23 @@ class QuranAudioMiniPlayer extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     isActive
                         ? 'Playing Surah $surahId • Ayah ${audioState.currentAyatId ?? ''}'
                         : 'Play full Surah $surahId',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 if (isActive)
                   IconButton(
                     onPressed: () {
-                      BlocProvider.of<QuranAudioBloc>(context)
-                          .add(const StopAudio());
+                      BlocProvider.of<QuranAudioBloc>(
+                        context,
+                      ).add(const StopAudio());
                     },
                     icon: Icon(
                       Icons.close,
@@ -76,10 +71,12 @@ class QuranAudioMiniPlayer extends StatelessWidget {
                   onPressed: () {
                     final bloc = BlocProvider.of<QuranAudioBloc>(context);
                     if (!isActive) {
-                      final theme = BlocProvider.of<QuranThemeBloc>(context).state;
-                      final ayatIds =
-                          BlocProvider.of<QuranBloc>(context).state.qurans
-                              .getAyatIdsBySurah(surahId);
+                      final theme = BlocProvider.of<QuranThemeBloc>(
+                        context,
+                      ).state;
+                      final ayatIds = BlocProvider.of<QuranBloc>(
+                        context,
+                      ).state.qurans.getAyatIdsBySurah(surahId);
                       bloc.add(
                         PlaySurah(
                           surahId: surahId,
@@ -94,9 +91,9 @@ class QuranAudioMiniPlayer extends StatelessWidget {
 
                     final msg = bloc.state.errorMessage;
                     if (msg != null && msg.isNotEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(msg)),
-                      );
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: LocalizedText(msg)));
                       bloc.add(const ClearAudioError());
                     }
                   },
@@ -125,4 +122,3 @@ class QuranAudioMiniPlayer extends StatelessWidget {
     );
   }
 }
-

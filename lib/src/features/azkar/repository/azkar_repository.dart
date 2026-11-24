@@ -1,7 +1,8 @@
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 
 class AzkarRepository {
-  AzkarRepository({MuslimRepository? repo}) : _repo = repo ?? MuslimRepository();
+  AzkarRepository({MuslimRepository? repo})
+    : _repo = repo ?? MuslimRepository();
 
   final MuslimRepository _repo;
 
@@ -25,10 +26,6 @@ class AzkarRepository {
     required Language language,
     required int chapterId,
   }) async {
-    return await _repo.getAzkarItems(
-      language: language,
-      chapterId: chapterId,
-    );
+    return await _repo.getAzkarItems(language: language, chapterId: chapterId);
   }
 }
-

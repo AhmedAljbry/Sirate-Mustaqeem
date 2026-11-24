@@ -23,8 +23,5 @@ String azkarLanguageLabel(Language language) {
       return 'Persian';
     case Language.ru:
       return 'Russian';
-    default:
-      return language.name.toUpperCase();
   }
 }
-

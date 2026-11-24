@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -48,11 +48,17 @@ class KiblatCard extends StatelessWidget {
             final items = [
               _PrayerItem('Fazr', state.timing.data.timings.fajr, _fajrIcon),
               _PrayerItem(
-                  'Sunrise', state.timing.data.timings.sunrise, _sunriseIcon),
+                'Sunrise',
+                state.timing.data.timings.sunrise,
+                _sunriseIcon,
+              ),
               _PrayerItem('Dhuhr', state.timing.data.timings.dhuhr, _dhuhrIcon),
               _PrayerItem('Asr', state.timing.data.timings.asr, _asrIcon),
               _PrayerItem(
-                  'Maghrib', state.timing.data.timings.maghrib, _maghribIcon),
+                'Maghrib',
+                state.timing.data.timings.maghrib,
+                _maghribIcon,
+              ),
               _PrayerItem('Isha', state.timing.data.timings.isha, _ishaIcon),
             ];
 

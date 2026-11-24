@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/database/database_service.dart';
@@ -7,8 +7,10 @@ import '../../../core/util/bloc/tasbih/tasbih_bloc.dart';
 import '../../../core/util/model/tasbih.dart';
 
 Future<void> toggleTasbihFavorite(BuildContext context, Tasbih tasbih) async {
-  final data = await DatabaseService()
-      .toggleTasbihFavorite(BlocProvider.of<DatabaseBloc>(context).db!, tasbih);
+  final data = await DatabaseService().toggleTasbihFavorite(
+    BlocProvider.of<DatabaseBloc>(context).db!,
+    tasbih,
+  );
   BlocProvider.of<TasbihBloc>(context).add(UpdateTasbih(data));
 }
 
@@ -19,10 +21,7 @@ Future<void> createTasbih(
 ) async {
   final datas = await DatabaseService().createTasbih(
     BlocProvider.of<DatabaseBloc>(context).db!,
-    {
-      'name': nameController.text,
-      'counter': int.parse(counterController.text),
-    },
+    {'name': nameController.text, 'counter': int.parse(counterController.text)},
   );
   BlocProvider.of<TasbihBloc>(context).add(UpdateTasbih(datas));
 
@@ -30,16 +29,10 @@ Future<void> createTasbih(
   counterController.clear();
 }
 
-Future<void> copyTasbih(
-  BuildContext context,
-  Tasbih tasbih,
-) async {
+Future<void> copyTasbih(BuildContext context, Tasbih tasbih) async {
   final datas = await DatabaseService().createTasbih(
     BlocProvider.of<DatabaseBloc>(context).db!,
-    {
-      'name': tasbih.name,
-      'counter': tasbih.counter,
-    },
+    {'name': tasbih.name, 'counter': tasbih.counter},
   );
   BlocProvider.of<TasbihBloc>(context).add(UpdateTasbih(datas));
 
@@ -55,10 +48,7 @@ Future<void> editTasbih(
   final datas = await DatabaseService().editTasbih(
     BlocProvider.of<DatabaseBloc>(context).db!,
     tasbih,
-    {
-      'name': nameController.text,
-      'counter': int.parse(counterController.text),
-    },
+    {'name': nameController.text, 'counter': int.parse(counterController.text)},
   );
   BlocProvider.of<TasbihBloc>(context).add(UpdateTasbih(datas));
 
@@ -72,8 +62,6 @@ Future<void> deleteTasbih(BuildContext context, Tasbih tasbih) async {
     tasbih,
   );
 
-  BlocProvider.of<TasbihBloc>(context).add(
-    UpdateTasbih(datas),
-  );
+  BlocProvider.of<TasbihBloc>(context).add(UpdateTasbih(datas));
   Navigator.of(context).pop();
 }

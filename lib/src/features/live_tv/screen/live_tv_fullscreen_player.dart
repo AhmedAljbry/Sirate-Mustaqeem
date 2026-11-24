@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
+
+import '../../../core/localization/app_localization.dart';
 
 class LiveTvFullscreenPlayer extends StatelessWidget {
   const LiveTvFullscreenPlayer({
@@ -59,22 +62,23 @@ class LiveTvFullscreenPlayer extends StatelessWidget {
                 child: Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
-                      tooltip: 'Exit full screen',
+                      icon: const Icon(
+                        Icons.fullscreen_exit,
+                        color: Colors.white,
+                      ),
+                      tooltip: context.tr('Exit full screen'),
                       onPressed: onExitFullscreen,
                     ),
                     Expanded(
-                      child: Text(
+                      child: LocalizedText(
                         channelName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
                               color: Colors.white,
                               shadows: const [
-                                Shadow(
-                                  blurRadius: 8,
-                                  color: Colors.black54,
-                                ),
+                                Shadow(blurRadius: 8, color: Colors.black54),
                               ],
                             ),
                       ),
@@ -159,7 +163,7 @@ class LiveTvPlayerControls extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 isPlaying ? 'Live' : 'Paused',
                 style: textStyle,
               ),
@@ -167,7 +171,7 @@ class LiveTvPlayerControls extends StatelessWidget {
             if (showFullscreenButton)
               IconButton(
                 icon: Icon(Icons.fullscreen, size: 28.sp, color: primary),
-                tooltip: 'Full screen',
+                tooltip: context.tr('Full screen'),
                 onPressed: onFullscreen,
               ),
           ],

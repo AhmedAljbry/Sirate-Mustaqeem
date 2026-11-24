@@ -56,4 +56,3 @@ class LiveTvBloc extends Bloc<LiveTvEvent, LiveTvState> {
     });
   }
 }
-

@@ -18,8 +18,9 @@ class QuranBloc extends Bloc<QuranEvent, QuranState> {
         emit(QuranState(syncedQurans));
       }
       if (event is SyncQuranFavorites) {
-        final updatedQurans =
-            state.qurans.withFavoriteAyatIds(event.favoriteAyatIds);
+        final updatedQurans = state.qurans.withFavoriteAyatIds(
+          event.favoriteAyatIds,
+        );
 
         emit(QuranState(updatedQurans));
       }

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -7,13 +8,7 @@ import '../../../core/util/constants.dart';
 import '../../../core/util/controller/timing_controller.dart';
 import '../../../core/util/model/timing.dart';
 
-enum TimingProps {
-  Fajr,
-  Dhuhr,
-  Asr,
-  Maghrib,
-  Isha,
-}
+enum TimingProps { Fajr, Dhuhr, Asr, Maghrib, Isha }
 
 Map<TimingProps, String> backgroundAsset = {
   TimingProps.Fajr: 'assets/images/praying_time/svg/morning.svg',
@@ -53,7 +48,11 @@ class SuccessWidgetController {
   }
 
   String generateIslamicDate(Timing timing) {
-    return '${timing.data.date.hijri.day} ${timing.data.date.hijri.month.en} ${timing.data.date.hijri.year}';
+    final hijri = timing.data.date.hijri;
+    final month = Localizations.localeOf(context).languageCode == 'ar'
+        ? hijri.month.ar
+        : hijri.month.en;
+    return '${hijri.day} $month ${hijri.year}';
   }
 
   List<Widget> generateTimingList() {
@@ -63,42 +62,38 @@ class SuccessWidgetController {
         decoration: index == timingCount
             ? BoxDecoration(
                 color: kDarkPlaceholder.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(
-                  8.r,
-                ),
+                borderRadius: BorderRadius.circular(8.r),
               )
             : null,
-        padding: EdgeInsets.symmetric(
-          horizontal: 8.w,
-          vertical: 12.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 timingsList[index].entries.first.key,
-                textAlign: TextAlign.left,
-                style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                      color: Colors.white,
-                    ),
+                textAlign: TextAlign.start,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge!.copyWith(color: Colors.white),
               ),
             ),
             Expanded(
               child: BlocBuilder<TimeFormatBloc, TimeFormatState>(
                 builder: (context, state) {
-                  return Text(
+                  return LocalizedText(
                     state.is24
                         ? timingsList[index].entries.first.value
                         : convertTimeTo12HourFormat(
-                            timingsList[index].entries.first.value),
+                            timingsList[index].entries.first.value,
+                          ),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                          color: Colors.white,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleLarge!.copyWith(color: Colors.white),
                   );
                 },
               ),
-            )
+            ),
           ],
         ),
       ),

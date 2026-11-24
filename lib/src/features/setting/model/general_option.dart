@@ -21,6 +21,13 @@ class GeneralOption {
 
 final List<GeneralOption> generalOptions = [
   GeneralOption(
+    imagePath: 'assets/images/setting_icon/svg/share.svg',
+    onTap: null,
+    routeName: RouteGenerator.backupRestore,
+    title: 'Backup & Restore',
+    subtitle: 'Create a private local backup or restore saved data.',
+  ),
+  GeneralOption(
     imagePath: 'assets/images/collection_icon/svg/quran.svg',
     onTap: null,
     routeName: RouteGenerator.quranSettings,
@@ -46,23 +53,20 @@ final List<GeneralOption> generalOptions = [
     onTap: () async {
       await launchURL(PLAY_STORE_URL);
     },
-    title: 'Rate on App Store',
-    subtitle: 'Enjoy using \'Sirate Mustaqeem\'? '
+    title: 'Rate on Google Play',
+    subtitle:
+        'Enjoy using \'Sirate Mustaqeem\'? '
         'Please leave a review to help other Muslims.',
   ),
   GeneralOption(
     imagePath: 'assets/images/setting_icon/svg/share.svg',
     onTap: () async {
-      await onShare('Hey! Checkout this app '
-          'https://play.google.com/store/apps/details?id=com.devtechnologies.siratemustaqeem');
+      await onShare(
+        'Hey! Checkout this app '
+        'https://play.google.com/store/apps/details?id=com.devtechnologies.siratemustaqeem',
+      );
     },
     title: 'Share with a friend',
     subtitle: 'Tell others about the app with a link.',
-  ),
-  GeneralOption(
-    imagePath: 'assets/images/setting_icon/svg/donate.svg',
-    onTap: () {},
-    title: 'Support this project',
-    subtitle: 'Support \'Dev Technologies\' project to benifit other Muslims.',
   ),
 ];

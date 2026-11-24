@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 
@@ -40,9 +41,7 @@ class _AzkarChaptersView extends StatelessWidget {
     return BlocBuilder<AzkarChaptersCubit, AzkarChaptersState>(
       builder: (context, state) {
         return Scaffold(
-          appBar: AppBar(
-            title: Text(state.categoryTitle),
-          ),
+          appBar: AppBar(title: LocalizedText(state.categoryTitle)),
           body: SafeArea(
             child: Builder(
               builder: (context) {
@@ -52,7 +51,7 @@ class _AzkarChaptersView extends StatelessWidget {
                 }
                 if (state.status == AzkarLoadStatus.error) {
                   return Center(
-                    child: Text(
+                    child: LocalizedText(
                       state.errorMessage ?? 'Something went wrong.',
                       style: Theme.of(context).textTheme.titleLarge,
                       textAlign: TextAlign.center,
@@ -62,7 +61,7 @@ class _AzkarChaptersView extends StatelessWidget {
 
                 if (state.chapters.isEmpty) {
                   return Center(
-                    child: Text(
+                    child: LocalizedText(
                       'No chapters found.',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -77,7 +76,7 @@ class _AzkarChaptersView extends StatelessWidget {
                     final title = chapter.name;
 
                     return ListTile(
-                      title: Text(
+                      title: LocalizedText(
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -105,4 +104,3 @@ class _AzkarChaptersView extends StatelessWidget {
     );
   }
 }
-

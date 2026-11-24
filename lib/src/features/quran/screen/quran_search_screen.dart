@@ -1,12 +1,21 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../../../core/util/bloc/juz/juz_bloc.dart';
 import '../../../core/util/bloc/surah/surah_bloc.dart';
 import '../../../core/util/constants.dart';
 import '../widget/juz_card.dart';
 import '../widget/surah_card.dart';
+import '../data/alquran_cloud_repository.dart';
+import '../bloc/selected_surah/selected_surah_bloc.dart';
+import '../cubit/quran_cubit.dart' as qc;
+import '../cubit/quran_reading_cubit.dart';
+import 'selected_quran_screen.dart';
 
 class QuranSearchScreen extends StatefulWidget {
   const QuranSearchScreen({super.key});
@@ -18,15 +27,40 @@ class QuranSearchScreen extends StatefulWidget {
 class _QuranSearchScreenState extends State<QuranSearchScreen> {
   final _controller = TextEditingController();
   String _query = '';
+  String _ayahQuery = '';
+  Timer? _searchDebounce;
 
   void _clear() {
+    _searchDebounce?.cancel();
     _controller.clear();
-    setState(() => _query = '');
+    setState(() {
+      _query = '';
+      _ayahQuery = '';
+    });
     FocusScope.of(context).unfocus();
+  }
+
+  void _onSearchChanged(String value) {
+    final query = value.trim();
+    setState(() => _query = query);
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 450), () {
+      if (mounted) setState(() => _ayahQuery = query);
+    });
+  }
+
+  void _submitSearch(String value) {
+    _searchDebounce?.cancel();
+    final query = value.trim();
+    setState(() {
+      _query = query;
+      _ayahQuery = query;
+    });
   }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -38,10 +72,10 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
     final primary = theme.colorScheme.primary;
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Search Quran'),
+          title: const LocalizedText('Search Quran'),
           centerTitle: false,
           bottom: PreferredSize(
             preferredSize: Size.fromHeight(52.h),
@@ -80,17 +114,18 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                   labelPadding: EdgeInsets.zero,
                   dividerColor: Colors.transparent,
                   labelColor: primary,
-                  unselectedLabelColor:
-                      theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                  unselectedLabelColor: theme.textTheme.bodyMedium?.color
+                      ?.withValues(alpha: 0.7),
                   labelStyle: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                   unselectedLabelStyle: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
-                  tabs: const [
-                    Tab(height: double.infinity, text: 'Surah'),
-                    Tab(height: double.infinity, text: 'Juz'),
+                  tabs: [
+                    Tab(height: double.infinity, text: context.tr('Surah')),
+                    Tab(height: double.infinity, text: context.tr('Juz')),
+                    Tab(height: double.infinity, text: context.tr('Ayat')),
                   ],
                 ),
               ),
@@ -123,10 +158,11 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                   ),
                   child: TextField(
                     controller: _controller,
-                    onChanged: (v) => setState(() => _query = v.trim()),
+                    onChanged: _onSearchChanged,
+                    onSubmitted: _submitSearch,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search by name, number, place…',
+                      hintText: context.tr('Search Surah, Juz, or ayah text…'),
                       prefixIcon: Icon(Icons.search, color: primary),
                       suffixIcon: _query.isEmpty
                           ? null
@@ -150,10 +186,148 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                   children: [
                     _SurahSearchTab(query: _query),
                     _JuzSearchTab(query: _query),
+                    _AyahSearchTab(query: _ayahQuery),
                   ],
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AyahSearchTab extends StatelessWidget {
+  const _AyahSearchTab({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    final normalizedQuery = query.trim();
+    if (normalizedQuery.length < 2) {
+      return _SearchEmptyState(
+        title: 'Search Quran ayahs',
+        subtitle: 'Enter at least two characters to search the Quran text.',
+      );
+    }
+
+    return FutureBuilder<List<QuranCloudAyah>>(
+      future: AlQuranCloudRepository.instance.searchAyahs(normalizedQuery),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return _SearchEmptyState(
+            title: 'Quran search unavailable',
+            subtitle: 'Check your internet connection and try again.',
+          );
+        }
+
+        final results = snapshot.data ?? const <QuranCloudAyah>[];
+        if (results.isEmpty) {
+          return _SearchEmptyState(
+            title: 'No results',
+            subtitle: 'No Quran ayahs matched “$normalizedQuery”.',
+          );
+        }
+
+        return ListView.separated(
+          padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 20.h),
+          itemCount: results.length,
+          separatorBuilder: (_, __) =>
+              Divider(height: 1, color: Theme.of(context).dividerColor),
+          itemBuilder: (context, index) {
+            final ayah = results[index];
+            return Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _openAyah(context, ayah),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 14.h,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: LocalizedText(
+                              '${ayah.surahName} • ${context.isArabic ? 'الآية' : 'Ayah'} ${ayah.numberInSurah}',
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: Theme.of(context).primaryColor,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ),
+                          LocalizedText(
+                            context.isArabic
+                                ? 'صفحة ${ayah.page}'
+                                : 'Page ${ayah.page}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 9.h),
+                      Text(
+                        ayah.text,
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.end,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontFamily: 'Uthman',
+                          height: 1.9,
+                        ),
+                      ),
+                      SizedBox(height: 3.h),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: LocalizedText(
+                          'Open this ayah',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).primaryColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openAyah(BuildContext context, QuranCloudAyah ayah) {
+    final surahs = context.read<SurahBloc>().state.surahs;
+    final surahIndex = surahs.surahs.indexWhere(
+      (surah) => surah.id == ayah.surahNumber,
+    );
+    if (surahIndex < 0) return;
+
+    final fromNav = context.read<qc.QuranCubit>().state.fromNav;
+    final readingCubit = context.read<QuranReadingCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) => SelectedSurahBloc(surahs, surahIndex),
+          child: BlocProvider(
+            create: (_) => qc.QuranCubit(fromNav),
+            child: BlocProvider.value(
+              value: readingCubit,
+              child: SelectedQuranScreen(
+                surah: true,
+                initialAyatId: ayah.number,
+              ),
+            ),
           ),
         ),
       ),
@@ -255,10 +429,7 @@ class _JuzSearchTab extends StatelessWidget {
 }
 
 class _SearchEmptyState extends StatelessWidget {
-  const _SearchEmptyState({
-    required this.title,
-    required this.subtitle,
-  });
+  const _SearchEmptyState({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -305,19 +476,20 @@ class _SearchEmptyState extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    LocalizedText(
                       title,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     SizedBox(height: 6.h),
-                    Text(
+                    LocalizedText(
                       subtitle,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         height: 1.4,
-                        color: theme.textTheme.bodyMedium?.color
-                            ?.withValues(alpha: 0.8),
+                        color: theme.textTheme.bodyMedium?.color?.withValues(
+                          alpha: 0.8,
+                        ),
                       ),
                     ),
                   ],

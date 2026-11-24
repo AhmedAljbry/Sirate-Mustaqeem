@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -12,36 +12,31 @@ import 'database_service.dart';
 
 class DatabaseTable {
   static Future<void> cachedDataFromDb(
-      Database db, BuildContext context) async {
+    Database db,
+    BuildContext context,
+  ) async {
     try {
       List<Map<String, Object?>> duas = await db.query('dua');
 
-      BlocProvider.of<DuaBloc>(context).add(
-        FetchDua(duas),
-      );
+      BlocProvider.of<DuaBloc>(context).add(FetchDua(duas));
 
       BlocProvider.of<QuranBloc>(context).add(
         FetchQuran(
-          favoriteAyatIds:
-              await DatabaseService().getFavoriteAyatIdsByLatest(db),
+          favoriteAyatIds: await DatabaseService().getFavoriteAyatIdsByLatest(
+            db,
+          ),
         ),
       );
 
-      BlocProvider.of<SurahBloc>(context).add(
-        FetchSurah(),
-      );
+      BlocProvider.of<SurahBloc>(context).add(FetchSurah());
 
       List<Map<String, Object?>> tasbihs = await db.query('tasbih');
 
-      BlocProvider.of<TasbihBloc>(context).add(
-        FetchTasbih(tasbihs),
-      );
+      BlocProvider.of<TasbihBloc>(context).add(FetchTasbih(tasbihs));
 
       List<Map<String, Object?>> juzs = await db.query('juz');
 
-      BlocProvider.of<JuzBloc>(context).add(
-        FetchJuz(juzs),
-      );
+      BlocProvider.of<JuzBloc>(context).add(FetchJuz(juzs));
     } catch (e) {
       throw LocalException(e.toString());
     }

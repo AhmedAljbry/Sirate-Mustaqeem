@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 
@@ -11,9 +11,7 @@ class LoadingWidget extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 500.w),
-          child: LottieBuilder.asset(
-            'assets/images/core/json/loading.json',
-          ),
+          child: LottieBuilder.asset('assets/images/core/json/loading.json'),
         ),
       ),
     );

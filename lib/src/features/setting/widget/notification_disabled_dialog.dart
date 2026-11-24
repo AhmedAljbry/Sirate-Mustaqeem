@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -13,10 +14,7 @@ class NotificationDisabledDialog extends StatelessWidget {
     return Center(
       child: Container(
         margin: kPagePadding,
-        padding: EdgeInsets.symmetric(
-          vertical: 48.h,
-          horizontal: 16.w,
-        ),
+        padding: EdgeInsets.symmetric(vertical: 48.h, horizontal: 16.w),
         decoration: BoxDecoration(
           borderRadius: kCardBorderRadius,
           color: Theme.of(context).colorScheme.surface,
@@ -31,10 +29,8 @@ class NotificationDisabledDialog extends StatelessWidget {
                 height: 0.3.sh,
               ),
             ),
-            SizedBox(
-              height: 16.h,
-            ),
-            Text(
+            SizedBox(height: 16.h),
+            LocalizedText(
               'You have denied the notification permission previously. '
               'Please go to app setting to enabled it.',
               style: Theme.of(context).textTheme.titleLarge,
@@ -44,9 +40,7 @@ class NotificationDisabledDialog extends StatelessWidget {
               onPressed: () async {
                 await openAppSettings();
               },
-              child: Text(
-                'To app setting',
-              ),
+              child: LocalizedText('To app setting'),
             ),
           ],
         ),

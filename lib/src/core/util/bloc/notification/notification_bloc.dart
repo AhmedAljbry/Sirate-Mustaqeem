@@ -12,28 +12,45 @@ part 'notification_state.dart';
 class NotificationBloc
     extends HydratedBloc<NotificationEvent, NotificationState> {
   NotificationBloc()
-      : super(NotificationState(
+    : super(
+        NotificationState(
           Platform.isIOS ? PermissionStatus.denied : PermissionStatus.granted,
-        )) {
+        ),
+      ) {
     on<NotificationEvent>((event, emit) async {
       if (event is UpdateNotification) {
-        if (Platform.isIOS) {
-          final permission = await Permission.notification.status;
-          if (permission.isGranted && state.status.isRestricted) {
-            emit(const NotificationState(PermissionStatus.restricted));
-          } else {
-            emit(NotificationState(permission));
-          }
+        // `restricted` is the app's persisted opt-out state. Keep it until the
+        // user turns notifications back on; otherwise refresh from the OS so
+        // first-run Android permission denial is not mistaken for approval.
+        if (state.status == PermissionStatus.restricted) return;
+        final permission = await Permission.notification.status;
+        emit(NotificationState(permission));
+        if (permission.isGranted) {
+          await NotificationService().enableNotifications();
+        } else {
+          await NotificationService().cancelAllNotifications();
         }
       }
       if (event is ToggleNotification) {
         if (state.status == PermissionStatus.denied) {
           final permission = await Permission.notification.request();
           emit(NotificationState(permission));
+          if (permission.isGranted) {
+            await NotificationService().requestExactAlarmPermission();
+            await NotificationService().enableNotifications();
+          }
         } else if (state.status == PermissionStatus.permanentlyDenied) {
           emit(const NotificationState(PermissionStatus.permanentlyDenied));
         } else if (state.status == PermissionStatus.restricted) {
-          emit(const NotificationState(PermissionStatus.granted));
+          final systemPermission = await Permission.notification.status;
+          final permission = systemPermission.isGranted
+              ? systemPermission
+              : await Permission.notification.request();
+          emit(NotificationState(permission));
+          if (permission.isGranted) {
+            await NotificationService().requestExactAlarmPermission();
+            await NotificationService().enableNotifications();
+          }
         } else if (state.status == PermissionStatus.granted) {
           await NotificationService().cancelAllNotifications();
           emit(const NotificationState(PermissionStatus.restricted));
@@ -89,9 +106,7 @@ class NotificationBloc
         default:
           value = 0;
       }
-      return {
-        'status': value,
-      };
+      return {'status': value};
     } catch (e) {
       return null;
     }

@@ -32,9 +32,7 @@ class TimeFormatBloc extends HydratedBloc<TimeFormatEvent, TimeFormatState> {
   @override
   Map<String, dynamic>? toJson(TimeFormatState state) {
     try {
-      return {
-        'is24': state.is24,
-      };
+      return {'is24': state.is24};
     } catch (e) {
       return null;
     }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/database/database_service.dart';
@@ -12,9 +12,9 @@ Future<void> toggleQuranFavorite(BuildContext context, Quran quran) async {
     return;
   }
 
-  final favoriteAyatIds =
-      await DatabaseService().toggleQuranFavorite(db, quran);
-  BlocProvider.of<QuranBloc>(context).add(
-    SyncQuranFavorites(favoriteAyatIds),
+  final favoriteAyatIds = await DatabaseService().toggleQuranFavorite(
+    db,
+    quran,
   );
+  BlocProvider.of<QuranBloc>(context).add(SyncQuranFavorites(favoriteAyatIds));
 }

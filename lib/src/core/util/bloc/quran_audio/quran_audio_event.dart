@@ -54,6 +54,23 @@ class PlaySurah extends QuranAudioEvent {
   List<Object> get props => [surahId, ayatIds, edition, bitrate];
 }
 
+class PlayAudioPlaylist extends QuranAudioEvent {
+  final int surahId;
+  final List<int> ayatIds;
+  final List<String> audioUrls;
+  final QuranAudioMode mode;
+
+  const PlayAudioPlaylist({
+    required this.surahId,
+    required this.ayatIds,
+    required this.audioUrls,
+    this.mode = QuranAudioMode.page,
+  });
+
+  @override
+  List<Object> get props => [surahId, ayatIds, audioUrls, mode];
+}
+
 class TogglePlayPause extends QuranAudioEvent {
   const TogglePlayPause();
   @override
@@ -95,4 +112,3 @@ class _InternalError extends QuranAudioEvent {
   @override
   List<Object> get props => [message];
 }
-

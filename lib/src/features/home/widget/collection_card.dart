@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart'
     show AlignedGridView;
@@ -19,15 +20,13 @@ class CollectionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          LocalizedText(
             'Collection',
-            style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
           ),
-          SizedBox(
-            height: 16.h,
-          ),
+          SizedBox(height: 16.h),
           AlignedGridView.count(
             crossAxisCount: 4,
             crossAxisSpacing: 10,
@@ -38,9 +37,7 @@ class CollectionCard extends StatelessWidget {
             itemCount: collections.length,
             scrollDirection: Axis.vertical,
             itemBuilder: (context, index) {
-              return CollectionButton(
-                collections[index],
-              );
+              return CollectionButton(collections[index]);
             },
           ),
         ],

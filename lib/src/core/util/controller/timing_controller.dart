@@ -79,8 +79,9 @@ Future<Either<Failure, Timing>> getPrayerTiming(
   required int hijriAdjustmentDays,
 }) async {
   /// initiate apiservice class to perform get request to get prayer timing
-  ApiService apiService =
-      ApiService(networkClient: NetworkClient(PRAYER_TIMING_URL));
+  ApiService apiService = ApiService(
+    networkClient: NetworkClient(PRAYER_TIMING_URL),
+  );
 
   /// query parameters for get request to get praying timing from api
   Map<String, Object> params = {
@@ -93,22 +94,23 @@ Future<Either<Failure, Timing>> getPrayerTiming(
 
   /// current date for getting praying timing from api
   final baseDate = DateTime.now().add(
-    Duration(
-      days: dayOffset + (forTomorrow ? 1 : 0),
-    ),
+    Duration(days: dayOffset + (forTomorrow ? 1 : 0)),
   );
 
-  final timestamp = ((DateTime(
-            baseDate.year,
-            baseDate.month,
-            baseDate.day,
-          ).millisecondsSinceEpoch) /
-          1000)
-      .floor();
+  final timestamp =
+      ((DateTime(
+                baseDate.year,
+                baseDate.month,
+                baseDate.day,
+              ).millisecondsSinceEpoch) /
+              1000)
+          .floor();
 
   try {
-    final Response timingResponse =
-        await apiService.getPrayerTiming(timestamp, params);
+    final Response timingResponse = await apiService.getPrayerTiming(
+      timestamp,
+      params,
+    );
 
     if (timingResponse.statusCode == 200) {
       return Right(
@@ -141,8 +143,7 @@ Future<Either<Failure, Timing>> getPrayerTiming(
   } on DioException catch (e) {
     return Left(
       RemoteFailure(
-        message:
-            'Connection failed. Please check your internet and try again.',
+        message: 'Connection failed. Please check your internet and try again.',
         errorType: e.type,
       ),
     );
@@ -169,6 +170,9 @@ String convertTimeTo12HourFormat(String timing) {
   if (hour > 12) {
     hour -= 12;
   }
+  if (hour == 0) {
+    hour = 12;
+  }
 
   if (min < 10) {
     minInString = '0$min';
@@ -178,62 +182,27 @@ String convertTimeTo12HourFormat(String timing) {
 }
 
 Future<List<Map<String, Object>>> loadLocalNotification(
-    List<Map<String, String>> timingsList) async {
-  final List<Map<String, Object>> notificationList = [];
-  int i = 0;
-
-  await Future.forEach(timingsList, (Map<String, String> timing) async {
-    final timingHour = int.parse(timing.entries.first.value.split(':')[0]);
-    final timingMin = int.parse(timing.entries.first.value.split(':')[1]);
-    Duration duration = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-      DateTime.now().day,
-      timingHour,
-      timingMin,
-    ).difference(DateTime.now());
-
-    if (DateTime.now().hour > timingHour) {
-      duration = DateTime(
-        DateTime.now().year,
-        DateTime.now().month,
-        DateTime.now().day + 1,
-        timingHour,
-        timingMin,
-      ).difference(DateTime.now());
-    } else if (DateTime.now().hour == timingHour &&
-        DateTime.now().minute >= timingMin) {
-      duration = DateTime(
-        DateTime.now().year,
-        DateTime.now().month,
-        DateTime.now().day + 1,
-        timingHour,
-        timingMin,
-      ).difference(DateTime.now());
-    }
-
-    notificationList.add({
-      'id': i,
-      'title': timing.entries.first.key,
-      'body': 'The next prayer time is now.',
-      'duration': duration,
-    });
-
-    i++;
-  });
-  return notificationList;
+  List<Map<String, String>> timingsList,
+) async {
+  return [
+    for (var index = 0; index < timingsList.length; index++)
+      if (timingsList[index].isNotEmpty)
+        {
+          'id': index,
+          'title': timingsList[index].keys.first,
+          'time': timingsList[index].values.first,
+        },
+  ];
 }
 
 Future<void> addToLocalNotification(
-    List<Map<String, Object>> notifications) async {
-  await NotificationService().cancelAllNotifications();
-
-  await Future.forEach(notifications, (Map<String, Object> notification) async {
-    await NotificationService().showPrayerNotification(
-      id: notification['id'] as int,
-      title: notification['title'].toString(),
-      body: notification['body'].toString(),
-      duration: notification['duration'] as Duration,
-    );
-  });
+  List<Map<String, Object>> notifications,
+) async {
+  final timings = <Map<String, String>>[];
+  for (final notification in notifications) {
+    final title = notification['title']?.toString();
+    final time = notification['time']?.toString();
+    if (title != null && time != null) timings.add({title: time});
+  }
+  await NotificationService().schedulePrayerNotifications(timings);
 }

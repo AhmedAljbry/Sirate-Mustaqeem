@@ -10,12 +10,7 @@ class SelectedJuzBloc extends Bloc<SelectedJuzEvent, SelectedJuzState> {
   final Juzs juzs;
 
   SelectedJuzBloc(this.juzs, int index)
-      : super(
-          SelectedJuzState(
-            juzs.juzs[index],
-            index,
-          ),
-        ) {
+    : super(SelectedJuzState(juzs.juzs[index], index)) {
     on<SelectedJuzEvent>((event, emit) async {
       if (event is SelectJuz) {
         emit(SelectedJuzState(juzs.juzs[event.index], event.index));

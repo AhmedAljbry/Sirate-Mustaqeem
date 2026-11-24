@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,8 +16,10 @@ class SuccessWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SuccessWidgetController controller =
-        SuccessWidgetController(timing.data.timings, context);
+    final SuccessWidgetController controller = SuccessWidgetController(
+      timing.data.timings,
+      context,
+    );
     return Stack(
       children: [
         Container(
@@ -35,51 +38,45 @@ class SuccessWidget extends StatelessWidget {
             children: [
               Padding(
                 padding: kPagePadding,
-                child: Text(
+                child: LocalizedText(
                   getTodayDate(),
                   style: GoogleFonts.caveat(
-                    textStyle:
-                        Theme.of(context).textTheme.displaySmall!.copyWith(
-                              color: Colors.white,
-                            ),
+                    textStyle: Theme.of(
+                      context,
+                    ).textTheme.displaySmall!.copyWith(color: Colors.white),
                   ),
                 ),
               ),
-              SizedBox(
-                height: 8.h,
-              ),
+              SizedBox(height: 8.h),
               Padding(
                 padding: kPagePadding,
-                child: Text(
+                child: LocalizedText(
                   controller.generateIslamicDate(timing),
                   style: GoogleFonts.caveat(
-                    textStyle:
-                        Theme.of(context).textTheme.displaySmall!.copyWith(
-                              color: Colors.white,
-                            ),
+                    textStyle: Theme.of(
+                      context,
+                    ).textTheme.displaySmall!.copyWith(color: Colors.white),
                   ),
                 ),
               ),
-              SizedBox(
-                height: 16.h,
-              ),
+              SizedBox(height: 16.h),
               Container(
                 width: 1.sw,
                 padding: kCardPadding,
                 decoration: BoxDecoration(
-                    color:
-                        Theme.of(context).colorScheme.surface.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(32.r),
-                      topRight: Radius.circular(32.r),
-                    )),
-                child: Column(
-                  children: controller.generateTimingList(),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.surface.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(32.r),
+                    topRight: Radius.circular(32.r),
+                  ),
                 ),
+                child: Column(children: controller.generateTimingList()),
               ),
             ],
           ),
-        )
+        ),
       ],
     );
   }

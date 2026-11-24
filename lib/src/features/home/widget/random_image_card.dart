@@ -47,7 +47,7 @@
 //                   end: Alignment.bottomCenter,
 //                 ),
 //               ),
-//               child: Text(
+//               child: LocalizedText(
 //                 'Image of the Day',
 //                 style: Theme.of(context).textTheme.titleLarge!.copyWith(
 //                       fontWeight: FontWeight.bold,
@@ -78,14 +78,13 @@
 // //                           'assets/images/home_icon/lottie_json/ein_mubarak.json',
 // //                           width: 240.w,
 // //                         ),
-// //                         Text(
+// //                         LocalizedText(
 // //                           'Loading Image of the Day',
 // //                         ),
 // //                       ],
 // //                     ),
 // //                   ),
-// //                   errorWidget: (_, __, error) => Text(
+// //                   errorWidget: (_, __, error) => LocalizedText(
 // //                     'Unable to load image at this time. $error',
 // //                   ),
 // //                 ),
-

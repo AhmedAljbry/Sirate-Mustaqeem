@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
@@ -9,16 +10,19 @@ class SearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    final overlay = (brightness == Brightness.dark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark)
-        .copyWith(
-      statusBarColor: Theme.of(context).scaffoldBackgroundColor,
-      statusBarIconBrightness:
-          brightness == Brightness.dark ? Brightness.light : Brightness.dark,
-      statusBarBrightness:
-          brightness == Brightness.dark ? Brightness.dark : Brightness.light,
-    );
+    final overlay =
+        (brightness == Brightness.dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark)
+            .copyWith(
+              statusBarColor: Theme.of(context).scaffoldBackgroundColor,
+              statusBarIconBrightness: brightness == Brightness.dark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness: brightness == Brightness.dark
+                  ? Brightness.dark
+                  : Brightness.light,
+            );
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -38,7 +42,7 @@ class SearchScreen extends StatelessWidget {
                 'assets/images/error/lottie_json/construction.json',
               ),
             ),
-            Text(
+            LocalizedText(
               'The team is working on this feature and it will be '
               'available soon. Stay tuned!',
               style: Theme.of(context).textTheme.titleLarge,

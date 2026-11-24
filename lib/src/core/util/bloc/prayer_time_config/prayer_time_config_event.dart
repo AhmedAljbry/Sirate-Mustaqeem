@@ -42,4 +42,3 @@ class ResetPrayerTimeConfig extends PrayerTimeConfigEvent {
   @override
   List<Object> get props => [];
 }
-

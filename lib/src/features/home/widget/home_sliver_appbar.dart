@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../../../core/util/constants.dart';
+import '../../bottom_tab/bloc/tab/tab_bloc.dart';
 import '../bloc/appbar_bloc/appbar_bloc.dart';
 import 'appbar_expanded.dart';
 
@@ -21,8 +24,9 @@ class HomeSliverAppbar extends StatelessWidget {
             : SystemUiOverlayStyle.dark;
         final collapsedColor = Theme.of(context).scaffoldBackgroundColor;
         final overlay = baseOverlay.copyWith(
-          statusBarColor:
-              state.displayAppbar ? collapsedColor : Colors.transparent,
+          statusBarColor: state.displayAppbar
+              ? collapsedColor
+              : Colors.transparent,
           statusBarIconBrightness: brightness == Brightness.dark
               ? Brightness.light
               : Brightness.dark,
@@ -41,32 +45,34 @@ class HomeSliverAppbar extends StatelessWidget {
             switchInCurve: kAnimationCurve,
             reverseDuration: Duration.zero,
             child: state.displayAppbar
-                ? Text(
+                ? LocalizedText(
                     'Sirate Mustaqeem',
                     style: Theme.of(context).textTheme.headlineSmall,
                   )
-                : Text(''),
+                : LocalizedText(''),
           ),
           actions: [
-            if (state.displayAppbar)
-              Padding(
-                padding: EdgeInsets.only(right: 16.w),
-                child: GestureDetector(
-                  onTap: () {},
-                  child: SvgPicture.asset(
-                    'assets/images/home_icon/svg/noti.svg',
-                    width: 24.w,
-                    colorFilter: ColorFilter.mode(
-                      Theme.of(context).textTheme.bodyMedium!.color!,
-                      BlendMode.srcIn,
-                    ),
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: 8.w),
+              child: IconButton(
+                tooltip: context.tr('Notifications and reminders'),
+                onPressed: () => context.read<TabBloc>().add(SetTab(4)),
+                icon: SvgPicture.asset(
+                  'assets/images/home_icon/svg/noti.svg',
+                  width: 24.w,
+                  colorFilter: ColorFilter.mode(
+                    state.displayAppbar
+                        ? Theme.of(context).textTheme.bodyMedium!.color!
+                        : Colors.white,
+                    BlendMode.srcIn,
                   ),
                 ),
               ),
+            ),
           ],
           toolbarHeight: 50,
           collapsedHeight: 50,
-          expandedHeight: 0.30.sh,
+          expandedHeight: 0.24.sh,
           elevation: 0,
           pinned: true,
           floating: false,

@@ -1,11 +1,10 @@
-import 'dart:io';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/util/bloc/location/location_bloc.dart';
 import '../../../core/util/bloc/notification/notification_bloc.dart';
+import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
 import '../../../core/util/controller/notification_controller.dart';
 import '../../utils/loading_widget.dart';
@@ -21,10 +20,11 @@ class TabScreen extends StatefulWidget {
 class _TabScreenState extends State<TabScreen> with WidgetsBindingObserver {
   @override
   void initState() {
+    super.initState();
     configureDidReceiveLocalNotificationSubject(context);
     configureSelectNotificationSubject(context);
     WidgetsBinding.instance.addObserver(this);
-    super.initState();
+    BlocProvider.of<NotificationBloc>(context).add(UpdateNotification());
   }
 
   @override
@@ -35,28 +35,25 @@ class _TabScreenState extends State<TabScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (Platform.isAndroid)
-      Future.delayed(Duration(milliseconds: 500), () {
-        if (state == AppLifecycleState.resumed) {
-          BlocProvider.of<TimingBloc>(context).add(UpdateTiming());
+    if (state == AppLifecycleState.resumed) {
+      BlocProvider.of<NotificationBloc>(context).add(UpdateNotification());
+      BlocProvider.of<TimingBloc>(context).add(UpdateTiming());
+      Permission.location.status.then((permission) {
+        if (mounted && permission.isGranted) {
+          BlocProvider.of<LocationBloc>(context).add(InitLocation());
         }
       });
-    else if (Platform.isIOS) {
-      if (state == AppLifecycleState.resumed) {
-        BlocProvider.of<NotificationBloc>(context).add(UpdateNotification());
 
-        BlocProvider.of<TimingBloc>(context).add(UpdateTiming());
-
-        /// wait for updateNotification to finish
-        Future.delayed(Duration(milliseconds: 500), () {
-          if (BlocProvider.of<NotificationBloc>(context).state.status ==
-              PermissionStatus.granted) {
-            BlocProvider.of<TimingBloc>(context).add(PushNotification());
-          } else {
-            BlocProvider.of<TimingBloc>(context).add(CancelNotification());
-          }
-        });
-      }
+      // Allow the OS permission refresh to complete before recreating schedules.
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+        if (BlocProvider.of<NotificationBloc>(context).state.status ==
+            PermissionStatus.granted) {
+          BlocProvider.of<TimingBloc>(context).add(PushNotification());
+        } else {
+          BlocProvider.of<TimingBloc>(context).add(CancelNotification());
+        }
+      });
     }
 
     super.didChangeAppLifecycleState(state);
@@ -75,15 +72,34 @@ class _TabScreenState extends State<TabScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LocationBloc, LocationState>(
-      builder: (context, state) {
-        if (state is LocationLoading) {
-          return Scaffold(
-            body: LoadingWidget(),
-          );
-        }
-        return TabScaffold();
+    return BlocListener<LocationBloc, LocationState>(
+      listenWhen: (previous, current) =>
+          current is LocationSuccess && previous is! LocationSuccess,
+      listener: (context, location) {
+        final config = context.read<PrayerTimeConfigBloc>().state;
+        final notificationStatus = context
+            .read<NotificationBloc>()
+            .state
+            .status;
+        context.read<TimingBloc>().add(
+          RequestTiming(
+            notificationStatus,
+            location,
+            config.method.id,
+            config.school.id,
+            config.dayOffset,
+            config.hijriAdjustmentDays,
+          ),
+        );
       },
+      child: BlocBuilder<LocationBloc, LocationState>(
+        builder: (context, state) {
+          if (state is LocationLoading) {
+            return Scaffold(body: LoadingWidget());
+          }
+          return TabScaffold();
+        },
+      ),
     );
   }
 }

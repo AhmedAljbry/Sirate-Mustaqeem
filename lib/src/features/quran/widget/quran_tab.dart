@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/util/constants.dart';
+import '../../../core/localization/app_localization.dart';
 import '../bloc/tab/tab_bloc.dart';
+
+const _indexGreen = Color(0xFF3D7900);
 
 class QuranTab extends StatelessWidget {
   const QuranTab();
@@ -11,104 +13,82 @@ class QuranTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TabBloc, TabState>(
-      builder: (context, state) {
-        return Container(
-          width: double.infinity,
-          margin: kPagePadding,
-          decoration: BoxDecoration(
-            borderRadius: kAppIconBorderRadius,
-            color: Theme.of(context).colorScheme.surface,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    if (!state.firstTab) {
-                      BlocProvider.of<TabBloc>(context)
-                          .state
-                          .controller
-                          .animateToPage(
-                            0,
-                            duration: kAnimationDuration,
-                            curve: kAnimationCurve,
-                          );
+      builder: (context, state) => Container(
+        height: 58.h,
+        color: _indexGreen,
+        child: Row(
+          children: [
+            Expanded(
+              child: _QuranIndexTab(
+                title: context.tr('Surah'),
+                selected: state.firstTab,
+                onTap: () => _select(context, state, 0, false),
+              ),
+            ),
+            Expanded(
+              child: _QuranIndexTab(
+                title: context.tr('Juz'),
+                selected: !state.firstTab,
+                onTap: () => _select(context, state, 1, true),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                      BlocProvider.of<TabBloc>(context).add(ToggleTab(false));
-                    }
-                  },
-                  child: AnimatedContainer(
-                    duration: kAnimationDuration,
-                    curve: kAnimationCurve,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 12.h,
-                    ),
-                    margin: EdgeInsets.all(5.w),
-                    decoration: BoxDecoration(
-                      color: state.firstTab
-                          ? Theme.of(context).primaryColor
-                          : Colors.transparent,
-                      borderRadius: kAppIconBorderRadius,
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Surah',
-                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: state.firstTab ? Colors.white : null,
-                            ),
-                      ),
-                    ),
+  void _select(BuildContext context, TabState state, int page, bool isJuz) {
+    if (state.firstTab == !isJuz) return;
+    state.controller.animateToPage(
+      page,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+    context.read<TabBloc>().add(ToggleTab(isJuz));
+  }
+}
+
+class _QuranIndexTab extends StatelessWidget {
+  const _QuranIndexTab({
+    required this.title,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: _indexGreen,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: selected
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.55),
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    if (state.firstTab) {
-                      BlocProvider.of<TabBloc>(context)
-                          .state
-                          .controller
-                          .animateToPage(
-                            1,
-                            duration: kAnimationDuration,
-                            curve: kAnimationCurve,
-                          );
-                      BlocProvider.of<TabBloc>(context).add(ToggleTab(true));
-                    }
-                  },
-                  child: AnimatedContainer(
-                    duration: kAnimationDuration,
-                    curve: kAnimationCurve,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 12.h,
-                    ),
-                    margin: EdgeInsets.all(5.w),
-                    decoration: BoxDecoration(
-                      color: !state.firstTab
-                          ? Theme.of(context).primaryColor
-                          : Colors.transparent,
-                      borderRadius: kAppIconBorderRadius,
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Juz',
-                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: !state.firstTab ? Colors.white : null,
-                            ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+            ),
+            Container(
+              height: 3.h,
+              color: selected ? Colors.white : Colors.transparent,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

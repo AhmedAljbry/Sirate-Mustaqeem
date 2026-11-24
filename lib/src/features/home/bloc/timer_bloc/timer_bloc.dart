@@ -17,13 +17,15 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
       _timing.add(int.parse(timing.split(':')[1]));
       if (event is TimerTick) {
         final Duration duration = getDifference();
-        emit(TimerLoaded(
-          Duration(
-            hours: -duration.inHours,
-            minutes: (duration.inMinutes * -1) % 60,
-            seconds: (duration.inSeconds * -1) % 60,
+        emit(
+          TimerLoaded(
+            Duration(
+              hours: -duration.inHours,
+              minutes: (duration.inMinutes * -1) % 60,
+              seconds: (duration.inSeconds * -1) % 60,
+            ),
           ),
-        ));
+        );
       }
     });
   }

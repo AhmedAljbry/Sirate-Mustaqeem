@@ -30,6 +30,15 @@
 .pub-cache/
 .pub/
 /build/
+/android/app/build/
+
+# Android signing material and local SDK configuration
+/android/key.properties
+/android/local.properties
+/android/*.jks
+/android/*.keystore
+/android/app/*.jks
+/android/app/*.keystore
 
 # Web related
 lib/generated_plugin_registrant.dart

@@ -14,7 +14,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   Qurans _qurans;
 
   CategoryBloc(this._duas, this._tasbihs, this._qurans)
-      : super(CategoryInitial()) {
+    : super(CategoryInitial()) {
     on<CategoryEvent>((event, emit) async {
       if (event is FindAllFavoriteItems) {
         final List<Dua> duas = _duas.getFavoritesDua;
@@ -24,11 +24,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         if (duas.isEmpty && tasbihs.isEmpty && qurans.isEmpty) {
           emit(CategoryEmpty());
         } else {
-          emit(CategoryDone(
-            duas: duas,
-            tasbihs: tasbihs,
-            qurans: qurans,
-          ));
+          emit(CategoryDone(duas: duas, tasbihs: tasbihs, qurans: qurans));
         }
       }
 
@@ -54,11 +50,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         if (duas.isEmpty && tasbihs.isEmpty && qurans.isEmpty) {
           emit(CategoryEmpty());
         } else {
-          emit(CategoryDone(
-            duas: duas,
-            tasbihs: tasbihs,
-            qurans: qurans,
-          ));
+          emit(CategoryDone(duas: duas, tasbihs: tasbihs, qurans: qurans));
         }
       }
     });

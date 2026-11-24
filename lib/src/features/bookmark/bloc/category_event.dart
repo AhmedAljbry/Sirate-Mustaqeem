@@ -14,11 +14,7 @@ class UpdateFavoriteItem extends CategoryEvent {
   final Duas? duas;
   final Qurans? qurans;
 
-  UpdateFavoriteItem({
-    this.tasbihs,
-    this.duas,
-    this.qurans,
-  });
+  UpdateFavoriteItem({this.tasbihs, this.duas, this.qurans});
 
   @override
   List<Object> get props => [];

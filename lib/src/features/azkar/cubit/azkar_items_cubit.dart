@@ -26,14 +26,13 @@ class AzkarItemsState extends Equatable {
     required int chapterId,
     required String chapterTitle,
     required Language language,
-  }) =>
-      AzkarItemsState(
-        status: AzkarLoadStatus.initial,
-        language: language,
-        chapterId: chapterId,
-        chapterTitle: chapterTitle,
-        items: const [],
-      );
+  }) => AzkarItemsState(
+    status: AzkarLoadStatus.initial,
+    language: language,
+    chapterId: chapterId,
+    chapterTitle: chapterTitle,
+    items: const [],
+  );
 
   AzkarItemsState copyWith({
     AzkarLoadStatus? status,
@@ -51,8 +50,14 @@ class AzkarItemsState extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [status, language, chapterId, chapterTitle, items, errorMessage];
+  List<Object?> get props => [
+    status,
+    language,
+    chapterId,
+    chapterTitle,
+    items,
+    errorMessage,
+  ];
 }
 
 class AzkarItemsCubit extends Cubit<AzkarItemsState> {
@@ -61,14 +66,14 @@ class AzkarItemsCubit extends Cubit<AzkarItemsState> {
     required String chapterTitle,
     required Language language,
     AzkarRepository? repository,
-  })  : _repository = repository ?? AzkarRepository(),
-        super(
-          AzkarItemsState.initial(
-            chapterId: chapterId,
-            chapterTitle: chapterTitle,
-            language: language,
-          ),
-        );
+  }) : _repository = repository ?? AzkarRepository(),
+       super(
+         AzkarItemsState.initial(
+           chapterId: chapterId,
+           chapterTitle: chapterTitle,
+           language: language,
+         ),
+       );
 
   final AzkarRepository _repository;
 
@@ -81,11 +86,12 @@ class AzkarItemsCubit extends Cubit<AzkarItemsState> {
       );
       emit(state.copyWith(status: AzkarLoadStatus.loaded, items: items));
     } catch (_) {
-      emit(state.copyWith(
-        status: AzkarLoadStatus.error,
-        errorMessage: 'Unable to load Azkars right now.',
-      ));
+      emit(
+        state.copyWith(
+          status: AzkarLoadStatus.error,
+          errorMessage: 'Unable to load Azkars right now.',
+        ),
+      );
     }
   }
 }
-

@@ -7,9 +7,7 @@ abstract class QuranEvent extends Equatable {
 class FetchQuran extends QuranEvent {
   final List<int> favoriteAyatIds;
 
-  const FetchQuran({
-    this.favoriteAyatIds = const [],
-  });
+  const FetchQuran({this.favoriteAyatIds = const []});
 
   @override
   List<Object> get props => [favoriteAyatIds];

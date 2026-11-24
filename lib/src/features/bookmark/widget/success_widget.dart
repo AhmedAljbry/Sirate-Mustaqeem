@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -30,16 +30,12 @@ class SuccessWidget extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          height: 8.h,
-                        ),
+                        SizedBox(height: 8.h),
                         CategoryTitle(
                           'Quran',
                           'assets/images/collection_icon/svg/quran.svg',
                         ),
-                        SizedBox(
-                          height: 8.h,
-                        ),
+                        SizedBox(height: 8.h),
                         ...List.generate(
                           state.qurans.length,
                           (index) => Column(
@@ -56,9 +52,7 @@ class SuccessWidget extends StatelessWidget {
                                   bookmarkScreen: true,
                                 ),
                               ),
-                              SizedBox(
-                                height: 8.h,
-                              ),
+                              SizedBox(height: 8.h),
                             ],
                           ),
                         ),
@@ -68,27 +62,18 @@ class SuccessWidget extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          height: 8.h,
-                        ),
+                        SizedBox(height: 8.h),
                         CategoryTitle(
                           'Dua',
                           'assets/images/collection_icon/svg/duas.svg',
                         ),
-                        SizedBox(
-                          height: 8.h,
-                        ),
+                        SizedBox(height: 8.h),
                         ...List.generate(
                           state.duas.length,
                           (index) => Column(
                             children: [
-                              DuaCard(
-                                state.duas[index],
-                                bookmarkScreen: true,
-                              ),
-                              SizedBox(
-                                height: 8.h,
-                              )
+                              DuaCard(state.duas[index], bookmarkScreen: true),
+                              SizedBox(height: 8.h),
                             ],
                           ),
                         ),
@@ -98,16 +83,12 @@ class SuccessWidget extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          height: 8.h,
-                        ),
+                        SizedBox(height: 8.h),
                         CategoryTitle(
                           'Tasbih',
                           'assets/images/collection_icon/svg/tasbih.svg',
                         ),
-                        SizedBox(
-                          height: 8.h,
-                        ),
+                        SizedBox(height: 8.h),
                         ...List.generate(
                           state.tasbihs.length,
                           (index) => Column(
@@ -117,12 +98,10 @@ class SuccessWidget extends StatelessWidget {
                                 index + 1,
                                 bookmarkScreen: true,
                               ),
-                              SizedBox(
-                                height: 8.h,
-                              ),
+                              SizedBox(height: 8.h),
                             ],
                           ),
-                        )
+                        ),
                       ],
                     ),
                 ],

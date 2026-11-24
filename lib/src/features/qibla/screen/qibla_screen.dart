@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/util/bloc/location/location_bloc.dart';
@@ -16,9 +16,7 @@ class QiblaScreen extends StatelessWidget {
       child: BlocBuilder<LocationBloc, LocationState>(
         builder: (context, state) {
           if (state is LocationLoading) {
-            return Scaffold(
-              body: LoadingWidget(),
-            );
+            return Scaffold(body: LoadingWidget());
           }
           return QiblaScaffold();
         },

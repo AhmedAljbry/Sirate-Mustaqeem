@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart'
@@ -11,7 +12,6 @@ import '../../utils/loading_widget.dart';
 import '../cubit/azkar_categories_cubit.dart';
 import '../widget/azkar_language.dart';
 import 'azkar_chapters_screen.dart';
-
 
 class AzkarScreen extends StatelessWidget {
   const AzkarScreen({super.key});
@@ -33,9 +33,7 @@ class _AzkarView extends StatelessWidget {
     return BlocBuilder<AzkarCategoriesCubit, AzkarCategoriesState>(
       builder: (context, state) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Azkars (Hisnul Muslim)'),
-          ),
+          appBar: AppBar(title: const LocalizedText('Azkars (Hisnul Muslim)')),
           body: SafeArea(
             child: Padding(
               padding: kPagePadding,
@@ -60,7 +58,7 @@ class _AzkarView extends StatelessWidget {
                         }
                         if (state.status == AzkarLoadStatus.error) {
                           return Center(
-                            child: Text(
+                            child: LocalizedText(
                               state.errorMessage ?? 'Something went wrong.',
                               style: Theme.of(context).textTheme.titleLarge,
                               textAlign: TextAlign.center,
@@ -70,7 +68,7 @@ class _AzkarView extends StatelessWidget {
 
                         if (state.categories.isEmpty) {
                           return Center(
-                            child: Text(
+                            child: LocalizedText(
                               'No Azkar categories available.',
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
@@ -119,10 +117,7 @@ class _AzkarView extends StatelessWidget {
 }
 
 class _AzkarLanguageRow extends StatelessWidget {
-  const _AzkarLanguageRow({
-    required this.value,
-    required this.onChanged,
-  });
+  const _AzkarLanguageRow({required this.value, required this.onChanged});
 
   final Language value;
   final ValueChanged<Language> onChanged;
@@ -137,7 +132,7 @@ class _AzkarLanguageRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
+          LocalizedText(
             'Language',
             style: theme.textTheme.titleLarge?.copyWith(
               color: primary,
@@ -162,10 +157,7 @@ class _AzkarLanguageRow extends StatelessWidget {
 }
 
 class _AzkarCategoryTile extends StatelessWidget {
-  const _AzkarCategoryTile({
-    required this.title,
-    required this.onTap,
-  });
+  const _AzkarCategoryTile({required this.title, required this.onTap});
 
   final String title;
   final VoidCallback onTap;
@@ -178,8 +170,9 @@ class _AzkarCategoryTile extends StatelessWidget {
     final bg = isDark
         ? Colors.white.withValues(alpha: 0.05)
         : primary.withValues(alpha: 0.10);
-    final borderColor =
-        isDark ? Colors.white.withValues(alpha: 0.08) : primary.withValues(alpha: 0.16);
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : primary.withValues(alpha: 0.16);
 
     return Material(
       color: Colors.transparent,
@@ -191,10 +184,7 @@ class _AzkarCategoryTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: borderColor,
-              width: 1.0,
-            ),
+            border: Border.all(color: borderColor, width: 1.0),
             boxShadow: isDark
                 ? null
                 : [
@@ -206,7 +196,7 @@ class _AzkarCategoryTile extends StatelessWidget {
                   ],
           ),
           child: Center(
-            child: Text(
+            child: LocalizedText(
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
@@ -222,4 +212,3 @@ class _AzkarCategoryTile extends StatelessWidget {
     );
   }
 }
-

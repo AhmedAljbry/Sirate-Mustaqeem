@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../utils/sirat_card.dart';
@@ -10,32 +11,24 @@ class ThankyouScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Thank You!',
-        ),
-      ),
+      appBar: AppBar(title: LocalizedText('Thank You!')),
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(
-              height: 32.h,
-            ),
+            SizedBox(height: 32.h),
             Expanded(
               child: SiratCard(
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
-                      Text(
+                      LocalizedText(
                         'These generous Sirate Mustaqeem contributors '
                         'helped to make this app a reality!',
                         style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      Divider(
-                        height: 32.h,
-                      ),
+                      Divider(height: 32.h),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -46,12 +39,10 @@ class ThankyouScreen extends StatelessWidget {
                                 Contributors.firstColumnCount,
                                 (index) => Column(
                                   children: [
-                                    Text(
+                                    LocalizedText(
                                       Contributors.contributors[index].name,
                                     ),
-                                    SizedBox(
-                                      height: 8.h,
-                                    )
+                                    SizedBox(height: 8.h),
                                   ],
                                 ),
                               ),
@@ -64,22 +55,20 @@ class ThankyouScreen extends StatelessWidget {
                                 Contributors.secondColumnCount,
                                 (index) => Column(
                                   children: [
-                                    Text(
+                                    LocalizedText(
                                       Contributors
                                           .contributors[index +
                                               Contributors.firstColumnCount]
                                           .name,
                                     ),
-                                    SizedBox(
-                                      height: 8.h,
-                                    )
+                                    SizedBox(height: 8.h),
                                   ],
                                 ),
                               ),
                             ),
                           ),
                         ],
-                      )
+                      ),
                     ],
                   ),
                 ),

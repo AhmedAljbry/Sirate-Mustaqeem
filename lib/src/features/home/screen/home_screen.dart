@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Theme;
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:sirat_e_mustaqeem/src/features/home/widget/home_sliver_appbar.dart';
@@ -12,10 +12,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AppbarBloc(),
-      child: ScrollView(),
-    );
+    return BlocProvider(create: (context) => AppbarBloc(), child: ScrollView());
   }
 }
 
@@ -34,14 +31,10 @@ class _ScrollViewState extends State<ScrollView> {
     controller.addListener(() {
       if (BlocProvider.of<AppbarBloc>(context).state.displayAppbar &&
           controller.offset < 0.2.sh) {
-        BlocProvider.of<AppbarBloc>(context).add(
-          ToggleDisplay(),
-        );
+        BlocProvider.of<AppbarBloc>(context).add(ToggleDisplay());
       } else if (!BlocProvider.of<AppbarBloc>(context).state.displayAppbar &&
           controller.offset > 0.2.sh) {
-        BlocProvider.of<AppbarBloc>(context).add(
-          ToggleDisplay(),
-        );
+        BlocProvider.of<AppbarBloc>(context).add(ToggleDisplay());
       }
     });
     super.initState();
@@ -65,10 +58,7 @@ class _ScrollViewState extends State<ScrollView> {
       child: CustomScrollView(
         controller: controller,
         physics: const BouncingScrollPhysics(),
-        slivers: const [
-          HomeSliverAppbar(),
-          HomeSliverList(),
-        ],
+        slivers: const [HomeSliverAppbar(), HomeSliverList()],
       ),
     );
   }

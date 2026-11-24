@@ -10,4 +10,3 @@ class FetchLiveTvChannels extends LiveTvEvent {
   @override
   List<Object> get props => [];
 }
-

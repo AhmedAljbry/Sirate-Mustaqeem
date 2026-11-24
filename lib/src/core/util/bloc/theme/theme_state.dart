@@ -1,10 +1,15 @@
 part of 'theme_bloc.dart';
 
 class ThemeState extends Equatable {
-  final ThemeData currentTheme;
+  final ThemeMode themeMode;
 
-  ThemeState(this.currentTheme);
+  const ThemeState(this.themeMode);
+
+  ThemeData get currentTheme =>
+      kAppThemeData[themeMode == ThemeMode.dark
+          ? AppTheme.dark
+          : AppTheme.light]!;
 
   @override
-  List<Object> get props => [currentTheme];
+  List<Object> get props => [themeMode];
 }

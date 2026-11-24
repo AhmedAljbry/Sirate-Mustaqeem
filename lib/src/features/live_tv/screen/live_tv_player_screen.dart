@@ -1,5 +1,6 @@
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
@@ -9,10 +10,7 @@ import '../model/live_tv_channel.dart';
 import 'live_tv_fullscreen_player.dart';
 
 class LiveTvPlayerScreen extends StatefulWidget {
-  const LiveTvPlayerScreen({
-    super.key,
-    required this.channel,
-  });
+  const LiveTvPlayerScreen({super.key, required this.channel});
 
   final LiveTvChannel channel;
 
@@ -35,7 +33,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen> {
         DeviceOrientation.landscapeRight,
       ]);
     } else {
-      await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+      ]);
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
     if (mounted) {
@@ -150,33 +150,31 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen> {
 
   Widget _buildNormalScaffold(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.channel.name),
-      ),
+      appBar: AppBar(title: LocalizedText(widget.channel.name)),
       body: SafeArea(
         child: Padding(
           padding: kPagePadding,
           child: _error != null
               ? _ErrorState(message: _error!, onRetry: _init)
               : !_isInit || _controller == null
-                  ? const Center(child: CircularProgressIndicator())
-                  : Column(
-                      children: [
-                        ClipRRect(
-                          borderRadius: kCardBorderRadius,
-                          child: AspectRatio(
-                            aspectRatio: _controller!.value.aspectRatio,
-                            child: VideoPlayer(_controller!),
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-                        LiveTvPlayerControls(
-                          controller: _controller!,
-                          showFullscreenButton: true,
-                          onFullscreen: () => _setFullscreen(true),
-                        ),
-                      ],
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  children: [
+                    ClipRRect(
+                      borderRadius: kCardBorderRadius,
+                      child: AspectRatio(
+                        aspectRatio: _controller!.value.aspectRatio,
+                        child: VideoPlayer(_controller!),
+                      ),
                     ),
+                    SizedBox(height: 12.h),
+                    LiveTvPlayerControls(
+                      controller: _controller!,
+                      showFullscreenButton: true,
+                      onFullscreen: () => _setFullscreen(true),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
@@ -184,10 +182,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen> {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorState({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -200,7 +195,7 @@ class _ErrorState extends StatelessWidget {
         children: [
           Icon(Icons.wifi_off, size: 54.sp),
           SizedBox(height: 10.h),
-          Text(
+          LocalizedText(
             message,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleLarge,
@@ -208,7 +203,7 @@ class _ErrorState extends StatelessWidget {
           SizedBox(height: 10.h),
           ElevatedButton(
             onPressed: onRetry,
-            child: const Text('Retry'),
+            child: const LocalizedText('Retry'),
           ),
         ],
       ),

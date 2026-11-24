@@ -1,0 +1,7 @@
+# Copy this file to key.properties on your development machine and fill in the
+# values from your private release keystore. Never commit key.properties or the
+# keystore file. Paths are resolved relative to the android/ directory.
+storePassword=REPLACE_WITH_PRIVATE_STORE_PASSWORD
+keyPassword=REPLACE_WITH_PRIVATE_KEY_PASSWORD
+keyAlias=REPLACE_WITH_PRIVATE_KEY_ALIAS
+storeFile=app/release-keystore.jks

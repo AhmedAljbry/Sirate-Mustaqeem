@@ -24,13 +24,13 @@ class RequestTiming extends TimingEvent {
 
   @override
   List<Object> get props => [
-        notificationEnabled,
-        locationState,
-        method,
-        school,
-        dayOffset,
-        hijriAdjustmentDays,
-      ];
+    notificationEnabled,
+    locationState,
+    method,
+    school,
+    dayOffset,
+    hijriAdjustmentDays,
+  ];
 }
 
 class RequestTimingForTomorrow extends TimingEvent {
@@ -52,13 +52,13 @@ class RequestTimingForTomorrow extends TimingEvent {
 
   @override
   List<Object> get props => [
-        notificationEnabled,
-        locationState,
-        method,
-        school,
-        dayOffset,
-        hijriAdjustmentDays,
-      ];
+    notificationEnabled,
+    locationState,
+    method,
+    school,
+    dayOffset,
+    hijriAdjustmentDays,
+  ];
 }
 
 class UpdateTiming extends TimingEvent {

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 
@@ -13,11 +14,9 @@ class NameCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => NameScreen(name),
-          ),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (context) => NameScreen(name)));
       },
       child: Container(
         color: Theme.of(context).scaffoldBackgroundColor,
@@ -32,31 +31,29 @@ class NameCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        LocalizedText(
                           name.transliteration,
-                          style:
-                              Theme.of(context).textTheme.titleLarge!.copyWith(
-                                    color: Theme.of(context).primaryColor,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          style: Theme.of(context).textTheme.titleLarge!
+                              .copyWith(
+                                color: Theme.of(context).primaryColor,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
-                        SizedBox(
-                          height: 4.h,
-                        ),
-                        Text(
+                        SizedBox(height: 4.h),
+                        LocalizedText(
                           name.translation,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       ],
                     ),
                   ),
-                  Text(
+                  LocalizedText(
                     name.name,
                     style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                          color: Theme.of(context).primaryColor,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Uthman',
-                        ),
+                      color: Theme.of(context).primaryColor,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Uthman',
+                    ),
                   ),
                 ],
               ),

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 
 import '../../core/util/constants.dart';
 
@@ -23,7 +25,7 @@ class BottomSheetSelect<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final String Function(T value)? optionLabelBuilder;
   final Widget Function(BuildContext context, T option, bool isSelected)?
-      optionBuilder;
+  optionBuilder;
   final String Function(T value)? selectedLabelBuilder;
 
   final bool dense;
@@ -40,8 +42,9 @@ class BottomSheetSelect<T> extends StatelessWidget {
       color: theme.primaryColor,
       fontWeight: FontWeight.w600,
     );
-    final selectedTextStyle =
-        dense ? baseSelectedStyle.copyWith(height: 1.15) : baseSelectedStyle;
+    final selectedTextStyle = dense
+        ? baseSelectedStyle.copyWith(height: 1.15)
+        : baseSelectedStyle;
 
     final outerVertical = dense ? 0.0 : 8.0.h;
     final innerPadding = dense
@@ -57,7 +60,7 @@ class BottomSheetSelect<T> extends StatelessWidget {
         if (shrinkWrapWidth) {
           return ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxPillTextWidth),
-            child: Text(
+            child: LocalizedText(
               labelText,
               style: selectedTextStyle,
               maxLines: dense ? 2 : 3,
@@ -66,7 +69,7 @@ class BottomSheetSelect<T> extends StatelessWidget {
             ),
           );
         }
-        return Text(
+        return LocalizedText(
           labelText,
           style: selectedTextStyle,
           maxLines: dense ? 2 : 3,
@@ -102,10 +105,7 @@ class BottomSheetSelect<T> extends StatelessWidget {
           decoration: BoxDecoration(
             color: theme.scaffoldBackgroundColor,
             borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(
-              color: theme.colorScheme.surface,
-              width: 1.2,
-            ),
+            border: Border.all(color: theme.colorScheme.surface, width: 1.2),
           ),
           child: Row(
             mainAxisSize: shrinkWrapWidth ? MainAxisSize.min : MainAxisSize.max,
@@ -117,7 +117,7 @@ class BottomSheetSelect<T> extends StatelessWidget {
               SizedBox(width: iconGap),
               SvgPicture.asset(
                 'assets/images/dua_icon/svg/dropdown.svg',
-                color: theme.primaryColor,
+                colorFilter: svgColorFilter(theme.primaryColor),
                 width: dense ? 18.w : 20.w,
               ),
             ],
@@ -141,7 +141,7 @@ class BottomSheetSelect<T> extends StatelessWidget {
         children: [
           if (label.isNotEmpty)
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 label,
                 style: theme.textTheme.titleLarge!.copyWith(
                   color: theme.primaryColor,
@@ -150,7 +150,7 @@ class BottomSheetSelect<T> extends StatelessWidget {
             ),
           Flexible(
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: valuePill(),
             ),
           ),
@@ -176,7 +176,7 @@ class _BottomSheetSelectContent<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final String Function(T value)? optionLabelBuilder;
   final Widget Function(BuildContext context, T option, bool isSelected)?
-      optionBuilder;
+  optionBuilder;
 
   String _optionLabel(T item) => optionLabelBuilder?.call(item) ?? '$item';
 
@@ -200,7 +200,7 @@ class _BottomSheetSelectContent<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(height: 10.h),
-            Text(
+            LocalizedText(
               label,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge!.copyWith(
@@ -241,11 +241,12 @@ class _BottomSheetSelectContent<T> extends StatelessWidget {
                           width: 1.1,
                         ),
                       ),
-                      child: optionBuilder?.call(context, option, isSelected) ??
+                      child:
+                          optionBuilder?.call(context, option, isSelected) ??
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
+                              LocalizedText(
                                 _optionLabel(option),
                                 style: theme.textTheme.bodyMedium!.copyWith(
                                   color: isSelected ? theme.primaryColor : null,

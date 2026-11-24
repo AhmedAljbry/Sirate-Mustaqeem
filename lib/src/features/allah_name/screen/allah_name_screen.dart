@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/util/bloc/allah_names/allah_name_bloc.dart';
@@ -13,22 +14,17 @@ class AllahNameScreen extends StatelessWidget {
     return BlocBuilder<AllahNameBloc, AllahNameState>(
       builder: (context, state) {
         if (state.allahNames.isEmpty) {
-          BlocProvider.of<AllahNameBloc>(context).add(
-            FetchAllahName(),
-          );
+          BlocProvider.of<AllahNameBloc>(context).add(FetchAllahName());
         }
         return Scaffold(
-          appBar: AppBar(
-            title: Text('99 Allah Names'),
-          ),
+          appBar: AppBar(title: LocalizedText('99 Allah Names')),
           body: SafeArea(
             child: Padding(
               padding: kPagePadding,
               child: ListView.builder(
                 itemCount: state.allahNames.length,
-                itemBuilder: (context, index) => NameCard(
-                  state.allahNames[index],
-                ),
+                itemBuilder: (context, index) =>
+                    NameCard(state.allahNames[index]),
               ),
             ),
           ),

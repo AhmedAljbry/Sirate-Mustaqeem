@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,12 +8,13 @@ import '../../../core/util/bloc/time_format/time_format_bloc.dart';
 import '../../../core/util/controller/timing_controller.dart';
 
 class PrayerTimingWidget extends StatelessWidget {
-  const PrayerTimingWidget(
-      {super.key,
-      required this.title,
-      required this.time,
-      required this.iconAsset,
-      required this.selected});
+  const PrayerTimingWidget({
+    super.key,
+    required this.title,
+    required this.time,
+    required this.iconAsset,
+    required this.selected,
+  });
   final String title;
   final String time;
   final String iconAsset;
@@ -22,7 +24,7 @@ class PrayerTimingWidget extends StatelessWidget {
     final tint = selected
         ? Theme.of(context).primaryColor
         : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white)
-            .withValues(alpha: 0.55);
+              .withValues(alpha: 0.55);
 
     if (iconAsset.toLowerCase().endsWith('.svg')) {
       return SvgPicture.asset(
@@ -48,33 +50,34 @@ class PrayerTimingWidget extends StatelessWidget {
     final titleColor = selected
         ? Theme.of(context).primaryColor
         : (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
-            .withValues(alpha: 0.75);
+              .withValues(alpha: 0.75);
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 10.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          LocalizedText(
             title,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: titleColor,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
+              color: titleColor,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
           SizedBox(height: 6.h),
           _buildIcon(context),
           SizedBox(height: 6.h),
           BlocBuilder<TimeFormatBloc, TimeFormatState>(
             builder: (context, timeFormatState) {
-              final formatted =
-                  timeFormatState.is24 ? time : convertTimeTo12HourFormat(time);
-              return Text(
+              final formatted = timeFormatState.is24
+                  ? time
+                  : convertTimeTo12HourFormat(time);
+              return LocalizedText(
                 formatted,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: titleColor,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
+                  color: titleColor,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
               );
             },
           ),

@@ -1,13 +1,14 @@
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
 // ignore_for_file: unnecessary_type_check
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
-import 'package:motion_sensors/motion_sensors.dart';
+import 'package:dchs_motion_sensors/dchs_motion_sensors.dart';
 
 import '../blocs/angle_bloc/angle_bloc.dart';
 import '../controller/qibla_controller.dart';
@@ -28,14 +29,13 @@ class _CompassState extends State<Compass> {
         Duration.microsecondsPerSecond ~/ 60;
     getMagnetometerAvailability().then((isSensorAvailable) {
       if (isSensorAvailable)
-        _streamSubscription =
-            motionSensors.magnetometer.listen((MagnetometerEvent event) {
+        _streamSubscription = motionSensors.magnetometer.listen((
+          MagnetometerEvent event,
+        ) {
           updateEvent(event, context);
         });
       else {
-        BlocProvider.of<AngleBloc>(context).add(
-          NotifyFailure(),
-        );
+        BlocProvider.of<AngleBloc>(context).add(NotifyFailure());
       }
     });
 
@@ -73,16 +73,12 @@ class _CompassState extends State<Compass> {
                           angle: state.qiblaDirection,
                           child: Column(
                             children: [
-                              SizedBox(
-                                height: 0.0625.sh,
-                              ),
+                              SizedBox(height: 0.0625.sh),
                               SvgPicture.asset(
                                 'assets/images/qiblat_icon/svg/kiblat_needle.svg',
                                 height: 0.25.sh,
                               ),
-                              SizedBox(
-                                height: 0.1875.sh,
-                              )
+                              SizedBox(height: 0.1875.sh),
                             ],
                           ),
                         ),
@@ -101,11 +97,11 @@ class _CompassState extends State<Compass> {
                   'assets/images/error/lottie_json/lost_compass.json',
                   width: 0.8.sw,
                 ),
-                Text(
+                LocalizedText(
                   'Unfortunately, compass for kiblah direction cannot be displayed '
                   'as this phone does not have the magnetometer sensor.',
                   textAlign: TextAlign.center,
-                )
+                ),
               ],
             ),
           );

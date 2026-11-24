@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../controller/splash_controller.dart';
 import '../widget/splash_scaffold.dart';

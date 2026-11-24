@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -48,11 +49,11 @@ class SettingScreen extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          LocalizedText(
                             'Settings',
                             style: Theme.of(context).textTheme.displaySmall,
                           ),
-                          Text(
+                          LocalizedText(
                             'Configure your experience',
                             style: Theme.of(context).textTheme.bodyLarge,
                           ),
@@ -63,17 +64,11 @@ class SettingScreen extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
-              height: 10,
-            ),
-            GeneralCard(),
-            SizedBox(
-              height: 10,
-            ),
+            SizedBox(height: 10),
             UserPreferenceCard(),
-            SizedBox(
-              height: 10,
-            ),
+            SizedBox(height: 10),
+            GeneralCard(),
+            SizedBox(height: 10),
             SocialMediaCard(),
             SizedBox(height: 16.h),
           ],

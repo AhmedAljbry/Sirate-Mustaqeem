@@ -16,8 +16,11 @@ abstract class LocationState extends Equatable {
 
 class LocationInitial extends LocationState {
   const LocationInitial(
-      super.latitude, super.longitude, LocalFailure failure, Geometry? geometry)
-      : super(failure: failure, geometry: geometry);
+    super.latitude,
+    super.longitude,
+    LocalFailure failure,
+    Geometry? geometry,
+  ) : super(failure: failure, geometry: geometry);
 
   @override
   List<Object?> get props => [latitude, longitude, geometry];
@@ -46,7 +49,7 @@ class LocationSuccess extends LocationState {
 
 class LocationFailed extends LocationState {
   const LocationFailed(super.latitude, super.longitude, LocalFailure failure)
-      : super(failure: failure);
+    : super(failure: failure);
 
   @override
   List<Object?> get props => [latitude, longitude, failure];

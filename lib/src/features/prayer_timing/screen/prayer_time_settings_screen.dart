@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -14,8 +15,9 @@ class PrayerTimeSettingsScreen extends StatelessWidget {
 
   void _refreshTimings(BuildContext context) {
     final locationState = BlocProvider.of<LocationBloc>(context).state;
-    final notificationStatus =
-        BlocProvider.of<NotificationBloc>(context).state.status;
+    final notificationStatus = BlocProvider.of<NotificationBloc>(
+      context,
+    ).state.status;
     final config = BlocProvider.of<PrayerTimeConfigBloc>(context).state;
 
     BlocProvider.of<TimingBloc>(context).add(
@@ -33,9 +35,7 @@ class PrayerTimeSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Prayer time settings'),
-      ),
+      appBar: AppBar(title: const LocalizedText('Prayer time settings')),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -51,8 +51,9 @@ class PrayerTimeSettingsScreen extends StatelessWidget {
                       options: PrayerTimeMethod.values,
                       optionLabelBuilder: (m) => m.label,
                       onChanged: (method) {
-                        BlocProvider.of<PrayerTimeConfigBloc>(context)
-                            .add(SetPrayerTimeMethod(method));
+                        BlocProvider.of<PrayerTimeConfigBloc>(
+                          context,
+                        ).add(SetPrayerTimeMethod(method));
                         _refreshTimings(context);
                       },
                     ),
@@ -63,8 +64,9 @@ class PrayerTimeSettingsScreen extends StatelessWidget {
                       options: PrayerTimeSchool.values,
                       optionLabelBuilder: (s) => s.label,
                       onChanged: (school) {
-                        BlocProvider.of<PrayerTimeConfigBloc>(context)
-                            .add(SetPrayerTimeSchool(school));
+                        BlocProvider.of<PrayerTimeConfigBloc>(
+                          context,
+                        ).add(SetPrayerTimeSchool(school));
                         _refreshTimings(context);
                       },
                     ),
@@ -75,8 +77,9 @@ class PrayerTimeSettingsScreen extends StatelessWidget {
                       min: 0,
                       max: 2,
                       onChanged: (value) {
-                        BlocProvider.of<PrayerTimeConfigBloc>(context)
-                            .add(SetPrayerDayOffset(value));
+                        BlocProvider.of<PrayerTimeConfigBloc>(
+                          context,
+                        ).add(SetPrayerDayOffset(value));
                         _refreshTimings(context);
                       },
                     ),
@@ -87,22 +90,24 @@ class PrayerTimeSettingsScreen extends StatelessWidget {
                       min: 0,
                       max: 2,
                       onChanged: (value) {
-                        BlocProvider.of<PrayerTimeConfigBloc>(context)
-                            .add(SetHijriAdjustmentDays(value));
+                        BlocProvider.of<PrayerTimeConfigBloc>(
+                          context,
+                        ).add(SetHijriAdjustmentDays(value));
                         _refreshTimings(context);
                       },
                     ),
                     const Divider(),
                     SizedBox(height: 8.h),
                     Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: TextButton(
                         onPressed: () {
-                          BlocProvider.of<PrayerTimeConfigBloc>(context)
-                              .add(const ResetPrayerTimeConfig());
+                          BlocProvider.of<PrayerTimeConfigBloc>(
+                            context,
+                          ).add(const ResetPrayerTimeConfig());
                           _refreshTimings(context);
                         },
-                        child: const Text('Reset to defaults'),
+                        child: const LocalizedText('Reset to defaults'),
                       ),
                     ),
                     SizedBox(height: 16.h),
@@ -144,7 +149,7 @@ class _StepSettingRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(
+            child: LocalizedText(
               label,
               style: theme.textTheme.titleLarge!.copyWith(
                 color: theme.primaryColor,
@@ -155,7 +160,7 @@ class _StepSettingRow extends StatelessWidget {
             onPressed: canDecrement ? () => onChanged(value - 1) : null,
             icon: Icon(Icons.remove, color: theme.primaryColor),
           ),
-          Text(
+          LocalizedText(
             value.toString(),
             style: theme.textTheme.bodyMedium!.copyWith(
               fontWeight: FontWeight.bold,
@@ -170,4 +175,3 @@ class _StepSettingRow extends StatelessWidget {
     );
   }
 }
-

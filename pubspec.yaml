@@ -4,9 +4,11 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: '>=2.18.2 <3.0.0'
+  sdk: '>=3.10.3 <4.0.0'
+  flutter: '>=3.38.4'
 
 dependencies:
+  archive: ^4.0.9
   cached_network_image: ^3.1.0
   cupertino_icons: ^1.0.2
   dartz: ^0.10.0
@@ -14,35 +16,45 @@ dependencies:
   equatable: ^2.0.3
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_bloc: ^9.1.1
   flutter_local_notifications: ^20.1.0
-  flutter_native_timezone: ^2.0.0
+  flutter_timezone: ^5.1.1
   flutter_screenutil: ^5.0.0+2
   flutter_staggered_grid_view: ^0.7.0
   flutter_svg: ^2.0.5
+  file_picker: ^13.4.1
   geocoding: ^4.0.0
   geolocator: ^14.0.2
-  google_fonts: ^8.0.2
+  google_fonts: 9.0.0
   hijri_calendar: ^1.0.7+7
   hydrated_bloc: ^10.1.1
   intl: ^0.20.2
   lottie: ^3.3.2
-  motion_sensors: ^0.1.0
   muslim_data_flutter: ^1.5.0
   path_provider: ^2.0.2
   permission_handler: ^12.0.1
   qcf_quran: 0.0.5
   quran: ^1.4.1
   rxdart: ^0.28.0
-  share_plus: ^12.0.1
-  shared_preferences: ^2.0.6
+  share_plus: 13.3.1
+  shared_preferences: 2.5.6
   sqflite: ^2.0.0+3
   url_launcher: ^6.0.9
   just_audio: ^0.9.40
   connectivity_plus: ^6.1.5
+  crypto: ^3.0.8
   audio_session: ^0.1.25
   video_player: ^2.10.0
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
 
+  timezone: ^0.10.1
+  bloc: ^9.2.0
+  vector_math: ^2.4.4
+  dchs_motion_sensors: 3.0.0
+  package_info_plus: 10.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
 import '../../../core/util/model/timing.dart';
 
@@ -46,19 +47,61 @@ class _UpcomingPrayerTextState extends State<UpcomingPrayerText> {
     return DateTime(now.year, now.month, now.day, h, m);
   }
 
-  static String _formatDuration(Duration d) {
-    if (d.isNegative) return '0 minutes';
-    if (d.inMinutes < 1) return 'less than a minute';
+  static String _formatDuration(Duration d, {required bool isArabic}) {
+    if (d.isNegative) return isArabic ? '٠ دقيقة' : '0 minutes';
+    if (d.inMinutes < 1) {
+      return isArabic ? 'أقل من دقيقة' : 'less than a minute';
+    }
     if (d.inMinutes < 60) {
       final mins = d.inMinutes;
+      if (isArabic) {
+        return _arabicCount(
+          mins,
+          singular: 'دقيقة',
+          singularOne: 'دقيقة واحدة',
+          dual: 'دقيقتان',
+          plural: 'دقائق',
+        );
+      }
       return '$mins ${mins == 1 ? 'minute' : 'minutes'}';
     }
     final h = d.inHours;
     final mins = d.inMinutes.remainder(60);
+    if (isArabic) {
+      final hours = _arabicCount(
+        h,
+        singular: 'ساعة',
+        singularOne: 'ساعة واحدة',
+        dual: 'ساعتان',
+        plural: 'ساعات',
+      );
+      if (mins == 0) return hours;
+      final minutes = _arabicCount(
+        mins,
+        singular: 'دقيقة',
+        singularOne: 'دقيقة واحدة',
+        dual: 'دقيقتان',
+        plural: 'دقائق',
+      );
+      return '$hours و$minutes';
+    }
     if (mins == 0) {
       return '$h ${h == 1 ? 'hour' : 'hours'}';
     }
     return '$h ${h == 1 ? 'hour' : 'hours'} $mins ${mins == 1 ? 'minute' : 'minutes'}';
+  }
+
+  static String _arabicCount(
+    int value, {
+    required String singular,
+    required String singularOne,
+    required String dual,
+    required String plural,
+  }) {
+    if (value == 1) return singularOne;
+    if (value == 2) return dual;
+    if (value >= 3 && value <= 10) return '$value $plural';
+    return '$value $singular';
   }
 
   static _NextPrayerInfo? _nextPrayer(Timings t) {
@@ -81,8 +124,13 @@ class _UpcomingPrayerTextState extends State<UpcomingPrayerText> {
 
     final fajr = _atToday(t.fajr, now);
     if (fajr == null) return null;
-    final tomorrowFajr =
-        DateTime(now.year, now.month, now.day + 1, fajr.hour, fajr.minute);
+    final tomorrowFajr = DateTime(
+      now.year,
+      now.month,
+      now.day + 1,
+      fajr.hour,
+      fajr.minute,
+    );
     return _NextPrayerInfo('Fajr', tomorrowFajr.difference(now));
   }
 
@@ -100,12 +148,13 @@ class _UpcomingPrayerTextState extends State<UpcomingPrayerText> {
           return const SizedBox.shrink();
         }
 
-        final durationStr = _formatDuration(next.remaining);
+        final isArabic = context.isArabic;
+        final durationStr = _formatDuration(next.remaining, isArabic: isArabic);
         final baseStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Colors.white,
-              fontSize: 14.sp,
-              height: 1.25,
-            );
+          color: Colors.white,
+          fontSize: 14.sp,
+          height: 1.25,
+        );
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -113,7 +162,11 @@ class _UpcomingPrayerTextState extends State<UpcomingPrayerText> {
             TextSpan(
               style: baseStyle,
               children: [
-                TextSpan(text: '${next.name} is only away from '),
+                TextSpan(
+                  text: isArabic
+                      ? 'متبقي على صلاة ${context.tr(next.name)} '
+                      : '${next.name} is only away from ',
+                ),
                 TextSpan(
                   text: durationStr,
                   style: baseStyle?.copyWith(

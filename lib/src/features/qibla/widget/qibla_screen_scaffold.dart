@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -21,11 +22,9 @@ class QiblaScaffold extends StatefulWidget {
 class _QiblaScaffoldState extends State<QiblaScaffold> {
   @override
   void didChangeDependencies() {
-    BlocProvider.of<QiblaBloc>(context).add(
-      RequestQiblahDirection(
-        BlocProvider.of<LocationBloc>(context).state,
-      ),
-    );
+    BlocProvider.of<QiblaBloc>(
+      context,
+    ).add(RequestQiblahDirection(BlocProvider.of<LocationBloc>(context).state));
     super.didChangeDependencies();
   }
 
@@ -34,11 +33,7 @@ class _QiblaScaffoldState extends State<QiblaScaffold> {
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(
-          'Qiblah Direction',
-        ),
-      ),
+      appBar: AppBar(title: LocalizedText('Qiblah Direction')),
       body: BlocBuilder<QiblaBloc, QiblaState>(
         builder: (context, state) {
           return AnimatedSwitcher(
@@ -48,54 +43,46 @@ class _QiblaScaffoldState extends State<QiblaScaffold> {
             child: (state is QiblaLoading)
                 ? LoadingWidget()
                 : (state is QiblaLoaded)
-                    ? SafeArea(
-                        child: Container(
-                          width: 1.sw,
-                          padding: kPagePadding,
-                          child: Column(
+                ? SafeArea(
+                    child: Container(
+                      width: 1.sw,
+                      padding: kPagePadding,
+                      child: Column(
+                        children: [
+                          Column(
                             children: [
-                              Column(
-                                children: [
-                                  SizedBox(
-                                    height: 32.h,
-                                  ),
-                                  Text('Qiblah direction is '),
-                                  Text(
-                                    '${state.direction.toStringAsFixed(0)}°',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall,
-                                  ),
-                                  Text(
-                                    getDirectionText(
-                                      state.direction.floor(),
-                                    ),
-                                  ),
-                                ],
+                              SizedBox(height: 32.h),
+                              LocalizedText('Qiblah direction is '),
+                              LocalizedText(
+                                '${state.direction.toStringAsFixed(0)}°',
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineSmall,
                               ),
-                              Expanded(
-                                child: BlocProvider.value(
-                                  value: AngleBloc(state.direction),
-                                  child: Compass(),
-                                ),
+                              LocalizedText(
+                                getDirectionText(state.direction.floor()),
                               ),
                             ],
                           ),
-                        ),
-                      )
-                    : (state is QiblaFailed)
-                        ? SafeArea(
-                            child: FailureWidget(
-                              state.failure,
-                              () {
-                                BlocProvider.of<LocationBloc>(context).add(
-                                  InitLocation(),
-                                );
-                              },
-                              withAppbar: true,
+                          Expanded(
+                            child: BlocProvider.value(
+                              value: AngleBloc(state.direction),
+                              child: Compass(),
                             ),
-                          )
-                        : Container(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : (state is QiblaFailed)
+                ? SafeArea(
+                    child: FailureWidget(state.failure, () {
+                      BlocProvider.of<LocationBloc>(
+                        context,
+                      ).add(InitLocation());
+                    }, withAppbar: true),
+                  )
+                : Container(),
           );
         },
       ),

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 
@@ -17,19 +18,15 @@ class RemoteFailureContent extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 500.w,
-            ),
+            constraints: BoxConstraints(maxWidth: 500.w),
             child: ClipOval(
               child: LottieBuilder.asset(
                 'assets/images/error/lottie_json/no_internet.json',
               ),
             ),
           ),
-          SizedBox(
-            height: 16.h,
-          ),
-          Text(
+          SizedBox(height: 16.h),
+          LocalizedText(
             failure.message,
             style: Theme.of(context).textTheme.titleLarge,
             textAlign: TextAlign.center,
@@ -41,17 +38,13 @@ class RemoteFailureContent extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 500.w,
-          ),
+          constraints: BoxConstraints(maxWidth: 500.w),
           child: LottieBuilder.asset(
             'assets/images/error/lottie_json/general_error.json',
           ),
         ),
-        SizedBox(
-          height: 16.h,
-        ),
-        Text(
+        SizedBox(height: 16.h),
+        LocalizedText(
           failure.message,
           style: Theme.of(context).textTheme.titleLarge,
           textAlign: TextAlign.center,

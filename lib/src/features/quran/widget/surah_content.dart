@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../../../core/util/bloc/quran/quran_bloc.dart';
 import '../../../core/util/constants.dart';
 import '../../../core/util/model/quran.dart';
@@ -100,8 +102,9 @@ class _SurahContentState extends State<SurahContent> {
       } else {
         _estimatedItemExtent ??= _measureFirstItemExtent();
         final avg = _averageItemExtentFromScrollMetrics();
-        final extent =
-            (avg != null && avg > 0) ? avg : (_estimatedItemExtent ?? 200.0);
+        final extent = (avg != null && avg > 0)
+            ? avg
+            : (_estimatedItemExtent ?? 200.0);
 
         final targetOffset = targetIndex * extent;
         final clamped = targetOffset.clamp(lowOffset, highOffset);
@@ -132,7 +135,8 @@ class _SurahContentState extends State<SurahContent> {
       if (_sorted.isEmpty) return;
 
       final initialFromWidget = widget.initialAyatId;
-      final initialId = initialFromWidget != null &&
+      final initialId =
+          initialFromWidget != null &&
               _sorted.any((e) => e.ayatId == initialFromWidget)
           ? initialFromWidget
           : _sorted.first.ayatId;
@@ -203,8 +207,9 @@ class _SurahContentState extends State<SurahContent> {
       builder: (context, currentSurahState) {
         return BlocBuilder<QuranBloc, QuranState>(
           builder: (context, quranState) {
-            final items =
-                quranState.qurans.getQuransBySurah(currentSurahState.surah.id);
+            final items = quranState.qurans.getQuransBySurah(
+              currentSurahState.surah.id,
+            );
             final sorted = List.of(items)
               ..sort((a, b) => a.ayatId.compareTo(b.ayatId));
 
@@ -226,11 +231,9 @@ class _SurahContentState extends State<SurahContent> {
                         children: [
                           Padding(
                             padding: EdgeInsets.only(left: 12.w),
-                            child: Text(
+                            child: LocalizedText(
                               currentSurahState.surah.nameAr,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .displaySmall!
+                              style: Theme.of(context).textTheme.displaySmall!
                                   .copyWith(
                                     fontWeight: FontWeight.bold,
                                     color: kDarkTextColor,
@@ -239,11 +242,11 @@ class _SurahContentState extends State<SurahContent> {
                           ),
                           Padding(
                             padding: EdgeInsets.only(left: 12.w),
-                            child: Text(
-                              '${currentSurahState.surah.place} - ${currentSurahState.surah.ayats} asdf',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge!
+                            child: LocalizedText(
+                              context.isArabic
+                                  ? '${currentSurahState.surah.place == 'Madina' ? 'مدنية' : 'مكية'} - ${currentSurahState.surah.ayats} آية'
+                                  : '${currentSurahState.surah.place} - ${currentSurahState.surah.ayats} ayat',
+                              style: Theme.of(context).textTheme.titleLarge!
                                   .copyWith(color: kDarkTextColor),
                             ),
                           ),
@@ -252,17 +255,15 @@ class _SurahContentState extends State<SurahContent> {
                       Spacer(),
                       Padding(
                         padding: EdgeInsets.only(right: 16.w),
-                        child: Text(
+                        child: LocalizedText(
                           '${currentSurahState.surah.id}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displayMedium!
+                          style: Theme.of(context).textTheme.displayMedium!
                               .copyWith(
                                 color: kDarkTextColor,
                                 fontFamily: 'arsura',
                               ),
                         ),
-                      )
+                      ),
                     ],
                   ),
                   SizedBox(height: 8.h),
@@ -295,10 +296,7 @@ class _SurahContentState extends State<SurahContent> {
                               qcfVerseNumberOverride: index + 1,
                             );
 
-                            final wrapped = KeyedSubtree(
-                              key: key,
-                              child: card,
-                            );
+                            final wrapped = KeyedSubtree(key: key, child: card);
 
                             if (widget.scrollDirection == Axis.horizontal) {
                               return SizedBox(width: 1.sw, child: wrapped);

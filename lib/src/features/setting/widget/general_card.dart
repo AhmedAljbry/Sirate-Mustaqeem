@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../utils/sirat_card.dart';
@@ -14,11 +15,11 @@ class GeneralCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          LocalizedText(
             'General',
-            style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 8.h),
           ...List.generate(
@@ -28,10 +29,12 @@ class GeneralCard extends StatelessWidget {
                 if (index != 0) Divider(),
                 GeneralOptionCard(
                   imagePath: generalOptions[index].imagePath,
-                  onTap: generalOptions[index].onTap ??
+                  onTap:
+                      generalOptions[index].onTap ??
                       () {
-                        Navigator.of(context)
-                            .pushNamed(generalOptions[index].routeName!);
+                        Navigator.of(
+                          context,
+                        ).pushNamed(generalOptions[index].routeName!);
                       },
                   title: generalOptions[index].title,
                   subtitle: generalOptions[index].subtitle,

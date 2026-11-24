@@ -5,13 +5,13 @@ import 'package:equatable/equatable.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
+import '../../../../features/quran/data/alquran_cloud_repository.dart';
+
 part 'quran_audio_event.dart';
 part 'quran_audio_state.dart';
 
 class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
-  QuranAudioBloc()
-      : _player = AudioPlayer(),
-        super(const QuranAudioState()) {
+  QuranAudioBloc() : _player = AudioPlayer(), super(const QuranAudioState()) {
     _init();
 
     on<QuranAudioEvent>((event, emit) async {
@@ -21,6 +21,8 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
         await _handleToggleAyah(event, emit);
       } else if (event is PlaySurah) {
         await _handlePlaySurah(event, emit);
+      } else if (event is PlayAudioPlaylist) {
+        await _handlePlayAudioPlaylist(event, emit);
       } else if (event is TogglePlayPause) {
         await _handleToggle(emit);
       } else if (event is StopAudio) {
@@ -28,24 +30,30 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
       } else if (event is ClearAudioError) {
         emit(state.copyWith(errorMessage: null));
       } else if (event is _InternalTrackChanged) {
-        emit(state.copyWith(
-          currentAyatId: event.currentAyatId,
-          status: state.status == QuranAudioStatus.loading
-              ? QuranAudioStatus.playing
-              : state.status,
-        ));
+        emit(
+          state.copyWith(
+            currentAyatId: event.currentAyatId,
+            status: state.status == QuranAudioStatus.loading
+                ? QuranAudioStatus.playing
+                : state.status,
+          ),
+        );
       } else if (event is _InternalPlayerStateChanged) {
         emit(state.copyWith(status: event.status));
       } else if (event is _InternalError) {
-        emit(state.copyWith(
-          status: QuranAudioStatus.error,
-          errorMessage: event.message,
-        ));
+        emit(
+          state.copyWith(
+            status: QuranAudioStatus.error,
+            errorMessage: event.message,
+          ),
+        );
       }
     });
   }
 
   final AudioPlayer _player;
+  final AlQuranCloudRepository _quranRepository =
+      AlQuranCloudRepository.instance;
   StreamSubscription<int?>? _indexSub;
   StreamSubscription<PlayerState>? _stateSub;
 
@@ -53,8 +61,8 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
     _indexSub = _player.currentIndexStream.listen((index) {
       final ayatId =
           (index != null && index >= 0 && index < state.playlistAyatIds.length)
-              ? state.playlistAyatIds[index]
-              : state.currentAyatId;
+          ? state.playlistAyatIds[index]
+          : state.currentAyatId;
       if (ayatId != null) {
         add(_InternalTrackChanged(ayatId));
       }
@@ -72,9 +80,13 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
         return;
       }
 
-      add(_InternalPlayerStateChanged(
-        playerState.playing ? QuranAudioStatus.playing : QuranAudioStatus.paused,
-      ));
+      add(
+        _InternalPlayerStateChanged(
+          playerState.playing
+              ? QuranAudioStatus.playing
+              : QuranAudioStatus.paused,
+        ),
+      );
     });
   }
 
@@ -93,43 +105,63 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
     );
   }
 
-  Future<void> _handlePlayAyah(PlayAyah event, Emitter<QuranAudioState> emit) async {
-    emit(state.copyWith(
-      mode: QuranAudioMode.ayah,
-      status: QuranAudioStatus.loading,
-      currentAyatId: event.ayatId,
-      currentSurahId: event.surahId,
-      playlistAyatIds: const [],
-      errorMessage: null,
-    ));
+  Future<void> _handlePlayAyah(
+    PlayAyah event,
+    Emitter<QuranAudioState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        mode: QuranAudioMode.ayah,
+        status: QuranAudioStatus.loading,
+        currentAyatId: event.ayatId,
+        currentSurahId: event.surahId,
+        playlistAyatIds: const [],
+        errorMessage: null,
+      ),
+    );
 
     if (!await _hasInternet()) {
-      emit(state.copyWith(
-        status: QuranAudioStatus.error,
-        errorMessage: 'No internet connection. Please try again.',
-      ));
+      emit(
+        state.copyWith(
+          status: QuranAudioStatus.error,
+          errorMessage: 'No internet connection. Please try again.',
+        ),
+      );
       return;
     }
 
     try {
-      await _player.setUrl(
-        _ayahAudioUri(
-          ayatId: event.ayatId,
-          edition: event.edition,
-          bitrate: event.bitrate,
-        ).toString(),
-      );
+      var audioUrl = _ayahAudioUri(
+        ayatId: event.ayatId,
+        edition: event.edition,
+        bitrate: event.bitrate,
+      ).toString();
+      try {
+        audioUrl =
+            await _quranRepository.getAyahAudioUrl(
+              ayahNumber: event.ayatId,
+              edition: event.edition,
+            ) ??
+            audioUrl;
+      } catch (_) {
+        // Keep the existing CDN URL as a playback fallback if the API is down.
+      }
+      await _player.setUrl(audioUrl);
       await _player.play();
     } catch (e) {
-      emit(state.copyWith(
-        status: QuranAudioStatus.error,
-        errorMessage: 'Unable to play audio right now.',
-      ));
+      emit(
+        state.copyWith(
+          status: QuranAudioStatus.error,
+          errorMessage: 'Unable to play audio right now.',
+        ),
+      );
     }
   }
 
   Future<void> _handleToggleAyah(
-      ToggleAyahPlayPause event, Emitter<QuranAudioState> emit) async {
+    ToggleAyahPlayPause event,
+    Emitter<QuranAudioState> emit,
+  ) async {
     final isSameAyah = state.currentAyatId == event.ayatId;
     if (isSameAyah &&
         (state.status == QuranAudioStatus.playing ||
@@ -139,58 +171,146 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
     }
     if (isSameAyah && state.status == QuranAudioStatus.paused) {
       if (!await _hasInternet()) {
-        emit(state.copyWith(
-          status: QuranAudioStatus.error,
-          errorMessage: 'No internet connection. Please try again.',
-        ));
+        emit(
+          state.copyWith(
+            status: QuranAudioStatus.error,
+            errorMessage: 'No internet connection. Please try again.',
+          ),
+        );
         return;
       }
       await _player.play();
       return;
     }
 
-    add(PlayAyah(
-      ayatId: event.ayatId,
-      surahId: event.surahId,
-      edition: event.edition,
-      bitrate: event.bitrate,
-    ));
+    add(
+      PlayAyah(
+        ayatId: event.ayatId,
+        surahId: event.surahId,
+        edition: event.edition,
+        bitrate: event.bitrate,
+      ),
+    );
   }
 
-  Future<void> _handlePlaySurah(PlaySurah event, Emitter<QuranAudioState> emit) async {
-    emit(state.copyWith(
-      mode: QuranAudioMode.surah,
-      status: QuranAudioStatus.loading,
-      currentSurahId: event.surahId,
-      playlistAyatIds: event.ayatIds,
-      currentAyatId: event.ayatIds.isNotEmpty ? event.ayatIds.first : null,
-      errorMessage: null,
-    ));
+  Future<void> _handlePlaySurah(
+    PlaySurah event,
+    Emitter<QuranAudioState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        mode: QuranAudioMode.surah,
+        status: QuranAudioStatus.loading,
+        currentSurahId: event.surahId,
+        playlistAyatIds: event.ayatIds,
+        currentAyatId: event.ayatIds.isNotEmpty ? event.ayatIds.first : null,
+        errorMessage: null,
+      ),
+    );
 
     if (!await _hasInternet()) {
-      emit(state.copyWith(
-        status: QuranAudioStatus.error,
-        errorMessage: 'No internet connection. Please try again.',
-      ));
+      emit(
+        state.copyWith(
+          status: QuranAudioStatus.error,
+          errorMessage: 'No internet connection. Please try again.',
+        ),
+      );
       return;
     }
 
     try {
-      final sources = event.ayatIds
-          .map((id) => AudioSource.uri(_ayahAudioUri(
+      final Map<int, String> apiAudioByAyah = {};
+      try {
+        final surahAudio = await _quranRepository.getSurahAudio(
+          surahNumber: event.surahId,
+          edition: event.edition,
+        );
+        for (final ayah in surahAudio) {
+          final url = ayah.audioUrl;
+          if (url != null && url.startsWith('https://')) {
+            apiAudioByAyah[ayah.number] = url;
+          }
+        }
+      } catch (_) {
+        // If the API cannot provide a playlist, use the public audio CDN.
+      }
+
+      final sources = event.ayatIds.map((id) {
+        final apiUrl = apiAudioByAyah[id];
+        final url = apiUrl == null
+            ? _ayahAudioUri(
                 ayatId: id,
                 edition: event.edition,
                 bitrate: event.bitrate,
-              )))
-          .toList();
+              )
+            : Uri.parse(apiUrl);
+        return AudioSource.uri(url);
+      }).toList();
       final playlist = ConcatenatingAudioSource(children: sources);
       await _player.setAudioSource(playlist, initialIndex: 0);
       await _player.play();
     } catch (e) {
-      emit(state.copyWith(
-        status: QuranAudioStatus.error,
-        errorMessage: 'Unable to play surah audio right now.',
-      ));
+      emit(
+        state.copyWith(
+          status: QuranAudioStatus.error,
+          errorMessage: 'Unable to play surah audio right now.',
+        ),
+      );
+    }
+  }
+
+  Future<void> _handlePlayAudioPlaylist(
+    PlayAudioPlaylist event,
+    Emitter<QuranAudioState> emit,
+  ) async {
+    if (event.audioUrls.isEmpty ||
+        event.audioUrls.length != event.ayatIds.length) {
+      emit(
+        state.copyWith(
+          status: QuranAudioStatus.error,
+          errorMessage: 'Unable to play surah audio right now.',
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        mode: event.mode,
+        status: QuranAudioStatus.loading,
+        currentSurahId: event.surahId,
+        currentAyatId: event.ayatIds.first,
+        playlistAyatIds: event.ayatIds,
+        errorMessage: null,
+      ),
+    );
+
+    if (!await _hasInternet()) {
+      emit(
+        state.copyWith(
+          status: QuranAudioStatus.error,
+          errorMessage: 'No internet connection. Please try again.',
+        ),
+      );
+      return;
+    }
+
+    try {
+      final sources = event.audioUrls
+          .map((url) => AudioSource.uri(Uri.parse(url)))
+          .toList(growable: false);
+      await _player.setAudioSource(
+        ConcatenatingAudioSource(children: sources),
+        initialIndex: 0,
+      );
+      await _player.play();
+    } catch (_) {
+      emit(
+        state.copyWith(
+          status: QuranAudioStatus.error,
+          errorMessage: 'Unable to play audio right now.',
+        ),
+      );
     }
   }
 
@@ -202,10 +322,12 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
     }
     if (state.status == QuranAudioStatus.paused) {
       if (!await _hasInternet()) {
-        emit(state.copyWith(
-          status: QuranAudioStatus.error,
-          errorMessage: 'No internet connection. Please try again.',
-        ));
+        emit(
+          state.copyWith(
+            status: QuranAudioStatus.error,
+            errorMessage: 'No internet connection. Please try again.',
+          ),
+        );
         return;
       }
       await _player.play();
@@ -238,4 +360,3 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
     return {};
   }
 }
-

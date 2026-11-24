@@ -27,15 +27,15 @@ class QuranThemeState extends Equatable {
 
   @override
   List<Object> get props => [
-        quranType,
-        showTranslation,
-        translationMode,
-        quranFontSize,
-        translationFontSize,
-        quranFontFamily,
-        translationFontFamily,
-        qcfScrollDirection,
-        audioEdition,
-        audioBitrate,
-      ];
+    quranType,
+    showTranslation,
+    translationMode,
+    quranFontSize,
+    translationFontSize,
+    quranFontFamily,
+    translationFontFamily,
+    qcfScrollDirection,
+    audioEdition,
+    audioBitrate,
+  ];
 }

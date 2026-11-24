@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 
@@ -18,39 +19,31 @@ class NameScreen extends StatelessWidget {
           padding: kPagePadding,
           child: Column(
             children: [
-              Spacer(
-                flex: 3,
-              ),
-              Text(
+              Spacer(flex: 3),
+              LocalizedText(
                 name.transliteration,
-                style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
-              Spacer(
-                flex: 2,
-              ),
-              Text(
+              Spacer(flex: 2),
+              LocalizedText(
                 name.name,
                 style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                      color: Theme.of(context).primaryColor,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Uthman',
-                    ),
+                  color: Theme.of(context).primaryColor,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Uthman',
+                ),
                 textAlign: TextAlign.center,
               ),
-              Spacer(
-                flex: 2,
-              ),
-              Text(
+              Spacer(flex: 2),
+              LocalizedText(
                 name.translation,
                 style: Theme.of(context).textTheme.titleLarge!.copyWith(),
                 textAlign: TextAlign.center,
               ),
-              Spacer(
-                flex: 3,
-              ),
+              Spacer(flex: 3),
             ],
           ),
         ),

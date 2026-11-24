@@ -24,10 +24,10 @@
 //           reverseDuration: Duration.zero,
 //           switchInCurve: kAnimationCurve,
 //           child: !(state is TimingLoaded)
-//               ? Text('--')
+//               ? LocalizedText('--')
 //               : Row(
 //                   children: [
-//                     Text(
+//                     LocalizedText(
 //                       controller!.prayer,
 //                       style: TextStyle(
 //                         fontWeight: FontWeight.bold,
@@ -39,7 +39,7 @@
 //                     ),
 //                     BlocBuilder<TimeFormatBloc, TimeFormatState>(
 //                       builder: (context, timeFormatState) {
-//                         return Text(
+//                         return LocalizedText(
 //                           timeFormatState.is24
 //                               ? controller!.time
 //                               : convertTimeTo12HourFormat(controller!.time),

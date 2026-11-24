@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 import '../../theme.dart';
@@ -8,14 +8,18 @@ part 'theme_event.dart';
 part 'theme_state.dart';
 
 class ThemeBloc extends HydratedBloc<ThemeEvent, ThemeState> {
-  ThemeBloc() : super(ThemeState(kAppThemeData[AppTheme.light]!)) {
+  ThemeBloc() : super(const ThemeState(ThemeMode.light)) {
     on<ThemeEvent>((event, emit) async {
       if (event is ToggleTheme) {
-        if (state.currentTheme == kAppThemeData[AppTheme.dark]!) {
-          emit(ThemeState(kAppThemeData[AppTheme.light]!));
-        } else if (state.currentTheme == kAppThemeData[AppTheme.light]!) {
-          emit(ThemeState(kAppThemeData[AppTheme.dark]!));
-        }
+        emit(
+          ThemeState(
+            state.themeMode == ThemeMode.dark
+                ? ThemeMode.light
+                : ThemeMode.dark,
+          ),
+        );
+      } else if (event is SetThemeMode) {
+        emit(ThemeState(event.mode));
       }
     });
   }
@@ -23,20 +27,24 @@ class ThemeBloc extends HydratedBloc<ThemeEvent, ThemeState> {
   @override
   ThemeState? fromJson(Map<String, dynamic> json) {
     try {
-      if (json['light'] as bool) {
-        return ThemeState(kAppThemeData[AppTheme.light]!);
+      final savedMode = json['mode']?.toString();
+      for (final mode in ThemeMode.values) {
+        if (mode.name == savedMode) return ThemeState(mode);
       }
-      return ThemeState(kAppThemeData[AppTheme.dark]!);
+      return ThemeState(
+        json['light'] == true ? ThemeMode.light : ThemeMode.dark,
+      );
     } catch (e) {
       return null;
     }
   }
 
   @override
-  Map<String, bool>? toJson(ThemeState state) {
+  Map<String, dynamic>? toJson(ThemeState state) {
     try {
       return {
-        'light': state.currentTheme == kAppThemeData[AppTheme.light]!,
+        'mode': state.themeMode.name,
+        'light': state.themeMode != ThemeMode.dark,
       };
     } catch (e) {
       return null;

@@ -34,10 +34,25 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
             hijriAdjustmentDays: event.hijriAdjustmentDays,
           );
 
-          result.fold(
-            (failure) => emit(TimingFailed(failure)),
-            (timing) => emit(TimingLoaded(timing)),
+          if (result.isLeft()) {
+            emit(
+              TimingFailed(
+                result.fold((failure) => failure, (_) => throw StateError('')),
+              ),
+            );
+            return;
+          }
+
+          final timing = result.fold(
+            (_) => throw StateError('Prayer-time result was empty.'),
+            (value) => value,
           );
+          await _prepareNotifications(
+            timing,
+            enabled: event.notificationEnabled == PermissionStatus.granted,
+          );
+          _timing = timing;
+          emit(TimingLoaded(timing));
         }
       } else if (event is RequestTimingForTomorrow) {
         emit(TimingLoading());
@@ -58,36 +73,35 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
         );
 
         if (result.isLeft()) {
-          emit(TimingFailed(result.fold((l) => l, (r) => throw StateError(''))));
+          emit(
+            TimingFailed(result.fold((l) => l, (r) => throw StateError(''))),
+          );
           return;
         }
 
         final timing = result.fold((l) => throw StateError(''), (r) => r);
-        final controller = TimingController(timing.data.timings);
-
-        _notificationList = await loadLocalNotification(controller.timingsList);
-
-        if (event.notificationEnabled == PermissionStatus.granted) {
-          await addToLocalNotification(_notificationList);
-        }
-
+        await _prepareNotifications(
+          timing,
+          enabled: event.notificationEnabled == PermissionStatus.granted,
+        );
         _timing = timing;
 
         emit(TimingLoaded(timing));
       }
-
       /// when initialize app and toggle switch
       ///
       else if (event is PushNotification) {
-        await addToLocalNotification(_notificationList);
+        if (_notificationList.isEmpty && _timing != null) {
+          await _prepareNotifications(_timing!, enabled: true);
+        } else if (_notificationList.isNotEmpty) {
+          await addToLocalNotification(_notificationList);
+        }
       }
-
       /// cancel all notification when toggle switch
       ///
       else if (event is CancelNotification) {
         await NotificationService().cancelAllNotifications();
       }
-
       /// if data is not yet outdated, we just update the data
       /// to the new [dataCount] from [TimingController]
       else if (event is UpdateTiming) {
@@ -102,5 +116,19 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
         }
       }
     });
+  }
+
+  Future<void> _prepareNotifications(
+    Timing timing, {
+    required bool enabled,
+  }) async {
+    final controller = TimingController(timing.data.timings);
+    NotificationService().rememberPrayerTimes(controller.timingsList);
+    _notificationList = await loadLocalNotification(controller.timingsList);
+    if (enabled) {
+      await addToLocalNotification(_notificationList);
+    } else {
+      await NotificationService().cancelAllNotifications();
+    }
   }
 }

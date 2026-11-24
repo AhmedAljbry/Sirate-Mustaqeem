@@ -241,4 +241,3 @@ QuranAudioOption? findQuranAudioById(String id) {
   }
   return null;
 }
-

@@ -15,7 +15,7 @@ class RemoteFailure extends Failure {
   final int? errorCode;
 
   RemoteFailure({this.errorCode, required message, required this.errorType})
-      : super(message);
+    : super(message);
 
   @override
   List<Object> get props => [errorType];
@@ -26,11 +26,8 @@ class LocalFailure extends Failure {
   final int error;
   final String? extraInfo;
 
-  LocalFailure({
-    required message,
-    required this.error,
-    this.extraInfo,
-  }) : super(message);
+  LocalFailure({required message, required this.error, this.extraInfo})
+    : super(message);
 
   @override
   List<Object> get props => [error];

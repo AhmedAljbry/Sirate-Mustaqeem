@@ -5,11 +5,7 @@ class SocialMedia {
   final String name;
   final String url;
 
-  SocialMedia({
-    required this.imagePath,
-    required this.name,
-    required this.url,
-  });
+  SocialMedia({required this.imagePath, required this.name, required this.url});
 }
 
 final List<SocialMedia> socialMediaList = [

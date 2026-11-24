@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/util/bloc/location/location_bloc.dart';
@@ -17,10 +18,11 @@ class TimingScreenScaffold extends StatelessWidget {
       extendBody: true,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor:
-            Theme.of(context).appBarTheme.backgroundColor!.withValues(alpha: 0.3),
+        backgroundColor: Theme.of(
+          context,
+        ).appBarTheme.backgroundColor!.withValues(alpha: 0.3),
         elevation: 0,
-        title: Text('Prayer Timing'),
+        title: LocalizedText('Prayer Timing'),
       ),
       body: BlocBuilder<TimingBloc, TimingState>(
         builder: (context, state) {
@@ -31,20 +33,16 @@ class TimingScreenScaffold extends StatelessWidget {
             child: (state is TimingLoading)
                 ? LoadingWidget()
                 : (state is TimingLoaded)
-                    ? SuccessWidget(state.timing)
-                    : (state is TimingFailed)
-                        ? SafeArea(
-                            child: FailureWidget(
-                              state.failure,
-                              () {
-                                BlocProvider.of<LocationBloc>(context).add(
-                                  InitLocation(),
-                                );
-                              },
-                              withAppbar: true,
-                            ),
-                          )
-                        : Container(),
+                ? SuccessWidget(state.timing)
+                : (state is TimingFailed)
+                ? SafeArea(
+                    child: FailureWidget(state.failure, () {
+                      BlocProvider.of<LocationBloc>(
+                        context,
+                      ).add(InitLocation());
+                    }, withAppbar: true),
+                  )
+                : Container(),
           );
         },
       ),

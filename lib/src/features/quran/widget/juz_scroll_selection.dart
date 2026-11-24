@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../../../core/util/bloc/juz/juz_bloc.dart';
 import '../../../core/util/constants.dart';
 import '../bloc/selected_juz/selected_juz_bloc.dart';
@@ -40,9 +42,7 @@ class _JuzScrollSelectionState extends State<JuzScrollSelection> {
   Widget build(BuildContext context) {
     return Container(
       height: 56.h,
-      padding: EdgeInsets.only(
-        right: 16.w,
-      ),
+      padding: EdgeInsets.only(right: 16.w),
       child: BlocBuilder<JuzBloc, JuzState>(
         builder: (context, state) {
           return SingleChildScrollView(
@@ -54,16 +54,12 @@ class _JuzScrollSelectionState extends State<JuzScrollSelection> {
                 state.juzs.juzs.length,
                 (index) => Row(
                   children: [
-                    SizedBox(
-                      width: 8.w,
-                    ),
+                    SizedBox(width: 8.w),
                     GestureDetector(
                       onTap: () {
-                        BlocProvider.of<SelectedJuzBloc>(context).add(
-                          SelectJuz(
-                            index,
-                          ),
-                        );
+                        BlocProvider.of<SelectedJuzBloc>(
+                          context,
+                        ).add(SelectJuz(index));
                       },
                       child: BlocBuilder<SelectedJuzBloc, SelectedJuzState>(
                         builder: (context, currentJuzState) {
@@ -77,18 +73,17 @@ class _JuzScrollSelectionState extends State<JuzScrollSelection> {
                             width: 136.w,
                             decoration: ShapeDecoration(
                               shape: const StadiumBorder(),
-                              color: currentJuzState.juz.id ==
+                              color:
+                                  currentJuzState.juz.id ==
                                       state.juzs.juzs[index].id
                                   ? Theme.of(context).scaffoldBackgroundColor
-                                  : Theme.of(context)
-                                      .colorScheme
-                                      .surface
-                                      .withValues(alpha: 
-                                        0.4,
-                                      ),
+                                  : Theme.of(context).colorScheme.surface
+                                        .withValues(alpha: 0.4),
                             ),
-                            child: Text(
-                              '${state.juzs.juzs[index].englishName}',
+                            child: LocalizedText(
+                              context.isArabic
+                                  ? state.juzs.juzs[index].arabicName
+                                  : state.juzs.juzs[index].englishName,
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),

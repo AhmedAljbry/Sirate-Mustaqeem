@@ -1,5 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart'
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart'
     show Theme, Colors, BorderRadius, BoxDecoration, showDialog;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -49,7 +50,7 @@ class CollectionButton extends StatelessWidget {
               // ),
             ),
             SizedBox(height: 6.h),
-            Text(
+            LocalizedText(
               collection.title,
               style: TextStyle(
                 fontSize: 11.sp,

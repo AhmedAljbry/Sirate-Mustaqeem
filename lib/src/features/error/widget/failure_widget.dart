@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/error/failures.dart';
@@ -7,8 +7,11 @@ import 'local_failure_content.dart';
 import 'remote_failure_content.dart';
 
 class FailureWidget extends StatelessWidget {
-  const FailureWidget(this.failure, this.refreshFunction,
-      {this.withAppbar = false});
+  const FailureWidget(
+    this.failure,
+    this.refreshFunction, {
+    this.withAppbar = false,
+  });
 
   final Failure failure;
   final void Function() refreshFunction;
@@ -23,7 +26,8 @@ class FailureWidget extends StatelessWidget {
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         child: Container(
-          height: 1.sh -
+          height:
+              1.sh -
               ScreenUtil().bottomBarHeight -
               ScreenUtil().statusBarHeight -
               (withAppbar ? 50 : 0),

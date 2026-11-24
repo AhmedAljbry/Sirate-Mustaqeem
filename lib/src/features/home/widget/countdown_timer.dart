@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -35,15 +36,12 @@ class CollectionButton extends StatelessWidget {
         width: 64.w,
         child: Column(
           children: [
-            SvgPicture.asset(
-              collection.assetName,
-              width: 64.w,
-            ),
-            Text(
+            SvgPicture.asset(collection.assetName, width: 64.w),
+            LocalizedText(
               collection.title,
               style: Theme.of(context).textTheme.bodyLarge,
               textAlign: TextAlign.center,
-            )
+            ),
           ],
         ),
       ),

@@ -17,17 +17,18 @@ class Geocoding {
   String toRawJson() => json.encode(toJson());
 
   factory Geocoding.fromJson(Map<String, dynamic> json) => Geocoding(
-        plusCode: PlusCode.fromJson(json['plus_code']),
-        results:
-            List<Results>.from(json['results'].map((r) => Results.fromJson(r))),
-        status: json['status'],
-      );
+    plusCode: PlusCode.fromJson(json['plus_code']),
+    results: List<Results>.from(
+      json['results'].map((r) => Results.fromJson(r)),
+    ),
+    status: json['status'],
+  );
 
   Map<String, dynamic> toJson() => {
-        'plus_code': plusCode.toJson(),
-        'results': results.map((v) => v.toJson()).toList(),
-        'status': status,
-      };
+    'plus_code': plusCode.toJson(),
+    'results': results.map((v) => v.toJson()).toList(),
+    'status': status,
+  };
 }
 
 class PlusCode {
@@ -42,14 +43,14 @@ class PlusCode {
   String toRawJson() => json.encode(toJson());
 
   factory PlusCode.fromJson(Map<String, dynamic> json) => PlusCode(
-        compoundCode: json['compound_code'],
-        globalCode: json['global_code'],
-      );
+    compoundCode: json['compound_code'],
+    globalCode: json['global_code'],
+  );
 
   Map<String, dynamic> toJson() => {
-        'compound_code': compoundCode,
-        'global_code': globalCode,
-      };
+    'compound_code': compoundCode,
+    'global_code': globalCode,
+  };
 }
 
 class Results {
@@ -60,37 +61,38 @@ class Results {
   final PlusCode plusCode;
   final List<String> types;
 
-  Results(
-      {required this.addressComponents,
-      required this.formattedAddress,
-      required this.geometry,
-      required this.placeId,
-      required this.plusCode,
-      required this.types});
+  Results({
+    required this.addressComponents,
+    required this.formattedAddress,
+    required this.geometry,
+    required this.placeId,
+    required this.plusCode,
+    required this.types,
+  });
 
   factory Results.fromRawJson(String str) => Results.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
   factory Results.fromJson(Map<String, dynamic> json) => Results(
-        addressComponents: List<AddressComponents>.from(
-            json['address_components']
-                .map((x) => AddressComponents.fromJson(x))),
-        formattedAddress: json['formatted_address'],
-        geometry: Geometry.fromJson(json['geometry']),
-        placeId: json['place_id'],
-        plusCode: PlusCode.fromJson(json['plus_code']),
-        types: json['types'].cast<String>(),
-      );
+    addressComponents: List<AddressComponents>.from(
+      json['address_components'].map((x) => AddressComponents.fromJson(x)),
+    ),
+    formattedAddress: json['formatted_address'],
+    geometry: Geometry.fromJson(json['geometry']),
+    placeId: json['place_id'],
+    plusCode: PlusCode.fromJson(json['plus_code']),
+    types: json['types'].cast<String>(),
+  );
 
   Map<String, dynamic> toJson() => {
-        'address_components': addressComponents.map((v) => v.toJson()).toList(),
-        'formatted_address': formattedAddress,
-        'geometry': geometry.toJson(),
-        'place_id': placeId,
-        'plus_code': plusCode.toJson(),
-        'types': types
-      };
+    'address_components': addressComponents.map((v) => v.toJson()).toList(),
+    'formatted_address': formattedAddress,
+    'geometry': geometry.toJson(),
+    'place_id': placeId,
+    'plus_code': plusCode.toJson(),
+    'types': types,
+  };
 }
 
 class AddressComponents {
@@ -117,10 +119,10 @@ class AddressComponents {
       );
 
   Map<String, dynamic> toJson() => {
-        'long_name': longName,
-        'short_name': shortName,
-        'types': types,
-      };
+    'long_name': longName,
+    'short_name': shortName,
+    'types': types,
+  };
 }
 
 class Geometry {
@@ -140,16 +142,16 @@ class Geometry {
   String toRawJson() => json.encode(toJson());
 
   factory Geometry.fromJson(Map<String, dynamic> json) => Geometry(
-        location: Location.fromJson(json['location']),
-        locationType: json['location_type'],
-        viewport: Viewport.fromJson(json['viewport']),
-      );
+    location: Location.fromJson(json['location']),
+    locationType: json['location_type'],
+    viewport: Viewport.fromJson(json['viewport']),
+  );
 
   Map<String, dynamic> toJson() => {
-        'location': location.toJson(),
-        'location_type': locationType,
-        'viewport': viewport.toJson(),
-      };
+    'location': location.toJson(),
+    'location_type': locationType,
+    'viewport': viewport.toJson(),
+  };
 }
 
 class Location {
@@ -163,15 +165,10 @@ class Location {
 
   String toRawJson() => json.encode(toJson());
 
-  factory Location.fromJson(Map<String, dynamic> json) => Location(
-        lat: json['lat'],
-        lng: json['lng'],
-      );
+  factory Location.fromJson(Map<String, dynamic> json) =>
+      Location(lat: json['lat'], lng: json['lng']);
 
-  Map<String, dynamic> toJson() => {
-        'lat': this.lat,
-        'lng': this.lng,
-      };
+  Map<String, dynamic> toJson() => {'lat': this.lat, 'lng': this.lng};
 }
 
 class Viewport {
@@ -186,12 +183,12 @@ class Viewport {
   String toRawJson() => json.encode(toJson());
 
   factory Viewport.fromJson(Map<String, dynamic> json) => Viewport(
-        northeast: Location.fromJson(json['northeast']),
-        southwest: Location.fromJson(json['southwest']),
-      );
+    northeast: Location.fromJson(json['northeast']),
+    southwest: Location.fromJson(json['southwest']),
+  );
 
   Map<String, dynamic> toJson() => {
-        'northeast': this.northeast.toJson(),
-        'southwest': this.southwest.toJson(),
-      };
+    'northeast': this.northeast.toJson(),
+    'southwest': this.southwest.toJson(),
+  };
 }

@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qcf_quran/qcf_quran.dart';
 
@@ -33,7 +35,8 @@ class QuranCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<QuranThemeBloc, QuranThemeState>(
       builder: (context, state) {
-        final bool isQcfMode = state.quranType == 'QCF' ||
+        final bool isQcfMode =
+            state.quranType == 'QCF' ||
             state.quranFontFamily.trim().toLowerCase() == 'qcf';
 
         final int baseVerseNumber = qcfVerseNumberOverride ?? quran.ayatNumber;
@@ -76,8 +79,9 @@ class QuranCard extends StatelessWidget {
 
                         BlocProvider.of<CategoryBloc>(context).add(
                           UpdateFavoriteItem(
-                            qurans:
-                                BlocProvider.of<QuranBloc>(context).state.qurans,
+                            qurans: BlocProvider.of<QuranBloc>(
+                              context,
+                            ).state.qurans,
                           ),
                         );
                       }
@@ -86,62 +90,70 @@ class QuranCard extends StatelessWidget {
                       quran.favorite == 0
                           ? 'assets/images/navigation_icon/svg/bookmark_nfill.svg'
                           : 'assets/images/navigation_icon/svg/bookmark_fill.svg',
-                      color: Theme.of(context).primaryColor,
+                      colorFilter: svgColorFilter(
+                        Theme.of(context).primaryColor,
+                      ),
                       width: 24.w,
                     ),
                   ),
                   SizedBox(height: 12.h),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(999),
-                    onTap: () {
-                      final bloc = BlocProvider.of<QuranAudioBloc>(context);
-                      bloc.add(
-                        ToggleAyahPlayPause(
-                          ayatId: quran.ayatId,
-                          surahId: quran.surahId,
-                          edition: state.audioEdition,
-                          bitrate: state.audioBitrate,
-                        ),
-                      );
-
-                      final msg = bloc.state.errorMessage;
-                      if (msg != null && msg.isNotEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(msg)),
+                  Material(
+                    color: Colors.transparent,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () {
+                        final bloc = BlocProvider.of<QuranAudioBloc>(context);
+                        bloc.add(
+                          ToggleAyahPlayPause(
+                            ayatId: quran.ayatId,
+                            surahId: quran.surahId,
+                            edition: state.audioEdition,
+                            bitrate: state.audioBitrate,
+                          ),
                         );
-                        bloc.add(const ClearAudioError());
-                      }
-                    },
-                    child: Container(
-                      width: 34.w,
-                      height: 34.w,
-                      decoration: BoxDecoration(
-                        color:
-                            Theme.of(context).primaryColor.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: isLoadingThisAyah
-                          ? SizedBox(
-                              width: 16.w,
-                              height: 16.w,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
+
+                        final msg = bloc.state.errorMessage;
+                        if (msg != null && msg.isNotEmpty) {
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: LocalizedText(msg)));
+                          bloc.add(const ClearAudioError());
+                        }
+                      },
+                      child: Container(
+                        width: 34.w,
+                        height: 34.w,
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).primaryColor.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: isLoadingThisAyah
+                            ? SizedBox(
+                                width: 16.w,
+                                height: 16.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                              )
+                            : Icon(
+                                isPlayingThisAyah
+                                    ? Icons.pause
+                                    : Icons.play_arrow,
                                 color: Theme.of(context).primaryColor,
+                                size: 20.sp,
                               ),
-                            )
-                          : Icon(
-                              isPlayingThisAyah ? Icons.pause : Icons.play_arrow,
-                              color: Theme.of(context).primaryColor,
-                              size: 20.sp,
-                            ),
+                      ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(
-                width: 16.w,
-              ),
+              SizedBox(width: 16.w),
               Expanded(
                 child: _BookmarkAyahBody(
                   bookmarkScreen: bookmarkScreen,
@@ -172,24 +184,17 @@ TextStyle _translationTextStyle({
   final baseStyle = Theme.of(context).textTheme.titleLarge!;
 
   if (translationMode == 'Urdu') {
-    return baseStyle.copyWith(
-      fontFamily: 'Jameel',
-      fontSize: fontSize,
-    );
+    return baseStyle.copyWith(fontFamily: 'Jameel', fontSize: fontSize);
   }
 
   try {
     return GoogleFonts.getFont(
       translationFontFamily,
-      textStyle: baseStyle.copyWith(
-        fontSize: fontSize,
-      ),
+      textStyle: baseStyle.copyWith(fontSize: fontSize),
     );
   } catch (_) {
     return GoogleFonts.poppins(
-      textStyle: baseStyle.copyWith(
-        fontSize: fontSize,
-      ),
+      textStyle: baseStyle.copyWith(fontSize: fontSize),
     );
   }
 }
@@ -209,8 +214,7 @@ int? _resolveValidQcfVerseNumber({
     try {
       getPageNumber(surahNumber, candidate);
       return candidate;
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   return null;
@@ -221,7 +225,9 @@ void _openQuranReaderAtBookmarkedAyah(BuildContext context, Quran quran) {
   final index = surahs.surahs.indexWhere((s) => s.id == quran.surahId);
   if (index < 0) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open this verse in the Quran.')),
+      const SnackBar(
+        content: LocalizedText('Could not open this verse in the Quran.'),
+      ),
     );
     return;
   }
@@ -307,7 +313,7 @@ class _BookmarkAyahBody extends StatelessWidget {
           ),
           SizedBox(height: 8.h),
           if (showTranslation)
-            Text(
+            LocalizedText(
               quran.getTranslationText(
                 translationMode,
                 verseNumberOverride: qcfVerseNumberOverride,
@@ -370,10 +376,7 @@ class _QuranArabicText extends StatelessWidget {
     if (_shouldUseQcf) {
       final surahNumber = quran.surahId;
       final baseVerseNumber = qcfVerseNumberOverride ?? quran.ayatNumber;
-      final candidates = <int>[
-        baseVerseNumber,
-        baseVerseNumber + 1,
-      ];
+      final candidates = <int>[baseVerseNumber, baseVerseNumber + 1];
 
       for (final candidate in candidates) {
         if (candidate < 1) continue;
@@ -385,7 +388,8 @@ class _QuranArabicText extends StatelessWidget {
             surahNumber: surahNumber,
             verseNumber: candidate,
             fontSize: fontSize,
-            textColor: Theme.of(context).textTheme.displaySmall?.color ??
+            textColor:
+                Theme.of(context).textTheme.displaySmall?.color ??
                 Theme.of(context).primaryColor,
             sp: 1.sp,
             h: 1.h,
@@ -394,13 +398,13 @@ class _QuranArabicText extends StatelessWidget {
       }
     }
 
-    return Text(
+    return LocalizedText(
       withArabs ? quran.arabicText : quran.withoutAerab,
       textAlign: TextAlign.end,
       style: Theme.of(context).textTheme.displaySmall!.copyWith(
-            fontFamily: 'Uthman',
-            fontSize: fontSize,
-          ),
+        fontFamily: 'Uthman',
+        fontSize: fontSize,
+      ),
     );
   }
 }

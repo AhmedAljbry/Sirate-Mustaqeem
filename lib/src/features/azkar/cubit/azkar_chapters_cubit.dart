@@ -26,14 +26,13 @@ class AzkarChaptersState extends Equatable {
     required int categoryId,
     required String categoryTitle,
     required Language language,
-  }) =>
-      AzkarChaptersState(
-        status: AzkarLoadStatus.initial,
-        language: language,
-        categoryId: categoryId,
-        categoryTitle: categoryTitle,
-        chapters: const [],
-      );
+  }) => AzkarChaptersState(
+    status: AzkarLoadStatus.initial,
+    language: language,
+    categoryId: categoryId,
+    categoryTitle: categoryTitle,
+    chapters: const [],
+  );
 
   AzkarChaptersState copyWith({
     AzkarLoadStatus? status,
@@ -53,13 +52,13 @@ class AzkarChaptersState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        language,
-        categoryId,
-        categoryTitle,
-        chapters,
-        errorMessage,
-      ];
+    status,
+    language,
+    categoryId,
+    categoryTitle,
+    chapters,
+    errorMessage,
+  ];
 }
 
 class AzkarChaptersCubit extends Cubit<AzkarChaptersState> {
@@ -68,14 +67,14 @@ class AzkarChaptersCubit extends Cubit<AzkarChaptersState> {
     required String categoryTitle,
     required Language language,
     AzkarRepository? repository,
-  })  : _repository = repository ?? AzkarRepository(),
-        super(
-          AzkarChaptersState.initial(
-            categoryId: categoryId,
-            categoryTitle: categoryTitle,
-            language: language,
-          ),
-        );
+  }) : _repository = repository ?? AzkarRepository(),
+       super(
+         AzkarChaptersState.initial(
+           categoryId: categoryId,
+           categoryTitle: categoryTitle,
+           language: language,
+         ),
+       );
 
   final AzkarRepository _repository;
 
@@ -88,11 +87,12 @@ class AzkarChaptersCubit extends Cubit<AzkarChaptersState> {
       );
       emit(state.copyWith(status: AzkarLoadStatus.loaded, chapters: chapters));
     } catch (_) {
-      emit(state.copyWith(
-        status: AzkarLoadStatus.error,
-        errorMessage: 'Unable to load Azkar chapters right now.',
-      ));
+      emit(
+        state.copyWith(
+          status: AzkarLoadStatus.error,
+          errorMessage: 'Unable to load Azkar chapters right now.',
+        ),
+      );
     }
   }
 }
-

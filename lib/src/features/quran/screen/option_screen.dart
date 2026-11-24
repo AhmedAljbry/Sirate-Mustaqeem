@@ -1,12 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import '../../../core/localization/app_localization.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 
 import '../../../core/util/constants.dart';
 import '../../utils/custom_switch.dart';
 import '../../utils/bottom_sheet_select.dart';
 import '../audio/quran_audio_catalog.dart';
+import '../data/alquran_cloud_repository.dart';
 import '../bloc/quran_theme/quran_theme_bloc.dart';
 
 const List<String> _quranTypes = ['Normal', 'QCF'];
@@ -37,7 +41,6 @@ const List<String> _translationGoogleFonts = [
   'Lato',
   'Montserrat',
 ];
-List<String> get _audioEditionIds => quranAudios.map((e) => e.id).toList();
 
 class OptionScreen extends StatelessWidget {
   const OptionScreen();
@@ -68,11 +71,7 @@ class OptionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Quran Styling Option',
-        ),
-      ),
+      appBar: AppBar(title: LocalizedText('Quran Styling Option')),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -81,9 +80,7 @@ class OptionScreen extends StatelessWidget {
               builder: (context, state) {
                 return Column(
                   children: [
-                    SizedBox(
-                      height: 16.h,
-                    ),
+                    SizedBox(height: 16.h),
                     ..._buildSettingsItems(state),
                   ],
                 );
@@ -99,107 +96,86 @@ class OptionScreen extends StatelessWidget {
 class AudioEditionOption extends StatelessWidget {
   const AudioEditionOption();
 
-  String _humanType(String type) {
-    switch (type.trim().toLowerCase()) {
-      case 'versebyverse':
-        return 'Verse by verse';
-      case 'translation':
-        return 'Translation';
-      default:
-        if (type.isEmpty) return '';
-        return type[0].toUpperCase() + type.substring(1);
-    }
-  }
-
-  String _humanLanguage(String language) {
-    switch (language.trim().toLowerCase()) {
-      case 'ar':
-        return 'Arabic';
-      case 'en':
-        return 'English';
-      case 'ur':
-        return 'Urdu';
-      case 'fa':
-        return 'Persian';
-      case 'fr':
-        return 'French';
-      case 'ru':
-        return 'Russian';
-      case 'zh':
-        return 'Chinese';
-      default:
-        return language.isEmpty ? '' : language.toUpperCase();
-    }
-  }
+  List<QuranAudioEdition> get _fallbackEditions => quranAudios
+      .where(
+        (edition) => edition.language == 'ar' && edition.type == 'versebyverse',
+      )
+      .map(
+        (edition) => QuranAudioEdition(
+          id: edition.id,
+          name: edition.name,
+          englishName: edition.englishName,
+          language: edition.language,
+          type: edition.type,
+        ),
+      )
+      .toList(growable: false);
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<QuranThemeBloc, QuranThemeState>(
       builder: (context, state) {
-        final ids = _audioEditionIds;
-        final fallbackId = ids.isNotEmpty ? ids.first : state.audioEdition;
-        final value = ids.contains(state.audioEdition) ? state.audioEdition : fallbackId;
+        return FutureBuilder<List<QuranAudioEdition>>(
+          future: AlQuranCloudRepository.instance.getArabicReciters(),
+          builder: (context, snapshot) {
+            final editions = snapshot.data ?? _fallbackEditions;
+            final editionById = {
+              for (final edition in editions) edition.id: edition,
+            };
+            final ids = editions.map((edition) => edition.id).toList();
+            if (ids.isEmpty) return const SizedBox.shrink();
+            final value = ids.contains(state.audioEdition)
+                ? state.audioEdition
+                : ids.first;
 
-        QuranAudioOption? optionFor(String id) => findQuranAudioById(id);
+            String displayName(QuranAudioEdition edition) => context.isArabic
+                ? (edition.name.isNotEmpty ? edition.name : edition.englishName)
+                : (edition.englishName.isNotEmpty
+                      ? edition.englishName
+                      : edition.name);
 
-        String selectedLabel(String id) {
-          final a = optionFor(id);
-          if (a == null) return id;
-          return '${a.englishName} • ${a.quality} kbps';
-        }
-
-        Widget tileBuilder(BuildContext context, String id, bool isSelected) {
-          final theme = Theme.of(context);
-          final a = optionFor(id);
-          if (a == null) {
-            return Text(
-              id,
-              style: theme.textTheme.bodyMedium!.copyWith(
+            Widget tileBuilder(
+              BuildContext context,
+              String id,
+              bool isSelected,
+            ) {
+              final edition = editionById[id];
+              final theme = Theme.of(context);
+              final titleStyle = theme.textTheme.bodyMedium!.copyWith(
                 color: isSelected ? theme.primaryColor : null,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              ),
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              );
+              return LocalizedText(
+                edition == null ? id : displayName(edition),
+                style: titleStyle,
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BottomSheetSelect<String>(
+                  label: 'Audio reciter',
+                  value: value,
+                  options: ids,
+                  selectedLabelBuilder: (id) {
+                    final edition = editionById[id];
+                    return edition == null ? id : displayName(edition);
+                  },
+                  optionBuilder: tileBuilder,
+                  onChanged: (edition) {
+                    BlocProvider.of<QuranThemeBloc>(
+                      context,
+                    ).add(SetAudioEdition(edition));
+                  },
+                ),
+                if (snapshot.hasError)
+                  LocalizedText(
+                    'Could not load reciters. Using the saved list.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
             );
-          }
-
-          final titleStyle = theme.textTheme.bodyMedium!.copyWith(
-            color: isSelected ? theme.primaryColor : null,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-          );
-          final subtitleStyle = theme.textTheme.bodySmall!.copyWith(
-            color: (isSelected ? theme.primaryColor : theme.hintColor)
-                .withValues(alpha: 0.9),
-            fontWeight: FontWeight.w500,
-          );
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(a.englishName, style: titleStyle),
-              SizedBox(height: 4.h),
-              Text(
-                a.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: subtitleStyle,
-              ),
-              SizedBox(height: 4.h),
-              Text(
-                'Type: ${_humanType(a.type)} • Language: ${_humanLanguage(a.language)} • Quality: ${a.quality} kbps',
-                style: subtitleStyle,
-              ),
-            ],
-          );
-        }
-
-        return BottomSheetSelect<String>(
-          label: 'Audio reciter',
-          value: value,
-          options: ids,
-          selectedLabelBuilder: selectedLabel,
-          optionBuilder: tileBuilder,
-          onChanged: (edition) {
-            BlocProvider.of<QuranThemeBloc>(context).add(SetAudioEdition(edition));
           },
         );
       },
@@ -217,22 +193,22 @@ class ShowTranslationOption extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
+          LocalizedText(
             'Show translation',
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge!
-                .copyWith(color: Theme.of(context).primaryColor),
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(
+              color: Theme.of(context).primaryColor,
+            ),
           ),
           BlocBuilder<QuranThemeBloc, QuranThemeState>(
             builder: (context, state) {
               return CustomSwitch(
-                  value: state.showTranslation,
-                  onChanged: (val) {
-                    BlocProvider.of<QuranThemeBloc>(context).add(
-                      ShowTranslation(val),
-                    );
-                  });
+                value: state.showTranslation,
+                onChanged: (val) {
+                  BlocProvider.of<QuranThemeBloc>(
+                    context,
+                  ).add(ShowTranslation(val));
+                },
+              );
             },
           ),
         ],
@@ -253,8 +229,9 @@ class TranslationMode extends StatelessWidget {
           value: state.translationMode,
           options: _translationModes,
           onChanged: (value) {
-            BlocProvider.of<QuranThemeBloc>(context)
-                .add(SwitchTranslationMode(value));
+            BlocProvider.of<QuranThemeBloc>(
+              context,
+            ).add(SwitchTranslationMode(value));
           },
         );
       },
@@ -279,50 +256,47 @@ class QuranFontSize extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   'Quran font size',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
-                      .copyWith(color: Theme.of(context).primaryColor),
+                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                    color: Theme.of(context).primaryColor,
+                  ),
                 ),
               ),
               GestureDetector(
                 onTap: () {
-                  if (BlocProvider.of<QuranThemeBloc>(context)
-                          .state
-                          .quranFontSize >
+                  if (BlocProvider.of<QuranThemeBloc>(
+                        context,
+                      ).state.quranFontSize >
                       1) {
-                    BlocProvider.of<QuranThemeBloc>(context)
-                        .add(ReduceQuranFontSize());
+                    BlocProvider.of<QuranThemeBloc>(
+                      context,
+                    ).add(ReduceQuranFontSize());
                   }
                 },
                 child: SvgPicture.asset(
                   'assets/images/quran_icon/svg/minus.svg',
-                  color: Theme.of(context).primaryColor,
+                  colorFilter: svgColorFilter(Theme.of(context).primaryColor),
                   width: 24.w,
                 ),
               ),
-              SizedBox(
-                width: 8.w,
-              ),
-              Text(
+              SizedBox(width: 8.w),
+              LocalizedText(
                 '${state.quranFontSize}',
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium!.copyWith(fontWeight: FontWeight.bold),
               ),
-              SizedBox(
-                width: 8.w,
-              ),
+              SizedBox(width: 8.w),
               GestureDetector(
                 onTap: () {
-                  BlocProvider.of<QuranThemeBloc>(context)
-                      .add(AddQuranFontSize());
+                  BlocProvider.of<QuranThemeBloc>(
+                    context,
+                  ).add(AddQuranFontSize());
                 },
                 child: SvgPicture.asset(
                   'assets/images/quran_icon/svg/add.svg',
-                  color: Theme.of(context).primaryColor,
+                  colorFilter: svgColorFilter(Theme.of(context).primaryColor),
                   width: 24.w,
                 ),
               ),
@@ -350,8 +324,9 @@ class QuranFontFamily extends StatelessWidget {
           value: state.quranFontFamily,
           options: _normalQuranFonts,
           onChanged: (value) {
-            BlocProvider.of<QuranThemeBloc>(context)
-                .add(SetQuranFontFamily(value));
+            BlocProvider.of<QuranThemeBloc>(
+              context,
+            ).add(SetQuranFontFamily(value));
           },
         );
       },
@@ -370,53 +345,50 @@ class TranslationFontSize extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(
+            child: LocalizedText(
               'Translation font size',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge!
-                  .copyWith(color: Theme.of(context).primaryColor),
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                color: Theme.of(context).primaryColor,
+              ),
             ),
           ),
           GestureDetector(
             onTap: () {
-              if (BlocProvider.of<QuranThemeBloc>(context)
-                      .state
-                      .translationFontSize >
+              if (BlocProvider.of<QuranThemeBloc>(
+                    context,
+                  ).state.translationFontSize >
                   1)
-                BlocProvider.of<QuranThemeBloc>(context)
-                    .add(ReduceTranslationFontSize());
+                BlocProvider.of<QuranThemeBloc>(
+                  context,
+                ).add(ReduceTranslationFontSize());
             },
             child: SvgPicture.asset(
               'assets/images/quran_icon/svg/minus.svg',
-              color: Theme.of(context).primaryColor,
+              colorFilter: svgColorFilter(Theme.of(context).primaryColor),
               width: 24.w,
             ),
           ),
-          SizedBox(
-            width: 8.w,
-          ),
+          SizedBox(width: 8.w),
           BlocBuilder<QuranThemeBloc, QuranThemeState>(
             builder: (context, state) {
-              return Text(
+              return LocalizedText(
                 '${state.translationFontSize}',
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium!.copyWith(fontWeight: FontWeight.bold),
               );
             },
           ),
-          SizedBox(
-            width: 8.w,
-          ),
+          SizedBox(width: 8.w),
           GestureDetector(
             onTap: () {
-              BlocProvider.of<QuranThemeBloc>(context)
-                  .add(AddTranslationFontSize());
+              BlocProvider.of<QuranThemeBloc>(
+                context,
+              ).add(AddTranslationFontSize());
             },
             child: SvgPicture.asset(
               'assets/images/quran_icon/svg/add.svg',
-              color: Theme.of(context).primaryColor,
+              colorFilter: svgColorFilter(Theme.of(context).primaryColor),
               width: 24.w,
             ),
           ),
@@ -445,8 +417,9 @@ class TranslationFontFamily extends StatelessWidget {
           value: selectedValue,
           options: options,
           onChanged: (value) {
-            BlocProvider.of<QuranThemeBloc>(context)
-                .add(SetTranslationFontFamily(value));
+            BlocProvider.of<QuranThemeBloc>(
+              context,
+            ).add(SetTranslationFontFamily(value));
           },
         );
       },
@@ -490,8 +463,9 @@ class QcfScrollDirectionOption extends StatelessWidget {
           value: state.qcfScrollDirection,
           options: _qcfScrollDirections,
           onChanged: (value) {
-            BlocProvider.of<QuranThemeBloc>(context)
-                .add(SetQcfScrollDirection(value));
+            BlocProvider.of<QuranThemeBloc>(
+              context,
+            ).add(SetQcfScrollDirection(value));
           },
         );
       },

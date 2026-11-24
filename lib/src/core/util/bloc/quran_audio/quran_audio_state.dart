@@ -2,7 +2,7 @@ part of 'quran_audio_bloc.dart';
 
 enum QuranAudioStatus { idle, loading, playing, paused, stopped, error }
 
-enum QuranAudioMode { none, ayah, surah }
+enum QuranAudioMode { none, ayah, surah, page, playlist }
 
 class QuranAudioState extends Equatable {
   final QuranAudioStatus status;
@@ -46,12 +46,11 @@ class QuranAudioState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        mode,
-        currentSurahId,
-        currentAyatId,
-        playlistAyatIds,
-        errorMessage,
-      ];
+    status,
+    mode,
+    currentSurahId,
+    currentAyatId,
+    playlistAyatIds,
+    errorMessage,
+  ];
 }
-

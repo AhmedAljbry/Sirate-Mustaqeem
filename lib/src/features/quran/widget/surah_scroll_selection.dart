@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/localization/app_localization.dart';
 import '../../../core/util/bloc/surah/surah_bloc.dart';
 import '../../../core/util/constants.dart';
 import '../bloc/selected_surah/selected_surah_bloc.dart';
@@ -40,9 +42,7 @@ class _SurahScrollSelectionState extends State<SurahScrollSelection> {
   Widget build(BuildContext context) {
     return Container(
       height: 56.h,
-      padding: EdgeInsets.only(
-        right: 16.w,
-      ),
+      padding: EdgeInsets.only(right: 16.w),
       child: BlocBuilder<SurahBloc, SurahState>(
         builder: (context, state) {
           return SingleChildScrollView(
@@ -54,16 +54,12 @@ class _SurahScrollSelectionState extends State<SurahScrollSelection> {
                 state.surahs.surahs.length,
                 (index) => Row(
                   children: [
-                    SizedBox(
-                      width: 8.w,
-                    ),
+                    SizedBox(width: 8.w),
                     GestureDetector(
                       onTap: () {
-                        BlocProvider.of<SelectedSurahBloc>(context).add(
-                          SelectSurah(
-                            index,
-                          ),
-                        );
+                        BlocProvider.of<SelectedSurahBloc>(
+                          context,
+                        ).add(SelectSurah(index));
                       },
                       child: BlocBuilder<SelectedSurahBloc, SelectedSurahState>(
                         builder: (context, currentSurahState) {
@@ -77,19 +73,19 @@ class _SurahScrollSelectionState extends State<SurahScrollSelection> {
                             width: 136.w,
                             decoration: ShapeDecoration(
                               shape: const StadiumBorder(),
-                              color: currentSurahState.surah.id ==
+                              color:
+                                  currentSurahState.surah.id ==
                                       state.surahs.surahs[index].id
                                   ? Theme.of(context).scaffoldBackgroundColor
-                                  : Theme.of(context)
-                                      .colorScheme
-                                      .surface
-                                      .withValues(
-                                        alpha: 0.4,
-                                      ),
+                                  : Theme.of(context).colorScheme.surface
+                                        .withValues(alpha: 0.4),
                             ),
                             child: FittedBox(
-                              child: Text(
-                                  '${index + 1}. ${state.surahs.surahs[index].nameEn}'),
+                              child: LocalizedText(
+                                context.isArabic
+                                    ? state.surahs.surahs[index].nameAr
+                                    : '${index + 1}. ${state.surahs.surahs[index].nameEn}',
+                              ),
                             ),
                           );
                         },

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CircleProgress extends CustomPainter {
   double currentProgress;
@@ -33,12 +33,20 @@ class CircleProgress extends CustomPainter {
     double radius = min(size.width / 2, size.height / 2) - 12;
 
     canvas.drawCircle(
-        center, radius, outerCircle); // this draws main outer circle
+      center,
+      radius,
+      outerCircle,
+    ); // this draws main outer circle
 
     double angle = 2 * pi * (currentProgress / 100);
 
-    canvas.drawArc(Rect.fromCircle(center: center, radius: radius), -pi / 2,
-        angle, false, completeArc);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -pi / 2,
+      angle,
+      false,
+      completeArc,
+    );
   }
 
   @override
