@@ -8,6 +8,7 @@ import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
 import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
+import '../../quran/cubit/quran_section_cubit.dart';
 import '../../utils/loading_widget.dart';
 import '../bloc/tab/tab_bloc.dart';
 import 'sirat_bottom_tab.dart';
@@ -20,11 +21,13 @@ class TabScaffold extends StatefulWidget {
 }
 
 class _TabScaffoldState extends State<TabScaffold> {
+  // Settings also observes permission changes outside its active tab.
+  final Set<int> _mountedTabs = {4};
   bool _solidStatusBar = false;
   int _currentTabIndex = 0;
 
   bool _effectiveSolidForTab(int tabIndex) {
-    if (tabIndex == 0 || tabIndex == 4) return _solidStatusBar;
+    if (tabIndex == 4) return _solidStatusBar;
     return true;
   }
 
@@ -53,7 +56,6 @@ class _TabScaffoldState extends State<TabScaffold> {
     required int tabIndex,
     required double pixels,
   }) {
-    if (tabIndex == 0) return pixels > 0.2.sh;
     if (tabIndex == 4) return pixels > 40.h;
     return true;
   }
@@ -85,79 +87,111 @@ class _TabScaffoldState extends State<TabScaffold> {
             body: LoadingWidget(),
           );
         }
-        return Scaffold(
-          // floatingActionButton: FloatingActionButton(
-          //   onPressed: () async {
-          //     await NotificationService().checkNotification();
-          //   },
-          // ),
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          extendBodyBehindAppBar: true,
-          extendBody: true,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            toolbarHeight: 0,
-            systemOverlayStyle: _overlayStyleFor(context, _currentTabIndex),
-          ),
-          bottomNavigationBar: SiratNavigationBar(),
-          body: BlocListener<TabBloc, TabState>(
-            listenWhen: (previous, current) => previous.index != current.index,
-            listener: (context, tabState) {
-              _currentTabIndex = tabState.index;
-              final nextSolid = (_currentTabIndex == 0 || _currentTabIndex == 4)
-                  ? _shouldUseSolidStatusBar(
-                      tabIndex: _currentTabIndex,
-                      pixels: 0,
-                    )
-                  : true;
-              if (nextSolid != _solidStatusBar) {
-                setState(() => _solidStatusBar = nextSolid);
-              }
-              if (tabState.index != 1) {
-                BlocProvider.of<QuranAudioBloc>(context).add(const StopAudio());
+        return BlocBuilder<TabBloc, TabState>(
+          builder: (context, tabState) => PopScope<Object?>(
+            canPop: tabState.index != 1,
+            onPopInvokedWithResult: (didPop, result) {
+              if (!didPop && tabState.index == 1) {
+                context.read<TabBloc>().add(const SetTab(0));
               }
             },
-            child: BlocBuilder<TabBloc, TabState>(
-              builder: (context, state) {
-                final statusBarFillColor = Theme.of(
-                  context,
-                ).scaffoldBackgroundColor;
-                final statusBarHeight = MediaQuery.of(context).padding.top;
-                final showStatusBarFill = _effectiveSolidForTab(state.index);
-
-                return NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (notification.metrics.axis != Axis.vertical) {
-                      return false;
-                    }
-                    final nextSolid = _shouldUseSolidStatusBar(
-                      tabIndex: state.index,
-                      pixels: notification.metrics.pixels,
+            child: Scaffold(
+              // floatingActionButton: FloatingActionButton(
+              //   onPressed: () async {
+              //     await NotificationService().checkNotification();
+              //   },
+              // ),
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              extendBodyBehindAppBar: true,
+              extendBody: tabState.index != 1,
+              appBar: AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                toolbarHeight: 0,
+                systemOverlayStyle: _overlayStyleFor(context, tabState.index),
+              ),
+              bottomNavigationBar: tabState.index == 1
+                  ? null
+                  : const SiratNavigationBar(),
+              body: BlocListener<TabBloc, TabState>(
+                listenWhen: (previous, current) =>
+                    previous.index != current.index,
+                listener: (context, tabState) {
+                  _currentTabIndex = tabState.index;
+                  final nextSolid =
+                      (_currentTabIndex == 0 || _currentTabIndex == 4)
+                      ? _shouldUseSolidStatusBar(
+                          tabIndex: _currentTabIndex,
+                          pixels: 0,
+                        )
+                      : true;
+                  if (nextSolid != _solidStatusBar) {
+                    setState(() => _solidStatusBar = nextSolid);
+                  }
+                  if (tabState.index != 1) {
+                    BlocProvider.of<QuranAudioBloc>(
+                      context,
+                    ).add(const StopAudio());
+                  } else {
+                    context.read<QuranSectionCubit>().select(1);
+                  }
+                },
+                child: BlocBuilder<TabBloc, TabState>(
+                  builder: (context, state) {
+                    _mountedTabs.add(state.index);
+                    final statusBarFillColor = Theme.of(
+                      context,
+                    ).scaffoldBackgroundColor;
+                    final statusBarHeight = MediaQuery.of(context).padding.top;
+                    final showStatusBarFill = _effectiveSolidForTab(
+                      state.index,
                     );
-                    if (nextSolid != _solidStatusBar) {
-                      setState(() => _solidStatusBar = nextSolid);
-                    }
-                    return false;
-                  },
-                  child: Stack(
-                    children: [
-                      IndexedStack(index: state.index, children: pages),
-                      if (showStatusBarFill && statusBarHeight > 0)
-                        Positioned(
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          height: statusBarHeight,
-                          child: IgnorePointer(
-                            ignoring: true,
-                            child: ColoredBox(color: statusBarFillColor),
+
+                    return NotificationListener<ScrollNotification>(
+                      onNotification: (notification) {
+                        if (notification.metrics.axis != Axis.vertical) {
+                          return false;
+                        }
+                        final nextSolid = _shouldUseSolidStatusBar(
+                          tabIndex: state.index,
+                          pixels: notification.metrics.pixels,
+                        );
+                        if (nextSolid != _solidStatusBar) {
+                          setState(() => _solidStatusBar = nextSolid);
+                        }
+                        return false;
+                      },
+                      child: Stack(
+                        children: [
+                          IndexedStack(
+                            index: state.index,
+                            children: [
+                              for (int index = 0; index < pages.length; index++)
+                                TickerMode(
+                                  enabled: index == state.index,
+                                  child: _mountedTabs.contains(index)
+                                      ? pages[index]
+                                      : const SizedBox.shrink(),
+                                ),
+                            ],
                           ),
-                        ),
-                    ],
-                  ),
-                );
-              },
+                          if (showStatusBarFill && statusBarHeight > 0)
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: statusBarHeight,
+                              child: IgnorePointer(
+                                ignoring: true,
+                                child: ColoredBox(color: statusBarFillColor),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         );

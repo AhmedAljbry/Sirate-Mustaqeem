@@ -1,13 +1,16 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/localized_text.dart';
-import '../../../core/util/constants.dart';
+import '../../bottom_tab/bloc/tab/tab_bloc.dart';
+import 'appbar_expanded.dart';
 import 'ayat_card.dart';
 import 'collection_card.dart';
 import 'hadees_card.dart';
+import 'personal_progress_card.dart';
 import 'worship_progress_card.dart';
 
 class HomeSliverList extends StatefulWidget {
@@ -24,6 +27,7 @@ class _HomeSliverListState extends State<HomeSliverList> {
 
   List<String> _order = [..._defaultOrder];
   Set<String> _hidden = {};
+  late final _ayah = AyatCard();
 
   @override
   void initState() {
@@ -68,6 +72,8 @@ class _HomeSliverListState extends State<HomeSliverList> {
             height: 300,
             child: ReorderableListView.builder(
               itemCount: order.length,
+              // Keep compatibility with Flutter 3.38.
+              // ignore: deprecated_member_use
               onReorder: (oldIndex, newIndex) {
                 setDialogState(() {
                   if (newIndex > oldIndex) newIndex--;
@@ -144,13 +150,13 @@ class _HomeSliverListState extends State<HomeSliverList> {
 
   Widget _sectionWidget(String section) => switch (section) {
     'collection' => const CollectionCard(),
-    'ayah' => AyatCard(),
-    'hadith' => HadessCard(),
+    'ayah' => _ayah,
+    'hadith' => const HadessCard(),
     _ => const SizedBox.shrink(),
   };
 
   String _sectionLabel(String section) => switch (section) {
-    'collection' => 'Quick services',
+    'collection' => 'All services',
     'ayah' => 'Quran Ayat of the Day',
     'hadith' => 'Hadees of the Day',
     _ => section,
@@ -158,28 +164,79 @@ class _HomeSliverListState extends State<HomeSliverList> {
 
   @override
   Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: kPagePadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const WorshipProgressCard(),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                onPressed: _customizeLayout,
-                icon: const Icon(Icons.tune_rounded),
-                label: const LocalizedText('Customize home'),
+    return SliverList.list(
+      children: [
+        const _HomeSection(child: AppBarExpanded()),
+        const _HomeSection(
+          topGap: AppSpacing.sectionGap,
+          child: WorshipProgressCard(compact: true),
+        ),
+        _HomeSection(
+          topGap: AppSpacing.sectionGap,
+          child: Row(
+            children: [
+              const Expanded(child: AppSectionHeader(title: 'Explore')),
+              Flexible(
+                child: TextButton.icon(
+                  onPressed: _customizeLayout,
+                  icon: Icon(Icons.tune_rounded, size: 16.sp),
+                  label: const LocalizedText('Customize home'),
+                ),
               ),
+            ],
+          ),
+        ),
+        for (final section in _order)
+          if (!_hidden.contains(section))
+            _HomeSection(
+              key: ValueKey(section),
+              topGap: AppSpacing.x3,
+              child: _sectionWidget(section),
             ),
-            for (final section in _order)
-              if (!_hidden.contains(section)) ...[
-                _sectionWidget(section),
-                SizedBox(height: AppSpacing.x3.h),
-              ],
-            SizedBox(height: 120.h),
-          ],
+        const _HomeSection(
+          key: ValueKey('personal-progress'),
+          topGap: AppSpacing.x3,
+          child: PersonalProgressCard(),
+        ),
+        _HomeSection(
+          key: const ValueKey('all-services'),
+          topGap: AppSpacing.x3,
+          child: AppCard(
+            onTap: () => context.read<TabBloc>().add(const SetTab(3)),
+            child: const AppSectionHeader(
+              icon: Icons.grid_view_rounded,
+              title: 'Services',
+              trailing: Icon(Icons.arrow_forward_rounded),
+            ),
+          ),
+        ),
+        SizedBox(height: AppSpacing.x6 + MediaQuery.paddingOf(context).bottom),
+      ],
+    );
+  }
+}
+
+class _HomeSection extends StatelessWidget {
+  const _HomeSection({super.key, this.topGap = 0, required this.child});
+
+  final double topGap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: AppBreakpoints.maxContentWidth,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            topGap,
+            AppSpacing.page,
+            0,
+          ),
+          child: SizedBox(width: double.infinity, child: child),
         ),
       ),
     );

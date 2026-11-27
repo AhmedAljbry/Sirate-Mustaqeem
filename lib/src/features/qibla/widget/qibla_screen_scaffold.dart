@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/util/bloc/location/location_bloc.dart';
 import '../../../core/util/constants.dart';
 import '../../error/widget/failure_widget.dart';
@@ -49,20 +50,43 @@ class _QiblaScaffoldState extends State<QiblaScaffold> {
                       padding: kPagePadding,
                       child: Column(
                         children: [
-                          Column(
-                            children: [
-                              SizedBox(height: 32.h),
-                              LocalizedText('Qiblah direction is '),
-                              LocalizedText(
-                                '${state.direction.toStringAsFixed(0)}°',
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineSmall,
-                              ),
-                              LocalizedText(
-                                getDirectionText(state.direction.floor()),
-                              ),
-                            ],
+                          SizedBox(height: AppSpacing.x4.h),
+                          AppCard(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.x5.w,
+                              vertical: AppSpacing.x3.h,
+                            ),
+                            child: Column(
+                              children: [
+                                LocalizedText(
+                                  'Qiblah direction is ',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: AppColors.secondaryText(context),
+                                      ),
+                                ),
+                                SizedBox(height: 4.h),
+                                Text(
+                                  '${state.direction.toStringAsFixed(0)}°',
+                                  style: AppTypography.tabular(
+                                    Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium?.copyWith(
+                                      color: AppColors.primaryColor(context),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 4.h),
+                                AppBadgePill(
+                                  icon: Icons.explore_outlined,
+                                  label: getDirectionText(
+                                    state.direction.floor(),
+                                  ),
+                                  localize: true,
+                                ),
+                              ],
+                            ),
                           ),
                           Expanded(
                             child: BlocProvider.value(

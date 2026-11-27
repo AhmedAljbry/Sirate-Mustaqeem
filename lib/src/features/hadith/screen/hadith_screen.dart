@@ -1,6 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../data/hadith_repository.dart';
@@ -18,7 +19,6 @@ class _HadithScreenState extends State<HadithScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: LocalizedText(
@@ -32,30 +32,39 @@ class _HadithScreenState extends State<HadithScreen> {
           _HadithFavoritesTab(key: ValueKey(_favoritesRevision)),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedTab,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: theme.colorScheme.surface,
-        selectedItemColor: theme.colorScheme.primary,
-        unselectedItemColor: theme.colorScheme.onSurfaceVariant,
-        onTap: (index) {
-          setState(() {
-            _selectedTab = index;
-            if (index == 1) _favoritesRevision++;
-          });
-        },
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.menu_book_outlined),
-            activeIcon: const Icon(Icons.menu_book_rounded),
-            label: context.tr('Books'),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface(context),
+          border: Border(
+            top: BorderSide(color: AppColors.border(context), width: 1),
           ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.bookmark_border_rounded),
-            activeIcon: const Icon(Icons.bookmark_rounded),
-            label: context.tr('Favorite Hadiths'),
-          ),
-        ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _selectedTab,
+          type: BottomNavigationBarType.fixed,
+          elevation: 0,
+          backgroundColor: AppColors.surface(context),
+          selectedItemColor: AppColors.primaryColor(context),
+          unselectedItemColor: AppColors.secondaryText(context),
+          onTap: (index) {
+            setState(() {
+              _selectedTab = index;
+              if (index == 1) _favoritesRevision++;
+            });
+          },
+          items: [
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.menu_book_outlined),
+              activeIcon: const Icon(Icons.menu_book_rounded),
+              label: context.tr('Books'),
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.bookmark_border_rounded),
+              activeIcon: const Icon(Icons.bookmark_rounded),
+              label: context.tr('Favorite Hadiths'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -96,42 +105,50 @@ class _HadithBooksTab extends StatelessWidget {
                 final subtitle = context.isArabic
                     ? book.englishName
                     : book.arabicName;
-                return Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    minVerticalPadding: 10.h,
-                    contentPadding: EdgeInsetsDirectional.fromSTEB(
-                      14.w,
-                      6.h,
-                      12.w,
-                      6.h,
-                    ),
-                    leading: _HadithBookCover(book: book),
-                    title: Text(
-                      title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16.sp,
-                      ),
-                    ),
-                    subtitle: Padding(
-                      padding: EdgeInsets.only(top: 5.h),
-                      child: Text(
-                        subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: theme.colorScheme.primary,
+                return AnimatedListItem(
+                  index: index,
+                  child: AppCard(
+                    dimensional: true,
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.x3.w,
+                      AppSpacing.x3.h,
+                      AppSpacing.x3.w,
+                      AppSpacing.x3.h,
                     ),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => HadithSectionsScreen(book: book),
                       ),
+                    ),
+                    child: Row(
+                      children: [
+                        _HadithBookCover(book: book),
+                        SizedBox(width: AppSpacing.x3.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: 3.h),
+                              Text(
+                                subtitle,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.secondaryText(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.primaryColor(context),
+                        ),
+                      ],
                     ),
                   ),
                 );

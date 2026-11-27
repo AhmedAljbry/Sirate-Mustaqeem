@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,6 +7,7 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'routes/routes.dart';
+import 'src/core/design/app_design_system.dart';
 import 'src/core/notification/notification_service.dart';
 import 'src/core/localization/language_cubit.dart';
 import 'src/core/util/bloc/allah_names/allah_name_bloc.dart';
@@ -32,7 +35,6 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService().init();
   HydratedBloc.storage = await HydratedStorage.build(
     storageDirectory: HydratedStorageDirectory(
       (await getApplicationDocumentsDirectory()).path,
@@ -41,17 +43,37 @@ void main() async {
   final savedNotificationSettings = HydratedBloc.storage.read(
     'NotificationBloc',
   );
-  if (savedNotificationSettings is Map &&
+  final notificationsDisabled =
+      savedNotificationSettings is Map &&
       savedNotificationSettings['status'] is int &&
-      savedNotificationSettings['status'] != 3) {
-    await NotificationService().cancelAllNotifications();
-  }
+      savedNotificationSettings['status'] != 3;
   final savedLanguage = HydratedBloc.storage.read('LanguageCubit');
   final languageCode = savedLanguage is Map
       ? savedLanguage['languageCode']?.toString() ?? 'en'
       : WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-  await NotificationService().setPreferredLanguage(languageCode);
+
   runApp(MyApp());
+
+  // Initialize local notifications and timezone database after first frame
+  // so cold startup is immediate and never blocks the splash screen.
+  unawaited(
+    _initNotificationsInBackground(
+      notificationsDisabled: notificationsDisabled,
+      languageCode: languageCode,
+    ),
+  );
+}
+
+Future<void> _initNotificationsInBackground({
+  required bool notificationsDisabled,
+  required String languageCode,
+}) async {
+  final notifications = NotificationService();
+  await notifications.init();
+  if (notificationsDisabled) {
+    await notifications.cancelAllNotifications();
+  }
+  await notifications.setPreferredLanguage(languageCode);
 }
 
 class MyApp extends StatelessWidget {
@@ -92,8 +114,9 @@ class MyApp extends StatelessWidget {
                   ThemeData localizeTheme(ThemeData theme) =>
                       locale.languageCode == 'ar'
                       ? theme.copyWith(
-                          textTheme: theme.textTheme.apply(
-                            fontFamily: 'sans-serif',
+                          textTheme: AppTypography.forBrightness(
+                            theme.brightness,
+                            isArabic: true,
                           ),
                         )
                       : theme;
@@ -109,6 +132,11 @@ class MyApp extends StatelessWidget {
                     theme: localizeTheme(kAppThemeData[AppTheme.light]!),
                     darkTheme: localizeTheme(kAppThemeData[AppTheme.dark]!),
                     themeMode: state.themeMode,
+                    themeAnimationDuration: AppMotion.effective(
+                      context,
+                      AppMotion.theme,
+                    ),
+                    themeAnimationCurve: AppMotion.curve,
                     navigatorKey: appNavigatorKey,
                     home: const SplashScreen(),
                     onGenerateRoute: RouteGenerator.generateRoute,

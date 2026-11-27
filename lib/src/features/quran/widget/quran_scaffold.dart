@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/juz/juz_bloc.dart';
 import '../../../core/util/bloc/surah/surah_bloc.dart';
@@ -19,24 +19,24 @@ class QuranScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const indexGreen = Color(0xFF3D7900);
+    final isDark = AppColors.isDark(context);
+    final headerColor = isDark ? AppColors.darkSurface : AppColors.emerald;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: indexGreen,
+        backgroundColor: headerColor,
         foregroundColor: Colors.white,
         elevation: 0,
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: indexGreen,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: headerColor,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
         title: LocalizedText(
           'Index',
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 25.sp,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
         ),

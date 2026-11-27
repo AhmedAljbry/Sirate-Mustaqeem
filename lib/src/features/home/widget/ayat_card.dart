@@ -1,13 +1,10 @@
-import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show Theme, Colors, BorderRadius, BoxDecoration, Divider, LinearGradient;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:quran/quran.dart';
 
-import '../../utils/sirat_card.dart';
+import '../../../core/design/app_design_system.dart';
+import 'editorial_excerpt.dart';
 
 class AyatCard extends StatelessWidget {
   AyatCard({super.key});
@@ -15,88 +12,60 @@ class AyatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = Theme.of(context).colorScheme.primary;
+    final theme = Theme.of(context);
+    final primary = AppColors.primaryColor(context);
+    final gold = AppColors.gold(context);
 
-    return SiratCard(
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.all(10),
+    return AppCard(
+      dimensional: true,
+      padding: EdgeInsets.all(AppSpacing.x4.w),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.all(10.w),
-                decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Icon(
-                  CupertinoIcons.book,
-                  color: primaryColor,
-                  size: 20.sp,
-                ),
-              ),
-              SizedBox(width: 12.w),
-              LocalizedText(
-                'Quran Ayat of the Day',
-                style: TextStyle(
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-            ],
+          const AppSectionHeader(
+            icon: Icons.menu_book_rounded,
+            title: 'Quran Ayat of the Day',
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: AppSpacing.x2.h),
+          Text(
+            '${quran.getSurahName(randomVerse.surahNumber)} · ${randomVerse.verseNumber}',
+            style: theme.textTheme.labelMedium?.copyWith(color: primary),
+          ),
+          SizedBox(height: AppSpacing.x3.h),
           Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20.w),
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.x4.w,
+              vertical: AppSpacing.x4.h,
+            ),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: [
-                  primaryColor.withValues(alpha: 0.1),
-                  primaryColor.withValues(alpha: 0.05),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
+              color: AppColors.softSurface(
+                context,
+              ).withValues(alpha: AppColors.isDark(context) ? 0.5 : 0.6),
+              borderRadius: BorderRadius.circular(AppRadius.medium.r),
+              border: Border.all(color: gold.withValues(alpha: 0.25)),
             ),
             child: Column(
               children: [
-                LocalizedText(
-                  randomVerse.verse,
-                  style: TextStyle(
-                    fontFamily: GoogleFonts.zain().fontFamily,
-                    fontSize: 20.sp,
-                    height: 1.6,
-                    color: isDark ? Colors.white : Colors.black87,
+                EditorialExcerpt(
+                  text: randomVerse.verse,
+                  direction: TextDirection.rtl,
+                  alignment: TextAlign.center,
+                  style: AppTypography.quranStyle(
+                    context,
+                    fontSize: 21.sp,
+                    height: 1.9,
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 12.h),
-                Divider(color: primaryColor.withValues(alpha: 0.3), height: 1),
-                SizedBox(height: 12.h),
-                LocalizedText(
-                  randomVerse.translation,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    height: 1.5,
-                    color: isDark ? Colors.white70 : Colors.black54,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 12.h),
-                LocalizedText(
-                  'Surah ${quran.getSurahName(randomVerse.surahNumber)} - Ayah ${randomVerse.verseNumber}',
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.w600,
-                    color: primaryColor,
+                SizedBox(height: AppSpacing.x3.h),
+                Divider(color: AppColors.border(context), height: 1),
+                SizedBox(height: AppSpacing.x3.h),
+                EditorialExcerpt(
+                  text: randomVerse.translation,
+                  direction: TextDirection.ltr,
+                  alignment: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.secondaryText(context),
+                    height: 1.55,
                   ),
                 ),
               ],

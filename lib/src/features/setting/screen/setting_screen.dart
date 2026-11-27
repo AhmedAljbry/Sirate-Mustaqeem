@@ -1,9 +1,8 @@
-import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
 
-import '../../../core/util/constants.dart';
+import '../../../core/design/app_design_system.dart';
 import '../widget/general_card.dart';
 import '../widget/social_media_card.dart';
 import '../widget/user_preference_card.dart';
@@ -13,64 +12,71 @@ class SettingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return SafeArea(
-      top: false,
       child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: 112.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Theme.of(context).primaryColor,
-                    Theme.of(context).scaffoldBackgroundColor,
-                  ],
-                ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.page.w,
+                AppSpacing.x4.h,
+                AppSpacing.page.w,
+                AppSpacing.x4.h,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  SizedBox(height: 46.h),
-                  Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: kAppIconBorderRadius,
-                        child: SvgPicture.asset(
-                          'assets/images/core/svg/app_logo.svg',
-                          width: 48.w,
+                  Container(
+                    width: 48.w,
+                    height: 48.w,
+                    padding: EdgeInsets.all(6.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8F9F5),
+                      borderRadius: BorderRadius.circular(AppRadius.medium.r),
+                      border: Border.all(
+                        color: AppColors.gold(context).withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.small.r),
+                      child: Image.asset(
+                        'assets/brand/sirate_logo.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.x3.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LocalizedText(
+                          'Settings',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 12.w),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          LocalizedText(
-                            'Settings',
-                            style: Theme.of(context).textTheme.displaySmall,
+                        SizedBox(height: 2.h),
+                        LocalizedText(
+                          'Configure your experience',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.secondaryText(context),
                           ),
-                          LocalizedText(
-                            'Configure your experience',
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            SizedBox(height: 10),
-            UserPreferenceCard(),
-            SizedBox(height: 10),
-            GeneralCard(),
-            SizedBox(height: 10),
-            SocialMediaCard(),
-            SizedBox(height: 16.h),
+            const UserPreferenceCard(),
+            SizedBox(height: AppSpacing.x3.h),
+            const GeneralCard(),
+            SizedBox(height: AppSpacing.x3.h),
+            const SocialMediaCard(),
+            SizedBox(height: AppSpacing.x4.h),
           ],
         ),
       ),

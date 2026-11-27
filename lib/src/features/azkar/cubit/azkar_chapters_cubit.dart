@@ -37,6 +37,7 @@ class AzkarChaptersState extends Equatable {
   AzkarChaptersState copyWith({
     AzkarLoadStatus? status,
     Language? language,
+    String? categoryTitle,
     List<AzkarChapter>? chapters,
     String? errorMessage,
   }) {
@@ -44,7 +45,7 @@ class AzkarChaptersState extends Equatable {
       status: status ?? this.status,
       language: language ?? this.language,
       categoryId: categoryId,
-      categoryTitle: categoryTitle,
+      categoryTitle: categoryTitle ?? this.categoryTitle,
       chapters: chapters ?? this.chapters,
       errorMessage: errorMessage,
     );
@@ -78,14 +79,30 @@ class AzkarChaptersCubit extends Cubit<AzkarChaptersState> {
 
   final AzkarRepository _repository;
 
-  Future<void> load() async {
-    emit(state.copyWith(status: AzkarLoadStatus.loading, errorMessage: null));
+  Future<void> load({Language? language}) async {
+    final nextLanguage = language ?? state.language;
+    emit(
+      state.copyWith(
+        status: AzkarLoadStatus.loading,
+        language: nextLanguage,
+        errorMessage: null,
+      ),
+    );
     try {
       final chapters = await _repository.getChapters(
-        language: state.language,
+        language: nextLanguage,
         categoryId: state.categoryId,
       );
-      emit(state.copyWith(status: AzkarLoadStatus.loaded, chapters: chapters));
+      final categoryTitle = chapters.isNotEmpty
+          ? chapters.first.categoryName
+          : state.categoryTitle;
+      emit(
+        state.copyWith(
+          status: AzkarLoadStatus.loaded,
+          categoryTitle: categoryTitle,
+          chapters: chapters,
+        ),
+      );
     } catch (_) {
       emit(
         state.copyWith(

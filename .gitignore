@@ -54,3 +54,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 lib/src/core/keys.dart
+backups/
+.codex-attachments/

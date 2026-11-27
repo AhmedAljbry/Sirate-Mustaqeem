@@ -6,13 +6,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 
 import '../../../core/util/bloc/tasbih/tasbih_bloc.dart';
-import '../../../core/database/database_service.dart';
-import '../../../core/util/bloc/database/database_bloc.dart';
+import '../../../core/design/app_design_system.dart';
 import '../../../core/util/constants.dart';
 import '../../../core/util/model/tasbih.dart';
 import '../../bookmark/bloc/category_bloc.dart';
 import '../../utils/sirat_card.dart';
-import '../bloc/selected_tasbih/selected_tasbih_bloc.dart';
 import '../controller/tasbih_controller.dart';
 import '../screen/selected_tasbih_screen.dart';
 import 'bottom_selection.dart';
@@ -48,39 +46,8 @@ class _TasbihCardState extends State<TasbihCard> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        final database = context.read<DatabaseBloc>().db;
-        if (database == null) return;
-        final service = DatabaseService();
-        final savedCount = await service.getTasbihProgress(
-          database,
-          widget.tasbih.id,
-        );
-        final countForTarget = savedCount
-            .clamp(0, widget.tasbih.counter)
-            .toInt();
-        if (countForTarget != savedCount) {
-          await service.saveTasbihProgress(
-            database,
-            tasbihId: widget.tasbih.id,
-            currentCount: countForTarget,
-          );
-        }
-        if (!context.mounted) return;
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => BlocProvider(
-              create: (context) => SelectedTasbihBloc(
-                widget.tasbih,
-                database: database,
-                initialCount: countForTarget,
-              ),
-              child: SelectedTasbihScreen(),
-            ),
-          ),
-        );
-      },
+    return AppPressableScale(
+      onTap: () => SelectedTasbihScreen.open(context, widget.tasbih),
       child: SiratCard(
         child: Row(
           children: [

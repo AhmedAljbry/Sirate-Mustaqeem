@@ -23,6 +23,8 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
         await _handlePlaySurah(event, emit);
       } else if (event is PlayAudioPlaylist) {
         await _handlePlayAudioPlaylist(event, emit);
+      } else if (event is SeekAudio) {
+        await _player.seek(event.position);
       } else if (event is TogglePlayPause) {
         await _handleToggle(emit);
       } else if (event is StopAudio) {
@@ -54,6 +56,8 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
   final AudioPlayer _player;
   final AlQuranCloudRepository _quranRepository =
       AlQuranCloudRepository.instance;
+  Stream<Duration> get positionStream => _player.positionStream;
+  Stream<Duration?> get durationStream => _player.durationStream;
   StreamSubscription<int?>? _indexSub;
   StreamSubscription<PlayerState>? _stateSub;
 
@@ -115,6 +119,7 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
         status: QuranAudioStatus.loading,
         currentAyatId: event.ayatId,
         currentSurahId: event.surahId,
+        clearCurrentJuzId: true,
         playlistAyatIds: const [],
         errorMessage: null,
       ),
@@ -202,6 +207,7 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
         mode: QuranAudioMode.surah,
         status: QuranAudioStatus.loading,
         currentSurahId: event.surahId,
+        clearCurrentJuzId: true,
         playlistAyatIds: event.ayatIds,
         currentAyatId: event.ayatIds.isNotEmpty ? event.ayatIds.first : null,
         errorMessage: null,
@@ -279,6 +285,8 @@ class QuranAudioBloc extends HydratedBloc<QuranAudioEvent, QuranAudioState> {
         mode: event.mode,
         status: QuranAudioStatus.loading,
         currentSurahId: event.surahId,
+        currentJuzId: event.juzId,
+        clearCurrentJuzId: event.juzId == null,
         currentAyatId: event.ayatIds.first,
         playlistAyatIds: event.ayatIds,
         errorMessage: null,

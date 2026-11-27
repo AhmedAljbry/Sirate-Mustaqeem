@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../core/update/app_update_service.dart';
 import '../../../core/util/bloc/location/location_bloc.dart';
 import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
@@ -25,6 +28,11 @@ class _TabScreenState extends State<TabScreen> with WidgetsBindingObserver {
     configureSelectNotificationSubject(context);
     WidgetsBinding.instance.addObserver(this);
     BlocProvider.of<NotificationBloc>(context).add(UpdateNotification());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(AppUpdateService.instance.checkForUpdate(context));
+      }
+    });
   }
 
   @override

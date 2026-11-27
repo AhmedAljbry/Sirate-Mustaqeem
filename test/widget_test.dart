@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sirat_e_mustaqeem/src/core/util/bloc/database/database_bloc.dart';
 import 'package:sirat_e_mustaqeem/src/features/splash/widget/splash_scaffold.dart';
@@ -18,7 +17,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(SvgPicture), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

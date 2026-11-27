@@ -1,4 +1,5 @@
 import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/app_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,7 +10,9 @@ import '../../../core/util/bloc/dua/dua_bloc.dart';
 import '../../../core/util/model/dua.dart';
 import '../../bookmark/bloc/category_bloc.dart';
 import '../../utils/sirat_card.dart';
+import '../../../core/util/controller/share_controller.dart';
 import '../controller/dua_controller.dart';
+import '../../azkar/widget/azkar_speech_button.dart';
 
 class DuaCard extends StatelessWidget {
   const DuaCard(this.dua, {this.bookmarkScreen = false});
@@ -36,6 +39,12 @@ class DuaCard extends StatelessWidget {
             ).textTheme.titleLarge!.copyWith(fontFamily: 'Uthman'),
           ),
           Divider(height: 32.h),
+          AzkarSpeechButton(
+            id: 'dua_${dua.id}',
+            text: dua.aya,
+            label: 'Listen to dua',
+          ),
+          SizedBox(height: 8.h),
           Row(
             children: [
               LocalizedText(
@@ -50,6 +59,16 @@ class DuaCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               Spacer(),
+              IconButton(
+                tooltip: context.tr('Share dua'),
+                onPressed: () =>
+                    onShare('${dua.aya}\n\n${dua.surah} • ${dua.ayaNumber}'),
+                icon: Icon(
+                  Icons.share_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 20.w,
+                ),
+              ),
               GestureDetector(
                 onTap: () async {
                   await toggleDuaFavorite(context, dua);

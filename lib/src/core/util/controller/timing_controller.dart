@@ -34,25 +34,115 @@ class TimingController {
     getTimingCount();
   }
 
+  static (int, int)? parseHourMinute(String value) {
+    final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(value.trim());
+    if (match == null) return null;
+    final hour = int.tryParse(match.group(1)!);
+    final minute = int.tryParse(match.group(2)!);
+    if (hour == null || minute == null || hour > 23 || minute > 59) {
+      return null;
+    }
+    return (hour, minute);
+  }
+
+  static DateTime? atDate(String hhmm, DateTime date) {
+    final parsed = parseHourMinute(hhmm);
+    if (parsed == null) return null;
+    return DateTime(date.year, date.month, date.day, parsed.$1, parsed.$2);
+  }
+
+  /// Returns the next prayer window with remaining duration and elapsed progress
+  /// between the previous prayer and the next prayer.
+  ({
+    String name,
+    String rawTime,
+    DateTime targetTime,
+    Duration remaining,
+    double progress,
+  })?
+  nextPrayerWindow([DateTime? reference]) {
+    final now = reference ?? DateTime.now();
+    final ordered = <MapEntry<String, String>>[
+      MapEntry('Fajr', timings.fajr),
+      MapEntry('Dhuhr', timings.dhuhr),
+      MapEntry('Asr', timings.asr),
+      MapEntry('Maghrib', timings.maghrib),
+      MapEntry('Isha', timings.isha),
+    ];
+
+    DateTime? prevTime;
+    for (var i = 0; i < ordered.length; i++) {
+      final entry = ordered[i];
+      final target = atDate(entry.value, now);
+      if (target == null) continue;
+      if (now.isBefore(target)) {
+        if (i > 0) {
+          prevTime = atDate(ordered[i - 1].value, now);
+        } else {
+          final isha = atDate(timings.isha, now);
+          prevTime = isha?.subtract(const Duration(days: 1));
+        }
+        final remaining = target.difference(now);
+        final totalSeconds = prevTime != null
+            ? target.difference(prevTime).inSeconds
+            : 0;
+        final elapsedSeconds = prevTime != null
+            ? now.difference(prevTime).inSeconds
+            : 0;
+        final progress = totalSeconds > 0
+            ? (elapsedSeconds / totalSeconds).clamp(0.0, 1.0)
+            : 0.0;
+        return (
+          name: entry.key,
+          rawTime: entry.value,
+          targetTime: target,
+          remaining: remaining,
+          progress: progress,
+        );
+      }
+    }
+
+    final fajr = atDate(timings.fajr, now);
+    final isha = atDate(timings.isha, now);
+    if (fajr == null) return null;
+    final tomorrowFajr = fajr.add(const Duration(days: 1));
+    final remaining = tomorrowFajr.difference(now);
+    final totalSeconds = isha != null
+        ? tomorrowFajr.difference(isha).inSeconds
+        : 0;
+    final elapsedSeconds = isha != null ? now.difference(isha).inSeconds : 0;
+    final progress = totalSeconds > 0
+        ? (elapsedSeconds / totalSeconds).clamp(0.0, 1.0)
+        : 0.0;
+    return (
+      name: 'Fajr',
+      rawTime: timings.fajr,
+      targetTime: tomorrowFajr,
+      remaining: remaining,
+      progress: progress,
+    );
+  }
+
   /// find which prayer time is next according to current time
   void getTimingCount() {
     final DateTime currentTime = DateTime.now();
-    final hours = currentTime.hour;
-    final mins = currentTime.minute;
 
     for (final Map<String, String> timing in _timingsList) {
-      final timingHour = timing.entries.first.value.split(':')[0];
-      final timingMin = timing.entries.first.value.split(':')[1];
-
-      if (int.parse(timingHour) < hours) {
-        _timingCount++;
-      } else if (int.parse(timingHour) == hours &&
-          int.parse(timingMin) <= mins) {
+      final parsed = parseHourMinute(timing.entries.first.value);
+      if (parsed == null) continue;
+      final atToday = DateTime(
+        currentTime.year,
+        currentTime.month,
+        currentTime.day,
+        parsed.$1,
+        parsed.$2,
+      );
+      if (!atToday.isAfter(currentTime)) {
         _timingCount++;
       }
     }
 
-    if (_timingCount == 5) {
+    if (_timingCount >= _timingsList.length) {
       _timingCount = 0;
       _forTomorrow = true;
     }

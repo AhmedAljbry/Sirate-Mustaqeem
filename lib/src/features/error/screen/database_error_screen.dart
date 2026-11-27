@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../routes/routes.dart';
 import '../../../core/util/bloc/database/database_bloc.dart';
 import '../widget/failure_widget.dart';
 
@@ -13,7 +14,14 @@ class DatabaseErrorScreen extends StatelessWidget {
       builder: (context, state) {
         if (state is DatabaseFailed)
           return Scaffold(
-            body: SafeArea(child: FailureWidget(state.failure, () {})),
+            body: SafeArea(
+              child: FailureWidget(
+                state.failure,
+                () => Navigator.of(
+                  context,
+                ).pushReplacementNamed(RouteGenerator.splash),
+              ),
+            ),
           );
         return Scaffold();
       },

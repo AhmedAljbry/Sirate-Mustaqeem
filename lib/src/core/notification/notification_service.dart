@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/widgets.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'adhan_catalog.dart';
 import 'receive_notification.dart';
 
 /// Schedules prayer and daily Azkar reminders in Android's alarm manager.
@@ -26,6 +28,7 @@ class NotificationService {
   static const int _salawatStartHour = 8;
   static const int _salawatEndHour = 20;
   static const List<int> salawatReminderIntervals = [1, 2, 3, 4, 6];
+  static const List<String> adhanSoundModes = ['full', 'device', 'silent'];
   static const Duration _lateReminderDelay = Duration(minutes: 30);
   static const String _completedPrayerRemindersKey =
       'completed_prayer_reminders_v1';
@@ -35,6 +38,11 @@ class NotificationService {
   static const String _globalNotificationsEnabledKey =
       'notifications_enabled_v1';
   static const String _notificationLanguageKey = 'notification_language_v1';
+  static const String _adhanSoundModeKey = 'adhan_sound_mode_v1';
+  static const String _adhanVoiceIdKey = 'adhan_voice_id_v1';
+  static const String _backgroundCountdownKey = 'prayer_bg_countdown_v1';
+  static const int _backgroundCountdownId = 900;
+  static const int _testAdhanNotificationId = 901;
 
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
@@ -46,6 +54,9 @@ class NotificationService {
   bool _initialized = false;
   bool _notificationsEnabled = true;
   String _languageCode = 'en';
+  String _adhanSoundMode = 'full';
+  String _adhanVoiceId = AdhanCatalog.defaultVoiceId;
+  bool _backgroundCountdownEnabled = false;
   List<Map<String, String>> _lastPrayerTimes = const [];
 
   factory NotificationService() => _notificationService;
@@ -76,6 +87,15 @@ class NotificationService {
           preferences.getString(_notificationLanguageKey) ??
           WidgetsBinding.instance.platformDispatcher.locale.languageCode;
       if (_languageCode != 'ar') _languageCode = 'en';
+      final savedAdhanSoundMode = preferences.getString(_adhanSoundModeKey);
+      _adhanSoundMode = adhanSoundModes.contains(savedAdhanSoundMode)
+          ? savedAdhanSoundMode!
+          : 'full';
+      _adhanVoiceId = AdhanCatalog.byId(
+        preferences.getString(_adhanVoiceIdKey),
+      ).id;
+      _backgroundCountdownEnabled =
+          preferences.getBool(_backgroundCountdownKey) ?? false;
       _notificationsEnabled =
           preferences.getBool(_globalNotificationsEnabledKey) ?? true;
 
@@ -156,17 +176,26 @@ class NotificationService {
       await _scheduleNotification(
         id: _prayerIdBase + prayerIndex,
         title: _languageCode == 'ar' ? 'حان وقت الصلاة' : 'Prayer time',
-        body: '$prayerLabel • ${timing.values.first}',
+        body: _languageCode == 'ar'
+            ? '$prayerLabel • ${timing.values.first}\nاذكر الله وصلِّ على النبي ﷺ'
+            : '$prayerLabel • ${timing.values.first}\nRemember Allah and send blessings upon the Prophet ﷺ.',
         scheduledDate: prayerTime,
         channelId: await _adhanChannelId(),
         channelName: _languageCode == 'ar' ? 'الأذان' : 'Prayer time and Adhan',
         channelDescription: _languageCode == 'ar'
-            ? 'تنبيه مواقيت الصلاة بصوت المنبّه عند تفعيله.'
-            : 'Prayer-time alerts using the alarm sound when enabled.',
-        playSound: true,
+            ? 'تنبيه الصلاة والأذان مع شاشة كاملة عند قفل الهاتف.'
+            : 'Prayer and Adhan alert with a full-screen alarm when the phone is locked.',
+        playSound: _adhanSoundMode != 'silent',
+        useAdhanSound: true,
         audioAttributesUsage: AudioAttributesUsage.alarm,
         channelBypassDnd: await _shouldBypassDnd(),
-        payload: 'prayer',
+        fullScreenIntent: true,
+        payload: jsonEncode({
+          'type': 'prayer_alarm',
+          'id': _prayerIdBase + prayerIndex,
+          'prayer': prayerName,
+          'time': timing.values.first,
+        }),
       );
 
       final reminderClock = _addMinutes(
@@ -205,7 +234,55 @@ class NotificationService {
       scheduledDate: _nextDailyTime(now, 18, 0),
     );
     await _scheduleSalawatReminders();
+    await refreshBackgroundCountdownNotification();
     await checkNotification();
+  }
+
+  /// Stops the current Adhan alert while preserving the next daily occurrence.
+  /// Cancelling a repeating local notification also removes its next trigger,
+  /// so schedule tomorrow again after dismissing today's alert.
+  Future<void> stopCurrentPrayerAlarm({
+    required int notificationId,
+    required String prayerKey,
+    required String prayerTime,
+  }) async {
+    await flutterLocalNotificationsPlugin.cancel(id: notificationId);
+    if (!_initialized || !_notificationsEnabled) return;
+
+    final preferences = await SharedPreferences.getInstance();
+    if (!(preferences.getBool(_globalNotificationsEnabledKey) ?? true)) return;
+
+    final parsed = _parsePrayerTime(prayerTime);
+    if (parsed == null) return;
+    final prayerLabel = _prayerLabel(prayerKey);
+    await _scheduleNotification(
+      id: notificationId,
+      title: _languageCode == 'ar' ? 'حان وقت الصلاة' : 'Prayer time',
+      body: _languageCode == 'ar'
+          ? '$prayerLabel • $prayerTime\nاذكر الله وصلِّ على النبي ﷺ'
+          : '$prayerLabel • $prayerTime\nRemember Allah and send blessings upon the Prophet ﷺ.',
+      scheduledDate: _nextDailyTime(
+        tz.TZDateTime.now(tz.local),
+        parsed.$1,
+        parsed.$2,
+      ),
+      channelId: await _adhanChannelId(),
+      channelName: _languageCode == 'ar' ? 'الأذان' : 'Prayer time and Adhan',
+      channelDescription: _languageCode == 'ar'
+          ? 'تنبيه الصلاة والأذان مع شاشة كاملة عند قفل الهاتف.'
+          : 'Prayer and Adhan alert with a full-screen alarm when the phone is locked.',
+      playSound: _adhanSoundMode != 'silent',
+      useAdhanSound: true,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      channelBypassDnd: await _shouldBypassDnd(),
+      fullScreenIntent: true,
+      payload: jsonEncode({
+        'type': 'prayer_alarm',
+        'id': notificationId,
+        'prayer': prayerKey,
+        'time': prayerTime,
+      }),
+    );
   }
 
   /// Rebuild reminders after the user grants notification permission.
@@ -226,6 +303,178 @@ class NotificationService {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_notificationLanguageKey, _languageCode);
     await rescheduleLastPrayerTimes();
+  }
+
+  Future<String> getAdhanSoundMode() async {
+    final preferences = await SharedPreferences.getInstance();
+    final value = preferences.getString(_adhanSoundModeKey) ?? 'full';
+    return adhanSoundModes.contains(value) ? value : 'full';
+  }
+
+  Future<void> setAdhanSoundMode(String mode) async {
+    if (!adhanSoundModes.contains(mode)) return;
+    _adhanSoundMode = mode;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_adhanSoundModeKey, mode);
+    await rescheduleLastPrayerTimes();
+  }
+
+  Future<String> getAdhanVoiceId() async {
+    final preferences = await SharedPreferences.getInstance();
+    final saved = preferences.getString(_adhanVoiceIdKey);
+    _adhanVoiceId = AdhanCatalog.byId(saved).id;
+    return _adhanVoiceId;
+  }
+
+  Future<void> setAdhanVoiceId(String voiceId) async {
+    _adhanVoiceId = AdhanCatalog.byId(voiceId).id;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_adhanVoiceIdKey, _adhanVoiceId);
+    await rescheduleLastPrayerTimes();
+  }
+
+  Future<bool> getBackgroundCountdownEnabled() async {
+    final preferences = await SharedPreferences.getInstance();
+    _backgroundCountdownEnabled =
+        preferences.getBool(_backgroundCountdownKey) ?? false;
+    return _backgroundCountdownEnabled;
+  }
+
+  Future<void> setBackgroundCountdownEnabled(bool enabled) async {
+    _backgroundCountdownEnabled = enabled;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_backgroundCountdownKey, enabled);
+    await refreshBackgroundCountdownNotification();
+  }
+
+  Future<void> refreshBackgroundCountdownNotification() async {
+    if (!_initialized) return;
+    final preferences = await SharedPreferences.getInstance();
+    final enabled = preferences.getBool(_backgroundCountdownKey) ?? false;
+    _backgroundCountdownEnabled = enabled;
+    if (!enabled ||
+        !(preferences.getBool(_globalNotificationsEnabledKey) ?? true) ||
+        _lastPrayerTimes.isEmpty) {
+      await flutterLocalNotificationsPlugin.cancel(id: _backgroundCountdownId);
+      return;
+    }
+
+    final now = DateTime.now();
+    String? nextName;
+    String? nextRawTime;
+    DateTime? nextTarget;
+
+    for (final timing in _lastPrayerTimes) {
+      if (timing.isEmpty) continue;
+      final parsed = _parsePrayerTime(timing.values.first);
+      if (parsed == null) continue;
+      final atToday = DateTime(now.year, now.month, now.day, parsed.$1, parsed.$2);
+      if (atToday.isAfter(now)) {
+        nextName = timing.keys.first;
+        nextRawTime = timing.values.first;
+        nextTarget = atToday;
+        break;
+      }
+    }
+
+    if (nextTarget == null && _lastPrayerTimes.first.isNotEmpty) {
+      final first = _lastPrayerTimes.first;
+      final parsed = _parsePrayerTime(first.values.first);
+      if (parsed != null) {
+        nextName = first.keys.first;
+        nextRawTime = first.values.first;
+        nextTarget = DateTime(
+          now.year,
+          now.month,
+          now.day + 1,
+          parsed.$1,
+          parsed.$2,
+        );
+      }
+    }
+
+    if (nextTarget == null || nextName == null || nextRawTime == null) return;
+
+    final prayerLabel = _prayerLabel(nextName);
+    final title = _languageCode == 'ar'
+        ? 'الصلاة القادمة: $prayerLabel ($nextRawTime)'
+        : 'Next prayer: $prayerLabel ($nextRawTime)';
+    final body = _languageCode == 'ar'
+        ? 'العد التنازلي المباشر في الخلفية'
+        : 'Live background prayer countdown';
+
+    await flutterLocalNotificationsPlugin.show(
+      id: _backgroundCountdownId,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'prayer_countdown_${_languageCode}_v1',
+          _languageCode == 'ar' ? 'عداد الصلاة المباشر' : 'Live prayer countdown',
+          channelDescription: _languageCode == 'ar'
+              ? 'يعرض الوقت المتبقي للصلاة القادمة في شريط الإشعارات.'
+              : 'Shows the live countdown to the next prayer in the background.',
+          importance: Importance.low,
+          priority: Priority.low,
+          ongoing: true,
+          autoCancel: false,
+          onlyAlertOnce: true,
+          silent: true,
+          showWhen: true,
+          when: nextTarget.millisecondsSinceEpoch,
+          usesChronometer: true,
+          chronometerCountDown: true,
+          visibility: NotificationVisibility.public,
+        ),
+      ),
+      payload: 'prayer',
+    );
+  }
+
+  Future<void> sendTestAdhanNotification() async {
+    if (!_initialized) return;
+    final selectedVoice = AdhanCatalog.byId(_adhanVoiceId);
+    final title = _languageCode == 'ar'
+        ? 'معاينة تنبيه الأذان'
+        : 'Adhan alert preview';
+    final body = _languageCode == 'ar'
+        ? 'هكذا سيصل تنبيه الصلاة عند دخول الوقت'
+        : 'This is how your prayer alert will appear and sound.';
+
+    await flutterLocalNotificationsPlugin.show(
+      id: _testAdhanNotificationId,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          await _adhanChannelId(),
+          _languageCode == 'ar' ? 'الأذان' : 'Prayer time and Adhan',
+          channelDescription: _languageCode == 'ar'
+              ? 'تنبيه الصلاة والأذان مع شاشة كاملة عند قفل الهاتف.'
+              : 'Prayer and Adhan alert with a full-screen alarm when the phone is locked.',
+          importance: Importance.max,
+          priority: Priority.high,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          channelBypassDnd: await _shouldBypassDnd(),
+          playSound: _adhanSoundMode != 'silent',
+          sound: _adhanSoundMode == 'full'
+              ? RawResourceAndroidNotificationSound(
+                  selectedVoice.androidRawSound,
+                )
+              : null,
+          visibility: NotificationVisibility.public,
+        ),
+        iOS: DarwinNotificationDetails(
+          sound: _adhanSoundMode == 'full' ? 'slow_spring_board.aiff' : null,
+        ),
+      ),
+      payload: jsonEncode({
+        'type': 'prayer_alarm',
+        'id': _testAdhanNotificationId,
+        'prayer': 'Fajr',
+        'time': '05:00',
+      }),
+    );
   }
 
   Future<bool> getSalawatReminderEnabled() async {
@@ -354,9 +603,12 @@ class NotificationService {
     }
   }
 
-  Future<String> _adhanChannelId() async => await _shouldBypassDnd()
-      ? 'prayer_adhan_bypass_${_languageCode}_v2'
-      : 'prayer_adhan_${_languageCode}_v4';
+  Future<String> _adhanChannelId() async {
+    final bypassDnd = await _shouldBypassDnd();
+    final mode = bypassDnd ? 'bypass' : 'standard';
+    final raw = AdhanCatalog.byId(_adhanVoiceId).androidRawSound;
+    return 'prayer_adhan_${_languageCode}_${_adhanSoundMode}_${raw}_${mode}_v2';
+  }
 
   Future<bool> _shouldBypassDnd() async {
     final preferences = await SharedPreferences.getInstance();
@@ -470,6 +722,8 @@ class NotificationService {
     required String channelDescription,
     required bool playSound,
     required String payload,
+    bool useAdhanSound = false,
+    bool fullScreenIntent = false,
     AudioAttributesUsage audioAttributesUsage =
         AudioAttributesUsage.notification,
     bool channelBypassDnd = false,
@@ -483,12 +737,21 @@ class NotificationService {
         priority: Priority.high,
         audioAttributesUsage: audioAttributesUsage,
         channelBypassDnd: channelBypassDnd,
-        category: AndroidNotificationCategory.reminder,
+        category: fullScreenIntent
+            ? AndroidNotificationCategory.alarm
+            : AndroidNotificationCategory.reminder,
+        fullScreenIntent: fullScreenIntent,
         visibility: NotificationVisibility.public,
         playSound: playSound,
-        sound: playSound
-            ? const RawResourceAndroidNotificationSound('slow_spring_board')
-            : null,
+        sound: !playSound
+            ? null
+            : useAdhanSound
+            ? (_adhanSoundMode == 'full'
+                  ? RawResourceAndroidNotificationSound(
+                      AdhanCatalog.byId(_adhanVoiceId).androidRawSound,
+                    )
+                  : null)
+            : const RawResourceAndroidNotificationSound('slow_spring_board'),
         styleInformation: BigPictureStyleInformation(
           const DrawableResourceAndroidBitmap('prayer_notification_banner'),
           largeIcon: const DrawableResourceAndroidBitmap(
@@ -500,7 +763,11 @@ class NotificationService {
         ),
       ),
       iOS: DarwinNotificationDetails(
-        sound: playSound ? 'slow_spring_board.aiff' : null,
+        sound: playSound
+            ? (useAdhanSound && _adhanSoundMode == 'full'
+                  ? 'slow_spring_board.aiff'
+                  : null)
+            : null,
       ),
     );
 
@@ -530,6 +797,26 @@ class NotificationService {
     } catch (error, stackTrace) {
       log(
         'Exact-alarm access was not granted; using inexact prayer alerts.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
+  /// Requests Android's special access for full-screen prayer alarms.
+  /// On older Android versions this is a no-op handled by the plugin.
+  Future<bool> requestFullScreenPrayerPermission() async {
+    final androidPlugin = flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (androidPlugin == null) return true;
+    try {
+      return await androidPlugin.requestFullScreenIntentPermission() ?? false;
+    } catch (error, stackTrace) {
+      log(
+        'Full-screen prayer alerts were not enabled.',
         error: error,
         stackTrace: stackTrace,
       );

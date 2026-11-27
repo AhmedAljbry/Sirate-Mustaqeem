@@ -59,16 +59,27 @@ class PlayAudioPlaylist extends QuranAudioEvent {
   final List<int> ayatIds;
   final List<String> audioUrls;
   final QuranAudioMode mode;
+  final int? juzId;
 
   const PlayAudioPlaylist({
     required this.surahId,
     required this.ayatIds,
     required this.audioUrls,
     this.mode = QuranAudioMode.page,
+    this.juzId,
   });
 
   @override
-  List<Object> get props => [surahId, ayatIds, audioUrls, mode];
+  List<Object?> get props => [surahId, ayatIds, audioUrls, mode, juzId];
+}
+
+class SeekAudio extends QuranAudioEvent {
+  const SeekAudio(this.position);
+
+  final Duration position;
+
+  @override
+  List<Object> get props => [position];
 }
 
 class TogglePlayPause extends QuranAudioEvent {

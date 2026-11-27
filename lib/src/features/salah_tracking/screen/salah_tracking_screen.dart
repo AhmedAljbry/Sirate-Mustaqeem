@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/notification/notification_service.dart';
@@ -19,7 +20,9 @@ import '../data/salah_tracking_repository.dart';
 import '../data/salah_statistics.dart';
 
 class SalahTrackingScreen extends StatefulWidget {
-  const SalahTrackingScreen({super.key});
+  const SalahTrackingScreen({super.key, this.showStatistics = false});
+
+  final bool showStatistics;
 
   @override
   State<SalahTrackingScreen> createState() => _SalahTrackingScreenState();
@@ -80,6 +83,7 @@ class _SalahTrackingScreenState extends State<SalahTrackingScreen> {
         final enabled = enabledSnapshot.data != 'false';
         return DefaultTabController(
           length: 4,
+          initialIndex: widget.showStatistics ? 2 : 0,
           child: Scaffold(
             appBar: AppBar(
               title: const LocalizedText('Salah Tracker'),
@@ -1184,42 +1188,75 @@ class _AchievementBadges extends StatelessWidget {
         ),
       ),
     ];
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: EdgeInsets.all(14.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LocalizedText(
-              'Achievements',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+    final unlockedCount = badges.where((b) => b.$3).length;
+    return AppCard(
+      dimensional: true,
+      padding: EdgeInsets.all(AppSpacing.x4.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSectionHeader(
+            icon: Icons.workspace_premium_outlined,
+            title: 'Achievements',
+            trailing: AppBadgePill(
+              label: '$unlockedCount / ${badges.length}',
+              foregroundColor: AppColors.primaryColor(context),
+              backgroundColor: AppColors.softSurface(context),
             ),
-            SizedBox(height: 8.h),
-            Wrap(
-              spacing: 8.w,
-              runSpacing: 4.h,
-              children: [
-                for (final badge in badges)
-                  Chip(
-                    avatar: Icon(
-                      badge.$2,
-                      size: 17.sp,
-                      color: badge.$3
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.outline,
-                    ),
-                    label: LocalizedText(badge.$1),
-                    backgroundColor: badge.$3
-                        ? Theme.of(context).colorScheme.primaryContainer
-                        : Theme.of(context).colorScheme.surfaceContainerLow,
+          ),
+          SizedBox(height: AppSpacing.x3.h),
+          Wrap(
+            spacing: AppSpacing.x2.w,
+            runSpacing: AppSpacing.x2.h,
+            children: [
+              for (final badge in badges)
+                Container(
+                  width: 150.w,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x2.w,
+                    vertical: AppSpacing.x2.h,
                   ),
-              ],
-            ),
-          ],
-        ),
+                  decoration: BoxDecoration(
+                    color: badge.$3
+                        ? AppColors.softSurface(context)
+                        : AppColors.surface(context),
+                    borderRadius: BorderRadius.circular(AppRadius.medium.r),
+                    border: Border.all(
+                      color: badge.$3
+                          ? AppColors.gold(context).withValues(alpha: 0.4)
+                          : AppColors.border(context),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      AppAchievementBadge(
+                        icon: badge.$2,
+                        unlocked: badge.$3,
+                        size: 34.w,
+                      ),
+                      SizedBox(width: AppSpacing.x2.w),
+                      Expanded(
+                        child: LocalizedText(
+                          badge.$1,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                fontWeight: badge.$3
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: badge.$3
+                                    ? AppColors.text(context)
+                                    : AppColors.secondaryText(context),
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

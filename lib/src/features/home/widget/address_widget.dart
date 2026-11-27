@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/util/bloc/location/location_bloc.dart';
 import '../../../core/util/constants.dart';
 import '../../../core/util/location_display.dart';
@@ -55,70 +56,56 @@ class AddressWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<LocationBloc, LocationState>(
       builder: (context, state) {
-        if (state is! LocationSuccess) {
-          return const SizedBox.shrink();
-        }
-
-        final line = cityCountryFromPlacemark(state.placemark);
+        final line = state is LocationSuccess
+            ? cityCountryFromPlacemark(state.placemark)
+            : '';
         final label = line.isNotEmpty ? line : 'Location unavailable';
 
-        final textMaxWidth = (1.sw - 32.w - 72.w).clamp(80.w, 1.sw);
-
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Align(
-            alignment: Alignment.center,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => _onTap(context),
-                borderRadius: BorderRadius.circular(999),
-                child: Ink(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.35),
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _onTap(context),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: Ink(
+              decoration: BoxDecoration(
+                color: AppColors.softSurface(context),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(color: AppColors.border(context)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.x3,
+                  vertical: AppSpacing.x3,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.location_on_outlined,
+                      color: AppColors.primaryColor(context),
+                      size: 16.sp,
                     ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 8.h,
+                    SizedBox(width: 6.w),
+                    Flexible(
+                      child: LocalizedText(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.start,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: AppColors.text(context),
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                        SizedBox(width: 8.w),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: textMaxWidth),
-                          child: LocalizedText(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.start,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14.sp,
-                                ),
-                          ),
-                        ),
-                        SizedBox(width: 4.w),
-                        Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Colors.white,
-                          size: 22.sp,
-                        ),
-                      ],
+                    SizedBox(width: 2.w),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.secondaryText(context),
+                      size: 18.sp,
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),

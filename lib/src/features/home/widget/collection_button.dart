@@ -1,10 +1,10 @@
-import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show Theme, Colors, BorderRadius, BoxDecoration, showDialog;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
 
+import '../../../../routes/routes.dart';
+import '../../../core/design/app_design_system.dart';
 import '../../utils/coming_soon_dialog.dart';
 import '../model/collection.dart';
 
@@ -15,9 +15,17 @@ class CollectionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = Theme.of(context).colorScheme.primary;
-    return GestureDetector(
+    final radius = BorderRadius.circular(AppRadius.medium.r);
+    final icon = switch (collection.routeName) {
+      RouteGenerator.quran => Icons.menu_book_outlined,
+      RouteGenerator.azkar => Icons.spa_outlined,
+      RouteGenerator.tasbih => Icons.touch_app_outlined,
+      RouteGenerator.qibla => Icons.explore_outlined,
+      _ => null,
+    };
+
+    return AppPressableScale(
+      borderRadius: radius,
       onTap: () {
         if (collection.routeName == 'Coming Soon') {
           showDialog(
@@ -31,35 +39,31 @@ class CollectionButton extends StatelessWidget {
         }
       },
       child: Container(
+        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
         decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : primaryColor.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16.r),
+          color: AppColors.softSurface(
+            context,
+          ).withValues(alpha: AppColors.isDark(context) ? 0.65 : 0.72),
+          borderRadius: radius,
+          border: Border.all(
+            color: AppColors.border(context).withValues(alpha: 0.55),
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(
-              collection.assetName,
-              width: 64.w,
-              // height: 32.w,
-              // colorFilter: ColorFilter.mode(
-              //   primaryColor,
-              //   BlendMode.srcIn,
-              // ),
-            ),
+            if (icon != null)
+              Icon(icon, color: AppColors.primaryColor(context), size: 24)
+            else
+              SvgPicture.asset(collection.assetName, width: 24, height: 24),
             SizedBox(height: 6.h),
             LocalizedText(
               collection.title,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white70 : Colors.black87,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.text(context),
               ),
               textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

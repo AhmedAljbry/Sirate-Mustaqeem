@@ -1,15 +1,11 @@
-import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
-import 'package:sirat_e_mustaqeem/src/core/util/controller/date_controller.dart';
-import 'package:sirat_e_mustaqeem/src/features/home/widget/address_widget.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../routes/routes.dart';
+import '../../../core/design/app_design_system.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
-import '../../../core/util/bloc/theme/theme_bloc.dart';
-import 'kiblat_card.dart';
+import '../../../core/util/controller/date_controller.dart';
+import 'address_widget.dart';
 import 'upcoming_prayer_text.dart';
 
 class AppBarExpanded extends StatelessWidget {
@@ -17,118 +13,94 @@ class AppBarExpanded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1.sw,
-      height: 0.24.sh,
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: Stack(
-        children: [
-          BlocBuilder<ThemeBloc, ThemeState>(
-            builder: (context, state) {
-              return SizedBox(
-                width: 1.sw,
-                height: 0.24.sh,
-                child: SvgPicture.asset(
-                  'assets/images/home_icon/svg/background.svg',
-                  fit: BoxFit.cover,
-                ),
-                // child: Image.asset(
-                //   'assets/images/quran_icon/images/background.png',
-                //   fit: BoxFit.fill,
-                //   width: 1.sw,
-                // ),
-              );
-            },
+    final isDark = AppColors.isDark(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.x3),
+          child: Wrap(
+            spacing: AppSpacing.x3,
+            runSpacing: AppSpacing.x1,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const AddressWidget(),
+              BlocBuilder<PrayerTimeConfigBloc, PrayerTimeConfigState>(
+                builder: (context, prayerConfig) {
+                  final hijri = getIslamicDate(
+                    adjustmentDays: prayerConfig.hijriAdjustmentDays,
+                    locale: locale,
+                  );
+                  final gregorian = getTodayDate(locale: locale);
+                  return InkWell(
+                    onTap: () => Navigator.of(
+                      context,
+                    ).pushNamed(RouteGenerator.hijriCalendar),
+                    borderRadius: BorderRadius.circular(AppRadius.small),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$hijri  •  $gregorian',
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: AppColors.secondaryText(context),
+                                ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            size: 14,
+                            color: AppColors.primaryColor(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
-          // Container(
-          //   width: 1.sw,
-          //   height: 0.3.sh,
-          //   decoration: BoxDecoration(
-          //     gradient: LinearGradient(
-          //       colors: [
-          //         Theme.of(context).primaryColor.withValues(alpha: 0.5),
-          //         Colors.transparent,
-          //       ],
-          //       stops: [0.2, 1],
-          //       begin: Alignment.topCenter,
-          //       end: Alignment.bottomCenter,
-          //     ),
-          //   ),
-          // ),
-          SafeArea(
-            child: SizedBox(
-              width: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.sheet),
+            boxShadow: AppShadows.elevated(Theme.of(context).brightness),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sheet),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: isDark
+                      ? [AppColors.darkSurface, AppColors.darkElevatedSurface]
+                      : [AppColors.deepEmerald, AppColors.emerald],
+                ),
+              ),
+              child: Stack(
                 children: [
-                  const AddressWidget(),
-                  BlocBuilder<PrayerTimeConfigBloc, PrayerTimeConfigState>(
-                    builder: (context, prayerConfig) {
-                      final locale = Localizations.localeOf(
-                        context,
-                      ).languageCode;
-                      final dateStyle = Theme.of(context).textTheme.titleLarge!;
-
-                      return Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            LocalizedText(
-                              getIslamicDate(
-                                adjustmentDays:
-                                    prayerConfig.hijriAdjustmentDays,
-                                locale: locale,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: dateStyle.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                fontSize: 16.sp,
-                              ),
-                            ),
-                            SizedBox(height: 2.h),
-                            LocalizedText(
-                              getTodayDate(locale: locale),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: dateStyle.copyWith(
-                                color: Colors.white,
-                                fontSize: 14.sp,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                  LocalizedText(
-                    DateFormat(
-                      'hh:mm a',
-                      Localizations.localeOf(context).languageCode,
-                    ).format(DateTime.now()),
-                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                      fontWeight: FontWeight.bold,
+                  const Positioned.fill(
+                    child: IslamicPatternOverlay(
                       color: Colors.white,
-                      fontSize: 28.sp,
+                      opacity: 0.08,
+                      tileSize: 58,
                     ),
                   ),
-                  SizedBox(height: 6.h),
-                  const UpcomingPrayerText(),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: KiblatCard(),
+                  const Padding(
+                    padding: EdgeInsets.all(AppSpacing.x4),
+                    child: UpcomingPrayerText(),
                   ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

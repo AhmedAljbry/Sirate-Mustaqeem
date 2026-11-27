@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../../../core/util/constants.dart';
+import '../../../core/design/app_design_system.dart';
 import '../../error/widget/failure_widget.dart';
 import '../../utils/loading_widget.dart';
 import '../bloc/live_tv_bloc.dart';
@@ -35,8 +36,9 @@ class LiveTvScreen extends StatelessWidget {
                   }, withAppbar: true);
                 }
 
-                return AlignedGridView.count(
-                  crossAxisCount: 2,
+                return AlignedGridView.extent(
+                  maxCrossAxisExtent:
+                      240 * (MediaQuery.textScalerOf(context).scale(14) / 14),
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
                   itemCount: state.channels.length,
@@ -72,65 +74,50 @@ class _ChannelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardRadius = kCardBorderRadius.resolve(Directionality.of(context));
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: cardRadius,
-      child: InkWell(
-        borderRadius: cardRadius,
-        onTap: onTap,
-        child: SizedBox(
-          height: 170.h,
-          child: Padding(
-            padding: EdgeInsets.all(14.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 46.w,
-                  height: 46.w,
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).primaryColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  child: Icon(
-                    Icons.live_tv,
-                    color: Theme.of(context).primaryColor,
-                    size: 26.sp,
-                  ),
-                ),
-                SizedBox(height: 12.h),
-                LocalizedText(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.play_circle_fill,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                    SizedBox(width: 8.w),
-                    LocalizedText(
-                      'Watch',
-                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                        color: Theme.of(context).primaryColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 46.w,
+            height: 46.w,
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Icon(
+              Icons.live_tv,
+              color: Theme.of(context).primaryColor,
+              size: 26.sp,
             ),
           ),
-        ),
+          SizedBox(height: 12.h),
+          LocalizedText(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: AppSpacing.x3),
+          Wrap(
+            spacing: AppSpacing.x2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(
+                Icons.play_circle_fill,
+                color: Theme.of(context).primaryColor,
+              ),
+              LocalizedText(
+                'Watch',
+                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                  color: Theme.of(context).primaryColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

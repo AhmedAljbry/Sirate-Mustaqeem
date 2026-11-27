@@ -37,6 +37,7 @@ class NotificationBloc
           emit(NotificationState(permission));
           if (permission.isGranted) {
             await NotificationService().requestExactAlarmPermission();
+            await NotificationService().requestFullScreenPrayerPermission();
             await NotificationService().enableNotifications();
           }
         } else if (state.status == PermissionStatus.permanentlyDenied) {
@@ -49,6 +50,7 @@ class NotificationBloc
           emit(NotificationState(permission));
           if (permission.isGranted) {
             await NotificationService().requestExactAlarmPermission();
+            await NotificationService().requestFullScreenPrayerPermission();
             await NotificationService().enableNotifications();
           }
         } else if (state.status == PermissionStatus.granted) {

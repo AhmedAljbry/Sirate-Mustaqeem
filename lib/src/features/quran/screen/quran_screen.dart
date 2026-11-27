@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../bloc/tab/tab_bloc.dart';
 import '../cubit/quran_cubit.dart';
@@ -54,30 +55,38 @@ class _QuranScreenState extends State<QuranScreen> {
               QuranAudioIndexScreen(),
             ],
           ),
-          bottomNavigationBar: BottomNavigationBar(
-            type: BottomNavigationBarType.fixed,
-            currentIndex: selectedSection,
-            onTap: (index) => context.read<QuranSectionCubit>().select(index),
-            backgroundColor: const Color(0xFFF2F0E7),
-            selectedItemColor: const Color(0xFF3D7900),
-            unselectedItemColor: const Color(0xFF666666),
-            elevation: 0,
-            selectedFontSize: 12.sp,
-            unselectedFontSize: 12.sp,
-            items: [
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.list_rounded),
-                label: context.tr('Index'),
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.surface(context),
+              border: Border(
+                top: BorderSide(color: AppColors.border(context), width: 1),
               ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.menu_book_rounded),
-                label: context.tr('Quran'),
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.headphones_rounded),
-                label: context.tr('Quran audio'),
-              ),
-            ],
+            ),
+            child: BottomNavigationBar(
+              type: BottomNavigationBarType.fixed,
+              currentIndex: selectedSection,
+              onTap: (index) => context.read<QuranSectionCubit>().select(index),
+              backgroundColor: AppColors.surface(context),
+              selectedItemColor: AppColors.primaryColor(context),
+              unselectedItemColor: AppColors.secondaryText(context),
+              elevation: 0,
+              selectedFontSize: 12.sp,
+              unselectedFontSize: 12.sp,
+              items: [
+                BottomNavigationBarItem(
+                  icon: const Icon(Icons.list_rounded),
+                  label: context.tr('Index'),
+                ),
+                BottomNavigationBarItem(
+                  icon: const Icon(Icons.menu_book_rounded),
+                  label: context.tr('Khatmah'),
+                ),
+                BottomNavigationBarItem(
+                  icon: const Icon(Icons.headphones_rounded),
+                  label: context.tr('Quran audio'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

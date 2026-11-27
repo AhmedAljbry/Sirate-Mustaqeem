@@ -1,100 +1,168 @@
+# 🕌 صراط مستقيم — Sirate Mustaqeem
 
-<h1 align="center"> <img height='50' alt='icon' src='./assets/logo.png'/>  Sirate Mustaqeem - Quran, Hadith, Prayers, Duas</h1><p align="center">An Islamic companion app with Quran, hadith, azkar, prayer times, Qibla, and Tasbih. Built with Flutter.</p>
+<p align="center">
+  <img src="assets/brand/sirate_logo.png" alt="Sirate Mustaqeem Logo" width="180" />
+</p>
 
-The app supports English and Arabic, follows the device language on first launch, and lets users change the language from Settings. Arabic mode applies right-to-left layout throughout the app. Quran features include a page-based daily reading plan, an AlQuran Cloud page reader, selectable Arabic reciters, and ayah/surah audio playback.
+<p align="center">
+  <b>رفيقك اليومي للعبادة والذكر • Your Daily Companion for Worship & Remembrance</b><br>
+  <b>تطبيق إسلامي متكامل مبني بتقنية Flutter للأجهزة الذكية</b><br>
+  <b>Comprehensive Islamic Lifestyle, Quran, Prayer Times, Adhkar & Worship App Built with Flutter</b>
+</p>
 
-![Banner](assets/banner.png)
+---
 
-![Flutter version](https://img.shields.io/badge/Flutter-3.50%20stable-blue) ![Dart version](https://img.shields.io/badge/Dart-3.10%2B-blue) ![Sirate version](https://img.shields.io/badge/Version-1.0.0-green) ![Open Source](https://img.shields.io/badge/Open%20Source-MIT-red?style=flat)
+## 🌐 اللغات / Languages
+- [العربية](#-عربي)
+- [English](#-english)
 
-## Development setup
+---
 
-Use the existing checkout. The project requires Dart 3.10.3 or newer and Flutter 3.38.4 or newer. The verified toolchain for this checkout is Flutter 3.50.1 stable with Dart 3.14.0. Android builds use Android SDK 36 and the Gradle wrapper in `android/`; Java/Kotlin app bytecode targets Java 17. The build was verified with Android Studio's JDK 25.
+<a name="-عربي"></a>
+## 🇸🇦 عربي
 
-The selected Surah/Juz reader and daily page reader fetch Quran text from [AlQuran Cloud](https://alquran.cloud/api). The bundled Quran package supplies local translations and metadata and remains available as an offline reading fallback. The reciter catalog and streaming audio also use AlQuran Cloud. Reading-plan progress is saved on the device.
+### 📖 نبذة عن المشروع
+**صراط مستقيم (Sirate Mustaqeem)** هو تطبيق إسلامي شامل وعصري مصمم بواجهة أنيقة تدعم اللغتين العربية والإنجليزية والوضعين الفاتح والداكن. يجمع التطبيق بين مواقيت الصلاة الدقيقة، والأذان بأصوات متعددة، والقرآن الكريم مع خطة الختمة الذكية، والأذكار اليومية التفاعلية، والتقويم الهجري المتكامل، والعديد من الأدوات الإسلامية اليومية مع العمل بكفاءة عالية محلياً (Offline-First).
 
-From the repository root, run:
+### 🚀 أبرز المميزات المدعومة
+- **مواقيت الصلاة والأذان المتقدم:**
+  - عدّاد تنازلي مباشر بالثواني (`HH:MM:SS`) للصلاة القادمة مع شريط تقدم وخلفيات ديناميكية تتغير حسب وقت الصلاة.
+  - عدّاد تنازلي صامت ومباشر في شريط الإشعارات بالخلفية.
+  - **أصوات أذان متعددة** (أذان الحرم المكي، المسجد النبوي، المسجد الأقصى، مشاري العفاسي، عبد الباسط، ناصر القطامي، أذان الفجر، وتنبيه قصير) مع **خانة معاينة الأذان** الصوتية ومعاينة شاشة التنبيه الكاملة.
+  - تذكيرات لطيفة بعد الصلاة وتنبيهات الصلاة على النبي ﷺ.
+- **القرآن الكريم وخطة الختمة الذكية:**
+  - تصفح المصحف الشريف بالسور والأجزاء والصفحات مع التلاوة الصوتية والبحث والمحفوظات.
+  - **خطة الختمة:** إمكانية البدء من أي جزء (من الأول إلى الثلاثين) حتى بدون إنترنت، مع حساب مدة الإتمام المتوقعة وتاريخها، وحساب مقدار **التأخر** (بالأيام والصفحات مع خطة التعويض) أو **التقدم** عن الجدول.
+- **الأذكار والتسبيح اليومي:**
+  - عرض واضح لعدد مرات قراءة كل ذكر (`يُقرأ X مرات`) مع عدّاد تفاعلي، وشريط تقدم، وإتمام تلقائي عند بلوغ العدد المطلوب، وخيار إخفاء الأذكار المكتملة، والقراءة الصوتية للأذكار.
+  - مسبحة إلكترونية متكاملة مع حفظ التقدم وسجل الجلسات.
+- **التقويم الهجري المتكامل:**
+  - تقويم هجري شهري مع التاريخ الميلادي المقابل، وتمييز الأيام البيض والجمعة والمناسبات الإسلامية.
+  - محوّل تاريخ دقيق (هجري ⇄ ميلادي) وتعديل الرؤية الشرعية (`-2` إلى `+2` يوم).
+- **أدوات ومعرفة إسلامية إضافية:**
+  - اتجاه القبلة بالبوصلة، سجل الصلوات، متتبع الصيام، حاسبة الزكاة، أسماء الله الحسنى، الأدعية والأحاديث النبوية، والبث المباشر للحرمين.
+- **الأمان والنسخ الاحتياطي والتحديثات:**
+  - نسخ احتياطي محلي واستعادة كاملة لبيانات المستخدم، مع دعم التحقق من تحديثات المتجر عبر Google Play In-App Updates.
 
+### 🛠️ البنية التقنية (Tech Stack)
+- **Framework:** Flutter (Channel stable, 3.38+)
+- **Language:** Dart 3.10+
+- **State Management:** BLoC / Cubit (`flutter_bloc`, `hydrated_bloc`)
+- **Local Storage:** SQLite (`sqflite`) + `shared_preferences`
+- **Audio & Notifications:** `just_audio`, `flutter_local_notifications`, `timezone`
+- **Updates:** `in_app_update` (Google Play In-App Updates) & `package_info_plus`
+
+---
+
+<a name="-english"></a>
+## 🇬🇧 English
+
+### 📖 Overview
+**Sirate Mustaqeem** is a modern, comprehensive Islamic lifestyle & worship application built with Flutter. Supporting both Arabic and English alongside Light & Dark themes, it delivers accurate prayer times with live countdowns, multiple Adhan voices with interactive previews, the Holy Quran with an intelligent Khatmah planner, interactive Adhkar with repetition tracking, a full Hijri calendar & date converter, Qibla compass, and offline-first local persistence.
+
+### 🌟 Key Capabilities & Feature Matrix
+
+| Category | Feature | Description | Implementation Status |
+|----------|---------|-------------|:---------------------:|
+| **Prayer** | Live Prayer Timings | Second-by-second countdown, progress bar & dynamic period backgrounds | **WORKING** |
+| **Prayer** | Background Countdown | Ongoing silent chronometer notification for next prayer | **WORKING** |
+| **Prayer** | Multiple Adhans & Preview | 8 Adhan voices, audio preview, full-screen alarm preview & test alert | **WORKING** |
+| **Quran** | Quran Reader & Audio | Surah/Juz/Page reader, audio player, search & bookmarks | **WORKING** |
+| **Quran** | Smart Khatmah Planner | Start from any Juz (1–30), completion forecast, behind & ahead tracking | **WORKING** |
+| **Adhkar** | Interactive Adhkar | Clear target repetition badges, progress bars, auto-complete & TTS | **WORKING** |
+| **Adhkar** | Digital Tasbih | Saved counters, session history & daily tracking | **WORKING** |
+| **Calendar** | Full Hijri Calendar | Monthly Hijri/Gregorian grid, Islamic events, White Days & converter | **WORKING** |
+| **Tools** | Qibla, Fasting & Zakat | Compass Qibla, Salah tracker, Fasting tracker & Zakat calculator | **WORKING** |
+| **System** | Backup & In-App Updates | Local backup/restore & Google Play In-App Update integration | **WORKING** |
+
+---
+
+## 📂 Project Architecture / هيكلية المشروع
+
+```text
+Sirat-E-Mustaqeem/
+├── android/                 # Android native platform, Adhan raw resources & signing config
+├── assets/                  # Fonts (Uthman, Jameel), brand artwork, sound & SVG assets
+├── lib/
+│   ├── routes/              # Named route generator
+│   └── src/
+│       ├── core/            # Design system, localization, DB service, notifications & updates
+│       └── features/        # Feature-driven modules:
+│           ├── azkar/       # Daily Adhkar with target counters & TTS
+│           ├── hijri_calendar/ # Full Hijri calendar, events & date converter
+│           ├── home/        # Home dashboard & live upcoming prayer card
+│           ├── prayer_timing/ # Prayer timings, dynamic backgrounds & Adhan alarm
+│           ├── qibla/       # Qibla compass
+│           ├── quran/       # Quran reader, audio & Smart Khatmah planner
+│           ├── salah_tracking/ # Prayer log & tracking
+│           ├── setting/     # Preferences, Adhan preview box & update checker
+│           ├── splash/      # Cinematic 6-phase animated splash screen
+│           ├── tasbih/      # Digital Tasbih & session tracking
+│           └── zakat/       # Zakat calculator
+├── test/                    # Automated unit & widget test suite (54 tests)
+├── pubspec.yaml             # Flutter dependencies declaration
+└── README.md                # Documentation & Getting Started guide
 ```
-flutter pub get
-dart format lib test
-flutter analyze
-flutter test
-flutter run
-```
 
-The Android application ID is `com.devtechnologies.siratemustaqeem`. Location is used for prayer-time calculations and Qibla direction. Online prayer-time requests send coordinates to Aladhan over HTTPS. Audio and live streams require network access.
+---
 
-## Android release signing
+## ⚡ Getting Started & Installation / التثبيت والتشغيل
 
-Release builds require a private keystore and an untracked `android/key.properties` file. Copy `android/key.properties.example` to `android/key.properties`, fill in the local keystore values, and place the keystore in a private location. Never commit the properties file or keystore. The Gradle release tasks intentionally fail when signing material is missing or the referenced keystore cannot be found.
+### Prerequisites / المتطلبات
+- [Flutter SDK](https://flutter.dev/docs/get-started/install) (version 3.38 or newer)
+- Android SDK (API 36 recommended)
+- Java Development Kit (JDK 17)
 
-After dependency resolution, analysis, tests, and device verification succeed, build an Android App Bundle with:
+### Step-by-Step Setup / خطوات الإعداد
 
-```
-flutter build appbundle --release
-```
+1. **Clone the repository / استنساخ المستودع:**
+   ```bash
+   git clone https://github.com/AhmedAljbry/islamic.git
+   cd islamic
+   ```
 
-The release artifact is written under `build/app/outputs/bundle/release/`. A successful build alone does not verify Play Console declarations, signing ownership, or content licenses. See [GOOGLE_PLAY_RELEASE_CHECKLIST.md](GOOGLE_PLAY_RELEASE_CHECKLIST.md) before submission.
+2. **Install Flutter packages / تثبيت الحزم:**
+   ```bash
+   flutter pub get
+   ```
 
-## Project reports
+3. **Run static analysis / فحص جودة الكود:**
+   ```bash
+   flutter analyze --no-pub
+   ```
 
-- [Project audit](PROJECT_AUDIT.md)
-- [Implemented improvements](IMPROVEMENTS.md)
-- [Development report](DEVELOPMENT_REPORT.md)
-- [Design system status and tokens](DESIGN_SYSTEM.md)
-- [Backup and restore guide](BACKUP_RESTORE_GUIDE.md)
-- [Test report](TEST_REPORT.md)
-- [Google Play release checklist](GOOGLE_PLAY_RELEASE_CHECKLIST.md)
-- [Release checklist summary](RELEASE_CHECKLIST.md)
-- [Known issues](KNOWN_ISSUES.md)
-- [Database inventory](DATABASE_INVENTORY.md)
-- [Application resource map](APP_RESOURCE_MAP.md)
+4. **Run test suite / تشغيل الاختبارات:**
+   ```bash
+   flutter test
+   ```
+   *(All 54 automated tests pass)*
 
-## How to contribute
+5. **Run on Device or Emulator / تشغيل التطبيق:**
+   ```bash
+   flutter run
+   ```
 
-- **Fork the repository and clone it locally**. Connect your local to the original “upstream” repository by adding it as a remote. Pull in changes from “upstream” often so that you stay up to date so that when you submit your pull request, merge conflicts will be less likely. (See more detailed instructions here.)
-- **Create a branch** for your edits.
-- **Reference any relevant issues** or supporting documentation in your PR (for example, “Closes #37.”)
-- **Include screenshots of the before and after** if your changes include differences in HTML/CSS. Drag and drop the images into the body of your pull request.
-- **Test your changes!** Run your changes against any existing tests if they exist and create new ones when needed. Whether tests exist or not, make sure your changes don’t break the existing project.
-- **Contribute in the style of the project** to the best of your abilities. This may mean using indents, semi-colons or comments differently than you would in your own repository, but makes it easier for the maintainer to merge, others to understand and maintain in the future.
+6. **Build Release APK / AAB / بناء حزمة الإنتاج:**
+   ```bash
+   flutter build apk --release
+   flutter build appbundle --release
+   ```
 
-## Built With
+---
 
-- [Android Studio](https://developer.android.com/studio/install) - How to install Android Studio
-- [Flutter](https://flutter.dev) - Flutter Official website
+## 🔒 Security & Exclusions Notice / إشعار الأمان والاستثناءات
 
-## Author 😊
+This repository is curated to maintain clean standards:
+- Generated build directories (`build/`, `.dart_tool/`) are strictly excluded.
+- Private keystores (`*.jks`, `*.keystore`), `android/key.properties`, and local SDK paths are excluded.
+- Sensitive API credentials are not committed.
 
-#### Muhammad Talha Sultan
+---
 
-> You can also follow my GitHub Profile to stay updated about my latest projects: 
-> 
-> ![GitHub Follow](https://img.shields.io/github/followers/muhammadtalhasultan)
+## 📄 License / الترخيص
 
-> If you liked the repo then kindly support it by giving it a star ⭐!
+This project is developed for Islamic community benefit and mobile distribution. Please consult the repository owner for licensing terms and permissions.
 
-## License
+---
 
-MIT License
-
-Copyright (c) 2023 Muhammad Talha Sultan
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+**تم التطوير من قبل Eng. Ahmed Algabri • Developed by Eng. Ahmed Algabri**

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
+
+import '../../core/design/app_design_system.dart';
+import '../../core/localization/app_localization.dart';
 
 class LoadingWidget extends StatelessWidget {
   const LoadingWidget();
@@ -9,9 +11,19 @@ class LoadingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 500.w),
-          child: LottieBuilder.asset('assets/images/core/json/loading.json'),
+        child: Semantics(
+          label: context.tr('Loading'),
+          child: ExcludeSemantics(
+            child: SizedBox.square(
+              dimension: AppSpacing.x10 * 2,
+              child: LottieBuilder.asset(
+                'assets/images/core/json/loading.json',
+                animate:
+                    AppMotion.effective(context, AppMotion.standard) !=
+                    Duration.zero,
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -1,146 +1,100 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../routes/routes.dart';
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
-import '../../../../routes/routes.dart';
-import '../../utils/sirat_card.dart';
 import '../../hadith/data/hadith_repository.dart';
+import 'editorial_excerpt.dart';
 
-class HadessCard extends StatelessWidget {
+class HadessCard extends StatefulWidget {
   const HadessCard({super.key});
 
   @override
+  State<HadessCard> createState() => _HadessCardState();
+}
+
+class _HadessCardState extends State<HadessCard> {
+  Future<HadithEntry?>? _hadith;
+  bool? _includeEnglish;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final includeEnglish = !context.isArabic;
+    if (_includeEnglish != includeEnglish) {
+      _includeEnglish = includeEnglish;
+      _hadith = HadithRepository.instance.getHadithOfTheDay(
+        includeEnglish: includeEnglish,
+      );
+    }
+  }
+
+  void _browse() => Navigator.of(context).pushNamed(RouteGenerator.hadith);
+
+  @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = Theme.of(context).colorScheme.primary;
-
-    return SiratCard(
-      margin: EdgeInsets.zero,
-      padding: EdgeInsets.all(10),
+    final theme = Theme.of(context);
+    return AppCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.all(10.w),
-                decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Icon(
-                  CupertinoIcons.chat_bubble_2,
-                  color: primaryColor,
-                  size: 20.sp,
-                ),
-              ),
-              SizedBox(width: 12.w),
-              LocalizedText(
-                'Hadees of the Day',
-                style: TextStyle(
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-            ],
+          const AppSectionHeader(
+            icon: Icons.format_quote_rounded,
+            title: 'Hadees of the Day',
           ),
-          SizedBox(height: 10.h),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: [
-                  primaryColor.withValues(alpha: 0.1),
-                  primaryColor.withValues(alpha: 0.05),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
-            ),
-            child: FutureBuilder<HadithEntry?>(
-              future: HadithRepository.instance.getHadithOfTheDay(
-                includeEnglish: !context.isArabic,
-              ),
-              builder: (context, snapshot) {
-                final entry = snapshot.data;
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return Center(
-                    child: CircularProgressIndicator(color: primaryColor),
-                  );
-                }
-
-                if (entry == null) {
-                  return Column(
-                    children: [
-                      const LocalizedText('Hadith is unavailable right now.'),
-                      TextButton(
-                        onPressed: () => Navigator.of(
-                          context,
-                        ).pushNamed(RouteGenerator.hadith),
-                        child: const LocalizedText('Browse Hadiths'),
-                      ),
-                    ],
-                  );
-                }
-
-                final body = context.isArabic || entry.englishText.isEmpty
-                    ? entry.arabicText
-                    : entry.englishText;
-                return Column(
+          const SizedBox(height: AppSpacing.x3),
+          FutureBuilder<HadithEntry?>(
+            future: _hadith,
+            builder: (context, snapshot) {
+              final entry = snapshot.data;
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      CupertinoIcons.quote_bubble,
-                      color: primaryColor.withValues(alpha: 0.5),
-                      size: 24.sp,
-                    ),
-                    SizedBox(height: 12.h),
-                    Text(
-                      body,
-                      textDirection:
-                          context.isArabic || entry.englishText.isEmpty
-                          ? TextDirection.rtl
-                          : TextDirection.ltr,
-                      style: TextStyle(
-                        fontFamily: context.isArabic ? 'Uthman' : null,
-                        fontSize: 15.sp,
-                        height: 1.7,
-                        fontStyle: FontStyle.italic,
-                        color: isDark ? Colors.white70 : Colors.black54,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 16.h),
-                    Divider(
-                      color: primaryColor.withValues(alpha: 0.3),
-                      height: 1,
-                    ),
-                    SizedBox(height: 10.h),
-                    Text(
-                      context.isArabic
-                          ? '${entry.book.arabicName} • ${entry.number}'
-                          : '${entry.book.englishName} • ${entry.number}',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                        color: primaryColor,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(
-                        context,
-                      ).pushNamed(RouteGenerator.hadith),
-                      child: const LocalizedText('Browse Hadiths'),
-                    ),
+                    AppLoadingSkeleton(),
+                    SizedBox(height: AppSpacing.x2),
+                    AppLoadingSkeleton(width: 160),
                   ],
                 );
-              },
+              }
+              if (entry == null) {
+                return LocalizedText(
+                  'Hadith is unavailable right now.',
+                  style: theme.textTheme.bodyMedium,
+                );
+              }
+              final inArabic = context.isArabic || entry.englishText.isEmpty;
+              final book = context.isArabic
+                  ? entry.book.arabicName
+                  : entry.book.englishName;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EditorialExcerpt(
+                    key: ValueKey((book, entry.number, inArabic)),
+                    text: inArabic ? entry.arabicText : entry.englishText,
+                    direction: inArabic ? TextDirection.rtl : TextDirection.ltr,
+                    style: inArabic
+                        ? AppTypography.quranStyle(context, fontSize: 18)
+                        : theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.x2),
+                  Text(
+                    '$book · ${entry.number}',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppColors.primaryColor(context),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: _browse,
+              child: const LocalizedText('Browse Hadiths'),
             ),
           ),
         ],

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:qcf_quran/qcf_quran.dart';
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/model/surah.dart';
@@ -32,7 +33,7 @@ class SurahCard extends StatelessWidget {
     final page = getPageNumber(surah.id, 1);
     final endPage = getPageNumber(surah.id, getVerseCount(surah.id));
     return Material(
-      color: Colors.white,
+      color: AppColors.surface(context),
       child: InkWell(
         onTap: () {
           if (onOpenPageRange != null) {
@@ -60,42 +61,52 @@ class SurahCard extends StatelessWidget {
           );
         },
         child: Container(
-          height: 80.h,
-          padding: EdgeInsets.symmetric(horizontal: 28.w),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.x4.w,
+            vertical: AppSpacing.x3.h,
+          ),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: const Color(0xFFE0E0E0), width: 1.h),
+              bottom: BorderSide(color: AppColors.border(context), width: 1),
             ),
           ),
           child: Row(
             children: [
-              Text(
-                '${surah.id}.',
-                style: TextStyle(
-                  color: const Color(0xFF3F5E2E),
-                  fontSize: 19.sp,
-                  fontWeight: FontWeight.w800,
+              Container(
+                width: 36.w,
+                height: 36.w,
+                decoration: BoxDecoration(
+                  color: AppColors.softSurface(context),
+                  borderRadius: BorderRadius.circular(AppRadius.small.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${surah.id}',
+                  style: AppTypography.tabular(
+                    Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: AppColors.primaryColor(context),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: AppSpacing.x3.w),
               Expanded(
                 child: LocalizedText(
                   context.isArabic ? surah.nameAr : surah.nameEn,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: const Color(0xFF3F5E2E),
-                    fontSize: 19.sp,
-                    fontWeight: FontWeight.w800,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.text(context),
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              LocalizedText(
-                context.isArabic ? 'صفحة $page' : 'Page $page',
-                style: TextStyle(
-                  color: const Color(0xFF888888),
-                  fontSize: 18.sp,
-                ),
+              SizedBox(width: AppSpacing.x2.w),
+              AppBadgePill(
+                label: context.isArabic ? 'صفحة $page' : 'Page $page',
+                foregroundColor: AppColors.secondaryText(context),
+                backgroundColor: AppColors.softSurface(context),
               ),
             ],
           ),

@@ -2,7 +2,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/design/app_design_system.dart';
 import '../../../../routes/routes.dart';
@@ -114,36 +113,57 @@ class _WorshipAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.only(bottom: AppSpacing.x2.h),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: EdgeInsets.symmetric(
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.x2.h),
+      child: AppCard(
+        padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.x4.w,
-          vertical: AppSpacing.x1.h,
+          vertical: AppSpacing.x3.h,
         ),
-        leading: CircleAvatar(
-          backgroundColor: theme.colorScheme.primaryContainer,
-          foregroundColor: theme.colorScheme.primary,
-          child: Icon(icon),
-        ),
-        title: LocalizedText(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        subtitle: LocalizedText(
-          subtitle,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        trailing: Icon(
-          context.isArabic
-              ? Icons.chevron_left_rounded
-              : Icons.chevron_right_rounded,
-          color: theme.colorScheme.onSurfaceVariant,
+        onTap: onTap,
+        child: Row(
+          children: [
+            Container(
+              width: 42.w,
+              height: 42.w,
+              decoration: BoxDecoration(
+                color: AppColors.softSurface(context),
+                borderRadius: BorderRadius.circular(AppRadius.medium.r),
+              ),
+              child: Icon(
+                icon,
+                color: AppColors.primaryColor(context),
+                size: 20.sp,
+              ),
+            ),
+            SizedBox(width: AppSpacing.x3.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LocalizedText(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  LocalizedText(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.secondaryText(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: AppSpacing.x2.w),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.secondaryText(context),
+              size: 20.sp,
+            ),
+          ],
         ),
       ),
     );

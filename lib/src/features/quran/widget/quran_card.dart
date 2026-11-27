@@ -59,12 +59,7 @@ class QuranCard extends StatelessWidget {
 
         return Container(
           padding: kPagePadding,
-          decoration: BoxDecoration(
-            color: isCurrentAyah && audioState.isActive
-                ? Theme.of(context).primaryColor.withValues(alpha: 0.08)
-                : null,
-            borderRadius: BorderRadius.circular(12.r),
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r)),
           child: Row(
             children: [
               Column(

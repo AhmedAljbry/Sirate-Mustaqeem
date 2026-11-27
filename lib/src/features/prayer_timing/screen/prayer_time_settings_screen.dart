@@ -1,17 +1,55 @@
+import 'dart:async';
+
 import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/notification/adhan_catalog.dart';
+import '../../../core/notification/notification_service.dart';
 import '../../../core/util/bloc/location/location_bloc.dart';
 import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
 import '../../../core/util/constants.dart';
+import '../../setting/widget/adhan_preview_card.dart';
 import '../../utils/bottom_sheet_select.dart';
 
-class PrayerTimeSettingsScreen extends StatelessWidget {
+class PrayerTimeSettingsScreen extends StatefulWidget {
   const PrayerTimeSettingsScreen({super.key});
+
+  @override
+  State<PrayerTimeSettingsScreen> createState() =>
+      _PrayerTimeSettingsScreenState();
+}
+
+class _PrayerTimeSettingsScreenState extends State<PrayerTimeSettingsScreen> {
+  final NotificationService _notifications = NotificationService();
+  String _adhanVoiceId = AdhanCatalog.defaultVoiceId;
+  String _adhanSoundMode = 'full';
+  bool _backgroundCountdownEnabled = false;
+  bool _loadingNotificationPrefs = true;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadNotificationPrefs());
+  }
+
+  Future<void> _loadNotificationPrefs() async {
+    final values = await Future.wait<Object>([
+      _notifications.getAdhanVoiceId(),
+      _notifications.getAdhanSoundMode(),
+      _notifications.getBackgroundCountdownEnabled(),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _adhanVoiceId = values[0] as String;
+      _adhanSoundMode = values[1] as String;
+      _backgroundCountdownEnabled = values[2] as bool;
+      _loadingNotificationPrefs = false;
+    });
+  }
 
   void _refreshTimings(BuildContext context) {
     final locationState = BlocProvider.of<LocationBloc>(context).state;
@@ -87,13 +125,41 @@ class PrayerTimeSettingsScreen extends StatelessWidget {
                     _StepSettingRow(
                       label: 'Hijri date adjustment',
                       value: state.hijriAdjustmentDays,
-                      min: 0,
+                      min: -2,
                       max: 2,
                       onChanged: (value) {
                         BlocProvider.of<PrayerTimeConfigBloc>(
                           context,
                         ).add(SetHijriAdjustmentDays(value));
                         _refreshTimings(context);
+                      },
+                    ),
+                    const Divider(),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      value: _backgroundCountdownEnabled,
+                      onChanged: _loadingNotificationPrefs
+                          ? null
+                          : (enabled) async {
+                              setState(
+                                () => _backgroundCountdownEnabled = enabled,
+                              );
+                              await _notifications
+                                  .setBackgroundCountdownEnabled(enabled);
+                            },
+                      title: const LocalizedText(
+                        'Live prayer countdown in background',
+                      ),
+                      subtitle: const LocalizedText(
+                        'Keep a silent live countdown to the next prayer in your notification shade.',
+                      ),
+                    ),
+                    AdhanPreviewCard(
+                      selectedVoiceId: _adhanVoiceId,
+                      adhanSoundMode: _adhanSoundMode,
+                      onVoiceChanged: (voiceId) async {
+                        setState(() => _adhanVoiceId = voiceId);
+                        await _notifications.setAdhanVoiceId(voiceId);
                       },
                     ),
                     const Divider(),

@@ -5,6 +5,7 @@ import '../src/features/allah_name/screen/allah_name_screen.dart';
 import '../src/features/bottom_tab/screen/tab_screen.dart';
 import '../src/features/dua/screen/dua_screen.dart';
 import '../src/features/hadith/screen/hadith_screen.dart';
+import '../src/features/hijri_calendar/screen/hijri_calendar_screen.dart';
 import '../src/features/error/screen/database_error_screen.dart';
 import '../src/features/fasting/screen/fasting_tracker_screen.dart';
 import '../src/features/live_tv/screen/live_tv_screen.dart';
@@ -14,6 +15,7 @@ import '../src/features/permission/screen/location_permission_screen.dart';
 import '../src/features/permission/screen/notification_permission_screen.dart';
 import '../src/features/prayer_timing/screen/prayer_timing_screen.dart';
 import '../src/features/prayer_timing/screen/prayer_time_settings_screen.dart';
+import '../src/features/prayer_timing/screen/prayer_alarm_screen.dart';
 import '../src/features/salah_tracking/screen/salah_tracking_screen.dart';
 import '../src/features/qibla/screen/qibla_screen.dart';
 import '../src/features/quran/screen/option_screen.dart';
@@ -27,6 +29,7 @@ class RouteGenerator {
   static const String splash = '/';
   static const String tabScreen = '/tab';
   static const String prayerTimingPage = '/prayer_timing';
+  static const String prayerAlarm = '/prayer_alarm';
   static const String prayerTimeSettings = '/prayer_time_settings';
   static const String salahTracking = '/salah_tracking';
   static const String qibla = '/qibla';
@@ -42,6 +45,7 @@ class RouteGenerator {
   static const String hadith = '/hadith';
   static const String backupRestore = '/backup_restore';
   static const String fastingTracker = '/fasting_tracker';
+  static const String hijriCalendar = '/hijri_calendar';
   static const String zakatCalculator = '/zakat_calculator';
   static const String locationPermission = '/location_permission';
   static const String notificationPermission = '/notification_permission';
@@ -55,6 +59,14 @@ class RouteGenerator {
       case tabScreen:
         return MaterialPageRoute(builder: (_) => const TabScreen());
       case prayerTimingPage:
+        return MaterialPageRoute(builder: (_) => const PrayerTimingScreen());
+      case prayerAlarm:
+        final details = settings.arguments;
+        if (details is PrayerAlarmDetails) {
+          return MaterialPageRoute(
+            builder: (_) => PrayerAlarmScreen(details: details),
+          );
+        }
         return MaterialPageRoute(builder: (_) => const PrayerTimingScreen());
       case prayerTimeSettings:
         return MaterialPageRoute(
@@ -88,6 +100,8 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const BackupRestoreScreen());
       case fastingTracker:
         return MaterialPageRoute(builder: (_) => const FastingTrackerScreen());
+      case hijriCalendar:
+        return MaterialPageRoute(builder: (_) => const HijriCalendarScreen());
       case zakatCalculator:
         return MaterialPageRoute(builder: (_) => const ZakatCalculatorScreen());
       case locationPermission:

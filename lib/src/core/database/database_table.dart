@@ -16,26 +16,24 @@ class DatabaseTable {
     BuildContext context,
   ) async {
     try {
-      List<Map<String, Object?>> duas = await db.query('dua');
+      final results = await Future.wait([
+        db.query('dua'),
+        DatabaseService().getFavoriteAyatIdsByLatest(db),
+        db.query('tasbih'),
+        db.query('juz'),
+      ]);
+
+      final duas = results[0] as List<Map<String, Object?>>;
+      final favoriteAyatIds = results[1] as List<int>;
+      final tasbihs = results[2] as List<Map<String, Object?>>;
+      final juzs = results[3] as List<Map<String, Object?>>;
 
       BlocProvider.of<DuaBloc>(context).add(FetchDua(duas));
-
-      BlocProvider.of<QuranBloc>(context).add(
-        FetchQuran(
-          favoriteAyatIds: await DatabaseService().getFavoriteAyatIdsByLatest(
-            db,
-          ),
-        ),
-      );
-
+      BlocProvider.of<QuranBloc>(
+        context,
+      ).add(FetchQuran(favoriteAyatIds: favoriteAyatIds));
       BlocProvider.of<SurahBloc>(context).add(FetchSurah());
-
-      List<Map<String, Object?>> tasbihs = await db.query('tasbih');
-
       BlocProvider.of<TasbihBloc>(context).add(FetchTasbih(tasbihs));
-
-      List<Map<String, Object?>> juzs = await db.query('juz');
-
       BlocProvider.of<JuzBloc>(context).add(FetchJuz(juzs));
     } catch (e) {
       throw LocalException(e.toString());

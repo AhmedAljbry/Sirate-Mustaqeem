@@ -52,14 +52,16 @@ class DatabaseService {
       final pathName = '$databasesPath/$DATABASE_FILE';
 
       final Database db = await openDatabase(pathName);
-      await _ensureQuranFavoritesTable(db);
-      await _ensureSalahTrackingTables(db);
-      await _ensureTasbihProgressTable(db);
-      await TasbihSessionRepository.ensureSchema(db);
+      await Future.wait([
+        _ensureQuranFavoritesTable(db),
+        _ensureSalahTrackingTables(db),
+        _ensureTasbihProgressTable(db),
+        TasbihSessionRepository.ensureSchema(db),
+        _ensureAzkarTrackingTable(db),
+        _ensureFastingTrackingTable(db),
+        ZakatRepository.ensureSchema(db),
+      ]);
       await TasbihSessionRepository.markInterruptedSessions(db);
-      await _ensureAzkarTrackingTable(db);
-      await _ensureFastingTrackingTable(db);
-      await ZakatRepository.ensureSchema(db);
 
       await DatabaseTable.cachedDataFromDb(db, context);
 

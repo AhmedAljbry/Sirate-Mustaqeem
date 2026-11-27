@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import '../../../core/design/app_design_system.dart';
+import '../../../core/localization/localized_text.dart';
 import '../../../core/error/failures.dart';
 import '../../../core/util/constants.dart';
 import 'local_failure_content.dart';
@@ -23,24 +23,34 @@ class FailureWidget extends StatelessWidget {
       onRefresh: () async {
         refreshFunction();
       },
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Container(
-          height:
-              1.sh -
-              ScreenUtil().bottomBarHeight -
-              ScreenUtil().statusBarHeight -
-              (withAppbar ? 50 : 0),
-          padding: kPagePadding,
-          width: 1.sw,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (failure is RemoteFailure)
-                RemoteFailureContent(failure as RemoteFailure),
-              if (failure is LocalFailure)
-                LocalFailureContent(failure as LocalFailure),
-            ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Padding(
+                  padding: kPagePadding,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (failure is RemoteFailure)
+                        RemoteFailureContent(failure as RemoteFailure),
+                      if (failure is LocalFailure)
+                        LocalFailureContent(failure as LocalFailure),
+                      const SizedBox(height: AppSpacing.x3),
+                      OutlinedButton.icon(
+                        onPressed: refreshFunction,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const LocalizedText('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

@@ -23,4 +23,16 @@ plugins {
     id "com.android.application" version "9.3.1" apply false
 }
 
+// Set the shared Flutter build directory before AGP applies its plugins.
+// AGP resolves its generated default ProGuard file during plugin setup, so
+// changing the directory later in the root build script leaves R8 with a
+// stale path under android/app/build.
+def sharedBuildDirectory = new File(settingsDir, "../build")
+gradle.beforeProject { project ->
+    def projectBuildDirectory = project == gradle.rootProject
+            ? sharedBuildDirectory
+            : new File(sharedBuildDirectory, project.name)
+    project.layout.buildDirectory.set(projectBuildDirectory)
+}
+
 include(":app")

@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import '../../../core/design/app_design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,13 +16,11 @@ import '../bloc/selected_surah/selected_surah_bloc.dart';
 import '../cubit/quran_cubit.dart';
 import '../cubit/quran_reading_cubit.dart';
 import '../cubit/quran_section_cubit.dart';
-import 'quran_audio_screen.dart';
+import '../audio/quran_audio_catalog.dart';
+import '../bloc/quran_theme/quran_theme_bloc.dart';
 import 'quran_page_reader_screen.dart';
 import 'quran_search_screen.dart';
 import 'selected_quran_screen.dart';
-
-const _indexGreen = Color(0xFF10A65B);
-const _indexMint = Color(0xFFD8F1E5);
 
 class QuranAudioIndexScreen extends StatefulWidget {
   const QuranAudioIndexScreen({super.key});
@@ -58,14 +56,8 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
     );
   }
 
-  void _openReciters({int? surahId}) {
-    if (surahId != null) {
-      context.read<QuranSectionCubit>().selectAudioSurah(surahId);
-    }
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const QuranAudioScreen()));
-  }
+  void _selectReciter(String edition) =>
+      context.read<QuranThemeBloc>().add(SetAudioEdition(edition));
 
   void _openSearch() {
     final quranCubit = context.read<QuranCubit>();
@@ -216,22 +208,17 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
     final reading = context.watch<QuranReadingCubit>().state;
     final surahs = context.watch<SurahBloc>().state.surahs;
     final juzs = context.watch<JuzBloc>().state.juzs;
+    final audioEdition = context.watch<QuranThemeBloc>().state.audioEdition;
+    final reciters = quranAudios
+        .where(
+          (reciter) =>
+              reciter.language == 'ar' && reciter.type == 'versebyverse',
+        )
+        .toList(growable: false);
 
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF171717),
-        elevation: 0,
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.white,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-        ),
-        title: const LocalizedText(
-          'Al-Quran',
-          style: TextStyle(fontSize: 25, fontWeight: FontWeight.w500),
-        ),
+        title: const LocalizedText('Al-Quran'),
         actions: [
           IconButton(
             tooltip: context.tr('Bookmark'),
@@ -243,10 +230,22 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
             onPressed: _openSearch,
             icon: const Icon(Icons.search_rounded),
           ),
-          IconButton(
+          PopupMenuButton<String>(
             tooltip: context.tr('Audio reciter'),
-            onPressed: () => _openReciters(),
             icon: const Icon(Icons.record_voice_over_rounded),
+            onSelected: _selectReciter,
+            itemBuilder: (context) => [
+              for (final reciter in reciters)
+                CheckedPopupMenuItem<String>(
+                  value: reciter.id,
+                  checked: audioEdition == reciter.id,
+                  child: Text(
+                    context.isArabic ? reciter.name : reciter.englishName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -262,7 +261,7 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
               Padding(
                 padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
                 child: Material(
-                  color: _indexMint,
+                  color: AppColors.softSurface(context),
                   borderRadius: BorderRadius.circular(15.r),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(15.r),
@@ -281,7 +280,7 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: _indexGreen,
+                                color: AppColors.primaryColor(context),
                                 fontSize: 15.sp,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -289,7 +288,7 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
                           ),
                           Icon(
                             Icons.arrow_forward_rounded,
-                            color: _indexGreen,
+                            color: AppColors.primaryColor(context),
                             size: 28.sp,
                           ),
                         ],
@@ -340,11 +339,10 @@ class _AudioIndexTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 54.h,
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9EAF0),
+        color: AppColors.softSurface(context),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Row(
@@ -380,18 +378,23 @@ class _AudioIndexTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Material(
-        color: selected ? _indexGreen : Colors.transparent,
+        color: selected ? AppColors.primaryColor(context) : Colors.transparent,
         borderRadius: BorderRadius.circular(12.r),
         child: InkWell(
           borderRadius: BorderRadius.circular(12.r),
           onTap: onTap,
-          child: Center(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: selected ? Colors.white : Colors.black,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w500,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.x3),
+            child: Center(
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: selected
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : AppColors.text(context),
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -417,15 +420,17 @@ class _AudioSurahTile extends StatelessWidget {
         : '$place - ${surah.ayats} ayat';
 
     return Material(
-      color: Colors.white,
+      color: AppColors.surface(context),
       child: InkWell(
         onTap: onTap,
         child: Container(
-          height: 82.h,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.x4,
+            vertical: AppSpacing.x3,
+          ),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: const Color(0xFFE6E7EB), width: 1.h),
+              bottom: BorderSide(color: AppColors.border(context), width: 1.h),
             ),
           ),
           child: Directionality(
@@ -437,13 +442,13 @@ class _AudioSurahTile extends StatelessWidget {
                   height: 48.w,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: _indexMint,
+                    color: AppColors.softSurface(context),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Text(
                     '${surah.id}',
                     style: TextStyle(
-                      color: _indexGreen,
+                      color: AppColors.primaryColor(context),
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w600,
                     ),
@@ -465,7 +470,7 @@ class _AudioSurahTile extends StatelessWidget {
                             ? TextAlign.right
                             : TextAlign.left,
                         style: TextStyle(
-                          color: Colors.black,
+                          color: AppColors.text(context),
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
                         ),
@@ -479,7 +484,7 @@ class _AudioSurahTile extends StatelessWidget {
                             ? TextAlign.right
                             : TextAlign.left,
                         style: TextStyle(
-                          color: const Color(0xFF414141),
+                          color: AppColors.secondaryText(context),
                           fontSize: 13.sp,
                         ),
                       ),
@@ -496,7 +501,7 @@ class _AudioSurahTile extends StatelessWidget {
                         fontFamily: SurahFontHelper.fontFamily,
                         package: 'qcf_quran',
                         fontSize: 28.sp,
-                        color: Colors.black,
+                        color: AppColors.text(context),
                       ),
                     ),
                     maxLines: 1,
@@ -523,15 +528,17 @@ class _AudioJuzTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface(context),
       child: InkWell(
         onTap: onTap,
         child: Container(
-          height: 82.h,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.x4,
+            vertical: AppSpacing.x3,
+          ),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: const Color(0xFFE6E7EB), width: 1.h),
+              bottom: BorderSide(color: AppColors.border(context), width: 1.h),
             ),
           ),
           child: Row(
@@ -541,13 +548,13 @@ class _AudioJuzTile extends StatelessWidget {
                 height: 48.w,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: _indexMint,
+                  color: AppColors.softSurface(context),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Text(
                   '${juz.id}',
                   style: TextStyle(
-                    color: _indexGreen,
+                    color: AppColors.primaryColor(context),
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w600,
                   ),
@@ -567,7 +574,7 @@ class _AudioJuzTile extends StatelessWidget {
                           ? TextAlign.right
                           : TextAlign.left,
                       style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.text(context),
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
                       ),
@@ -580,7 +587,7 @@ class _AudioJuzTile extends StatelessWidget {
                           ? TextAlign.right
                           : TextAlign.left,
                       style: TextStyle(
-                        color: const Color(0xFF414141),
+                        color: AppColors.secondaryText(context),
                         fontFamily: 'Uthman',
                         fontSize: 14.sp,
                       ),

@@ -43,13 +43,71 @@ class QuranWirdState extends Equatable {
     return (remainingPages / pagesPerDay).ceil();
   }
 
+  int get totalPlanPages => math.max(1, totalPages - startPage + 1).toInt();
+
+  int get actualPagesRead =>
+      (nextPage - startPage).clamp(0, totalPlanPages).toInt();
+
+  int get elapsedDays {
+    final start = startedAt;
+    if (start == null) return 0;
+    final today = DateTime.now();
+    return math.max(
+      0,
+      DateTime(today.year, today.month, today.day)
+          .difference(DateTime(start.year, start.month, start.day))
+          .inDays,
+    );
+  }
+
+  int get estimatedDaysToFinish {
+    if (isComplete) return 0;
+    return (remainingPages / math.max(1, pagesPerDay)).ceil();
+  }
+
+  DateTime get estimatedCompletionDate =>
+      DateTime.now().add(Duration(days: estimatedDaysToFinish));
+
+  int get expectedPagesBeforeToday =>
+      math.min(totalPlanPages, elapsedDays * pagesPerDay).toInt();
+
+  int get expectedPagesIncludingToday =>
+      math.min(totalPlanPages, (elapsedDays + 1) * pagesPerDay).toInt();
+
+  int get pagesBehind {
+    if (!isActive || isComplete) return 0;
+    return math.max(0, expectedPagesBeforeToday - actualPagesRead).toInt();
+  }
+
+  int get daysBehind {
+    if (pagesBehind <= 0) return 0;
+    return (pagesBehind / math.max(1, pagesPerDay)).ceil();
+  }
+
+  int get pagesAhead {
+    if (!isActive) return 0;
+    if (isComplete) {
+      return math.max(0, (targetDays - (elapsedDays + 1)) * pagesPerDay).toInt();
+    }
+    return math.max(0, actualPagesRead - expectedPagesIncludingToday).toInt();
+  }
+
+  int get daysAhead {
+    if (pagesAhead <= 0) return 0;
+    return (pagesAhead / math.max(1, pagesPerDay)).ceil();
+  }
+
+  int get requiredPagesPerDayToCatchUp {
+    if (isComplete) return 0;
+    final remainingTargetDays = math.max(1, targetDays - elapsedDays);
+    return (remainingPages / remainingTargetDays).ceil();
+  }
+
   int get daysLate {
+    if (daysBehind > 0) return daysBehind;
     final start = startedAt;
     if (start == null || isComplete) return 0;
-    final elapsed = DateTime.now()
-        .difference(DateTime(start.year, start.month, start.day))
-        .inDays;
-    return math.max(0, elapsed - targetDays).toInt();
+    return math.max(0, elapsedDays - targetDays).toInt();
   }
 
   double get progress => ((nextPage - startPage) / (totalPages - startPage + 1))
@@ -169,6 +227,15 @@ class QuranWirdCubit extends HydratedCubit<QuranWirdState> {
         lastCompletedEndPage: endPage,
       ),
     );
+  }
+
+  void logExtraPages(int pages) {
+    if (!state.isActive || state.isComplete || pages < 1) return;
+    final next = math.min(
+      QuranWirdState.totalPages + 1,
+      state.nextPage + pages,
+    );
+    emit(state.copyWith(nextPage: next));
   }
 
   void reset() => emit(const QuranWirdState());

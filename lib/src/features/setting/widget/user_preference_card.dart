@@ -8,13 +8,16 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/language_cubit.dart';
+import '../../../core/notification/adhan_catalog.dart';
 import '../../../core/notification/notification_service.dart';
+import '../../../core/update/app_update_service.dart';
 import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/bloc/location/location_bloc.dart';
 import '../../../core/util/bloc/theme/theme_bloc.dart';
 import '../../../core/util/bloc/time_format/time_format_bloc.dart';
 import '../../utils/sirat_card.dart';
 import '../controller/setting_controller.dart';
+import 'adhan_preview_card.dart';
 import 'change_format_switch.dart';
 import 'change_notification_switch.dart';
 
@@ -36,6 +39,10 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
   bool _locationPermissionLoading = true;
   bool _loadingReminderSettings = true;
   bool _savingReminderSettings = false;
+  String _adhanSoundMode = 'full';
+  String _adhanVoiceId = AdhanCatalog.defaultVoiceId;
+  bool _backgroundCountdownEnabled = false;
+  bool _savingAdhanSound = false;
 
   @override
   void initState() {
@@ -66,6 +73,9 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
         _notifications.getSalawatReminderInterval(),
         _notifications.hasAdhanDndAccess(),
         _notifications.getAdhanDndBypassRequested(),
+        _notifications.getAdhanSoundMode(),
+        _notifications.getAdhanVoiceId(),
+        _notifications.getBackgroundCountdownEnabled(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -73,6 +83,9 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
         _salawatInterval = values[1] as int;
         _dndAccess = values[2] as bool;
         _dndBypassEnabled = values[3] as bool;
+        _adhanSoundMode = values[4] as String;
+        _adhanVoiceId = values[5] as String;
+        _backgroundCountdownEnabled = values[6] as bool;
         _loadingReminderSettings = false;
       });
     } catch (_) {
@@ -165,6 +178,36 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
     await _notifications.setAdhanDndBypassRequested(true);
     await _notifications.requestAdhanDndAccess();
     await _refreshDndAccess();
+  }
+
+  Future<void> _requestFullScreenPrayerAccess() async {
+    await _notifications.requestFullScreenPrayerPermission();
+  }
+
+  Future<void> _setAdhanSoundMode(String mode) async {
+    setState(() => _savingAdhanSound = true);
+    try {
+      await _notifications.setAdhanSoundMode(mode);
+      if (mounted) setState(() => _adhanSoundMode = mode);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.tr('Could not save Adhan sound.'))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingAdhanSound = false);
+    }
+  }
+
+  Future<void> _setAdhanVoice(String voiceId) async {
+    setState(() => _adhanVoiceId = voiceId);
+    await _notifications.setAdhanVoiceId(voiceId);
+  }
+
+  Future<void> _setBackgroundCountdown(bool enabled) async {
+    setState(() => _backgroundCountdownEnabled = enabled);
+    await _notifications.setBackgroundCountdownEnabled(enabled);
   }
 
   Future<void> _setDndBypass(bool enabled) async {
@@ -415,6 +458,108 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
               ),
             ),
           const Divider(),
+          Padding(
+            padding: EdgeInsetsDirectional.only(top: 4.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LocalizedText(
+                  'Full-screen prayer alert',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                const LocalizedText(
+                  'When the phone is locked, Android can open the prayer screen over the lock screen. Recent Android versions may ask you to allow full-screen alerts.',
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _requestFullScreenPrayerAccess,
+                    icon: const Icon(Icons.open_in_full_rounded),
+                    label: const LocalizedText(
+                      'Allow full-screen prayer alerts',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LocalizedText(
+                      'Prayer alert sound',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    LocalizedText(
+                      'Choose the built-in full Adhan, the device alert sound, or silence.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 10.w),
+              DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _adhanSoundMode,
+                  isDense: true,
+                  onChanged: _savingAdhanSound || _loadingReminderSettings
+                      ? null
+                      : (value) {
+                          if (value != null) _setAdhanSoundMode(value);
+                        },
+                  items: const ['full', 'device', 'silent']
+                      .map(
+                        (mode) => DropdownMenuItem(
+                          value: mode,
+                          child: LocalizedText(switch (mode) {
+                            'full' => 'Full Adhan',
+                            'device' => 'Device sound',
+                            _ => 'Silent',
+                          }),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ],
+          ),
+          AdhanPreviewCard(
+            selectedVoiceId: _adhanVoiceId,
+            adhanSoundMode: _adhanSoundMode,
+            onVoiceChanged: _setAdhanVoice,
+          ),
+          const Divider(),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: _backgroundCountdownEnabled,
+            onChanged: _loadingReminderSettings ? null : _setBackgroundCountdown,
+            title: LocalizedText(
+              'Live prayer countdown in background',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            subtitle: LocalizedText(
+              'Keep a silent live countdown to the next prayer in your notification shade.',
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+          const Divider(),
           if (_dndAccess)
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
@@ -459,6 +604,37 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
                 ],
               ),
             ),
+          const Divider(),
+          FutureBuilder<String>(
+            future: AppUpdateService.instance.getVersionLabel(),
+            builder: (context, snapshot) {
+              final version = snapshot.data ?? '1.0.0';
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.system_update_rounded,
+                  color: theme.colorScheme.primary,
+                ),
+                title: LocalizedText(
+                  'Check for updates',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  '${context.tr('Version')} $version',
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                trailing: FilledButton.tonal(
+                  onPressed: () => AppUpdateService.instance.checkForUpdate(
+                    context,
+                    userInitiated: true,
+                  ),
+                  child: const LocalizedText('Check'),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );

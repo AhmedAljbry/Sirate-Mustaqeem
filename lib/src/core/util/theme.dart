@@ -54,12 +54,44 @@ ThemeData _buildTheme(Brightness brightness) {
     scaffoldBackgroundColor: background,
     canvasColor: background,
     cardColor: surface,
+    splashFactory: InkRipple.splashFactory,
     textTheme: AppTypography.forBrightness(brightness),
     extensions: [isDark ? AppSemanticColors.dark : AppSemanticColors.light],
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+      },
+    ),
     dividerTheme: DividerThemeData(
       color: border,
       thickness: 1,
       space: AppSpacing.x4,
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: secondaryText,
+      selectedColor: primary,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.medium),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      side: BorderSide(color: border),
+      backgroundColor: surface,
+      selectedColor: scheme.primaryContainer,
+      checkmarkColor: primary,
+    ),
+    tabBarTheme: TabBarThemeData(
+      indicatorSize: TabBarIndicatorSize.label,
+      labelColor: primary,
+      unselectedLabelColor: secondaryText,
+      dividerColor: border,
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: background,
@@ -98,12 +130,20 @@ ThemeData _buildTheme(Brightness brightness) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
       indicatorColor: isDark
           ? AppColors.darkElevatedSurface
           : AppColors.lightSoftGreen,
       elevation: 0,
-      height: 72,
+      height: 68,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return IconThemeData(
+          color: selected ? primary : secondaryText,
+          size: 22,
+        );
+      }),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return AppTypography.forBrightness(brightness).labelSmall?.copyWith(

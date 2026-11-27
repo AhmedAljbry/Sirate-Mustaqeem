@@ -428,9 +428,7 @@ class QuranCloudAyahCard extends StatelessWidget {
       margin: EdgeInsets.symmetric(vertical: 6.h),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: isCurrentAyah && audioState.isActive
-            ? theme.primaryColor.withValues(alpha: 0.08)
-            : theme.cardColor,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: theme.primaryColor.withValues(alpha: 0.10)),
       ),

@@ -49,7 +49,7 @@ class NotificationPermissionScreen extends StatelessWidget {
               ),
               SizedBox(height: 8.h),
               LocalizedText(
-                'Android may ask for access to schedule exact prayer reminders so they arrive on time.',
+                'Android may ask for exact alarm access so prayer alerts arrive on time, and full-screen access so the prayer screen can wake your locked phone.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -58,6 +58,8 @@ class NotificationPermissionScreen extends StatelessWidget {
                 onPressed: () async {
                   if (await Permission.notification.request().isGranted) {
                     await NotificationService().requestExactAlarmPermission();
+                    await NotificationService()
+                        .requestFullScreenPrayerPermission();
                     await _openApp(context);
                   } else {
                     await _openApp(context);

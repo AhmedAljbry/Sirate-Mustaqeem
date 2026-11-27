@@ -1,14 +1,17 @@
 import 'dart:async';
 
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/util/bloc/quran/quran_bloc.dart';
 import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
 import '../../../core/util/controller/share_controller.dart';
 import '../../../core/util/model/quran.dart';
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../bottom_tab/bloc/tab/tab_bloc.dart' as app_tabs;
@@ -19,11 +22,6 @@ import '../cubit/quran_reading_cubit.dart';
 import '../cubit/quran_wird_cubit.dart';
 import '../data/alquran_cloud_repository.dart';
 import 'quran_page_reader_screen.dart';
-
-const _wirdGreen = Color(0xFF3D7900);
-const _wirdInk = Color(0xFF3F5E2E);
-const _wirdCream = Color(0xFFF0EFE6);
-const _wirdYellow = Color(0xFFFFD918);
 
 class QuranWirdScreen extends StatefulWidget {
   const QuranWirdScreen({super.key, this.embedded = false});
@@ -83,12 +81,15 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
   }
 
   void _onDurationChanged(int days) {
-    final safeDays = days.clamp(1, _remainingJuzCount());
+    final maxDays = _portionUnit == 'juz'
+        ? _remainingJuzCount()
+        : _remainingPages();
+    final safeDays = days.clamp(1, maxDays);
     setState(() {
       _durationDays = safeDays;
       _dailyPortion = _portionUnit == 'juz'
-          ? (_remainingJuzCount() / safeDays).ceil()
-          : (_remainingPages() / safeDays).ceil();
+          ? (_remainingJuzCount() / safeDays).ceil().clamp(1, 30)
+          : (_remainingPages() / safeDays).ceil().clamp(1, _remainingPages());
     });
   }
 
@@ -97,8 +98,8 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
     setState(() {
       _dailyPortion = value;
       _durationDays = _portionUnit == 'juz'
-          ? (_remainingJuzCount() / value).ceil()
-          : (_remainingPages() / value).ceil();
+          ? (_remainingJuzCount() / value).ceil().clamp(1, 30)
+          : (_remainingPages() / value).ceil().clamp(1, _remainingPages());
     });
   }
 
@@ -106,10 +107,26 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
     if (unit == null) return;
     setState(() {
       _portionUnit = unit;
-      _dailyPortion = unit == 'juz'
-          ? (_remainingJuzCount() / _durationDays).ceil()
-          : (_remainingPages() / _durationDays).ceil();
+      if (unit == 'juz') {
+        _durationDays = _durationDays.clamp(1, _remainingJuzCount());
+        _dailyPortion = (_remainingJuzCount() / _durationDays)
+            .ceil()
+            .clamp(1, _remainingJuzCount());
+      } else {
+        _durationDays = _durationDays.clamp(1, _remainingPages());
+        _dailyPortion = (_remainingPages() / _durationDays)
+            .ceil()
+            .clamp(1, _remainingPages());
+      }
     });
+  }
+
+  int _offlineJuzStartPage(int juz) {
+    if (juz <= 1) return 1;
+    final surahAndVerses = quran_pkg.getSurahAndVersesFromJuz(juz);
+    final firstSurah = surahAndVerses.keys.first;
+    final firstVerse = surahAndVerses[firstSurah]!.first;
+    return quran_pkg.getPageNumber(firstSurah, firstVerse);
   }
 
   Future<void> _continueToOptions() async {
@@ -120,18 +137,27 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
     try {
       final startPage = _startJuz == 0
           ? 1
-          : (await _repository.getJuzText(_startJuz)).first.page;
+          : _offlineJuzStartPage(_startJuz);
       if (!mounted) return;
+      final remainingPages = QuranWirdState.totalPages - startPage + 1;
+      final remainingJuz = _remainingJuzCount();
+      final nextUnit = remainingJuz <= 2 ? 'pages' : _portionUnit;
+      final defaultDays = nextUnit == 'juz'
+          ? remainingJuz.clamp(1, 30)
+          : remainingPages.clamp(1, 30);
       setState(() {
         _startPage = startPage;
-        _dailyPortion = _portionUnit == 'juz'
-            ? (_remainingJuzCount() / _durationDays).ceil()
-            : (_remainingPages() / _durationDays).ceil();
+        _portionUnit = nextUnit;
+        _durationDays = defaultDays;
+        _dailyPortion = nextUnit == 'juz'
+            ? (remainingJuz / defaultDays).ceil().clamp(1, 30)
+            : (remainingPages / defaultDays).ceil().clamp(1, remainingPages);
         _setupStep = 1;
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _setupError = 'Could not load the starting juz.');
+      }
     } finally {
       if (mounted) setState(() => _startingPlan = false);
     }
@@ -342,10 +368,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _wirdCream,
       appBar: AppBar(
-        backgroundColor: _wirdGreen,
-        foregroundColor: Colors.white,
         centerTitle: false,
         leading: BlocBuilder<QuranWirdCubit, QuranWirdState>(
           builder: (context, state) =>
@@ -446,11 +469,11 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
   Widget _buildBottomNavigation(BuildContext context) {
     return BlocBuilder<app_tabs.TabBloc, app_tabs.TabState>(
       builder: (context, tabState) => BottomNavigationBar(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.surface(context),
         type: BottomNavigationBarType.fixed,
         currentIndex: tabState.index,
-        selectedItemColor: const Color(0xFF68C82D),
-        unselectedItemColor: Colors.white,
+        selectedItemColor: AppColors.primaryColor(context),
+        unselectedItemColor: AppColors.secondaryText(context),
         selectedIconTheme: IconThemeData(size: 27.sp),
         unselectedIconTheme: IconThemeData(size: 25.sp),
         selectedFontSize: 13.sp,
@@ -499,7 +522,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                   'Choose the place or Juz where you want to begin the Khatmah.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: const Color(0xFF555555),
+                    color: AppColors.secondaryText(context),
                     fontSize: 26.sp,
                     fontWeight: FontWeight.w800,
                     height: 1.45,
@@ -511,7 +534,10 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
               children: [
                 LocalizedText(
                   'Start from:',
-                  style: TextStyle(fontSize: 18.sp, color: Colors.black54),
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    color: AppColors.secondaryText(context),
+                  ),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
@@ -522,7 +548,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                     alignment: AlignmentDirectional.centerEnd,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.surface(context),
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 18.w,
                         vertical: 15.h,
@@ -585,7 +611,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                     'Choose how long you want to take to finish, or how much you want to read each day.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: const Color(0xFF555555),
+                      color: AppColors.secondaryText(context),
                       fontSize: 24.sp,
                       fontWeight: FontWeight.w800,
                       height: 1.5,
@@ -597,7 +623,10 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                 children: [
                   LocalizedText(
                     'Khatmah duration:',
-                    style: TextStyle(fontSize: 17.sp, color: Colors.black54),
+                    style: TextStyle(
+                      fontSize: 17.sp,
+                      color: AppColors.secondaryText(context),
+                    ),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
@@ -606,7 +635,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                       height: 66.h,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface(context),
                         borderRadius: BorderRadius.circular(9.r),
                       ),
                       child: Text(
@@ -614,7 +643,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                             ? '$_durationDays يومًا'
                             : '$_durationDays days',
                         style: TextStyle(
-                          color: _wirdGreen,
+                          color: AppColors.primaryColor(context),
                           fontSize: 24.sp,
                           fontWeight: FontWeight.w800,
                         ),
@@ -633,7 +662,10 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                 children: [
                   LocalizedText(
                     'Daily wird amount:',
-                    style: TextStyle(fontSize: 17.sp, color: Colors.black54),
+                    style: TextStyle(
+                      fontSize: 17.sp,
+                      color: AppColors.secondaryText(context),
+                    ),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
@@ -701,7 +733,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
       height: 58.h,
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface(context),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: DropdownButton<T>(
@@ -725,8 +757,8 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: _wirdGreen,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primaryColor(context),
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           elevation: 4,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
@@ -736,8 +768,8 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
             ? SizedBox(
                 width: 24.w,
                 height: 24.w,
-                child: const CircularProgressIndicator(
-                  color: Colors.white,
+                child: CircularProgressIndicator(
+                  color: Theme.of(context).colorScheme.primary,
                   strokeWidth: 2,
                 ),
               )
@@ -809,7 +841,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                   Text(
                     context.isArabic ? 'من قوله تعالى' : 'FROM THE QURAN',
                     style: TextStyle(
-                      color: _wirdInk,
+                      color: AppColors.text(context),
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w800,
                     ),
@@ -823,7 +855,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                             ? _juzLabel(context, juz)
                             : context.tr('Daily portion'),
                         style: TextStyle(
-                          color: _wirdInk,
+                          color: AppColors.text(context),
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w800,
                         ),
@@ -856,7 +888,7 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
               Divider(
                 height: 20.h,
                 thickness: 1,
-                color: const Color(0xFFE0E0DC),
+                color: AppColors.border(context),
               ),
               FutureBuilder<List<QuranCloudAyah>>(
                 future: _repository.getPage(state.todayEndPage),
@@ -881,8 +913,8 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                 label: 'Continue reading',
                 icon: Icons.menu_book_rounded,
                 onPressed: () => _openReader(state),
-                background: _wirdGreen,
-                foreground: Colors.white,
+                background: AppColors.primaryColor(context),
+                foreground: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
             SizedBox(width: 12.w),
@@ -896,8 +928,8 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                     ? null
                     : () =>
                           context.read<QuranWirdCubit>().completeCurrentWird(),
-                background: _wirdYellow,
-                foreground: Colors.black,
+                background: AppColors.softSurface(context),
+                foreground: AppColors.primaryColor(context),
               ),
             ),
           ],
@@ -906,7 +938,76 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
     );
   }
 
+  Future<void> _logExtraPages(QuranWirdState state) async {
+    final controller = TextEditingController(text: '5');
+    final pages = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) {
+        String? error;
+        return StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const LocalizedText('Log extra pages read'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: context.tr('Extra pages'),
+                  ),
+                ),
+                if (error != null) ...[
+                  SizedBox(height: 8.h),
+                  LocalizedText(
+                    error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const LocalizedText('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final value = int.tryParse(controller.text.trim());
+                  if (value == null || value < 1 || value > state.remainingPages) {
+                    setDialogState(
+                      () => error = 'Enter a valid number of pages.',
+                    );
+                    return;
+                  }
+                  Navigator.of(dialogContext).pop(value);
+                },
+                child: const LocalizedText('Save'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    controller.dispose();
+    if (pages != null && mounted) {
+      context.read<QuranWirdCubit>().logExtraPages(pages);
+    }
+  }
+
   Widget _buildKhatmahProgress(BuildContext context, QuranWirdState state) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final finishDate = DateFormat.yMMMd(locale).format(
+      state.estimatedCompletionDate,
+    );
+    final isBehind = state.daysLate > 0 || state.pagesBehind > 0;
+    final isAhead = !isBehind && state.pagesAhead > 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -914,41 +1015,119 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
           'Current Khatmah',
           style: TextStyle(fontSize: 21.sp, fontWeight: FontWeight.w800),
         ),
-        if (state.daysLate > 0) ...[
-          SizedBox(height: 16.h),
-          Row(
+        SizedBox(height: 12.h),
+        Container(
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: AppColors.softSurface(context),
+            borderRadius: BorderRadius.circular(AppRadius.medium.r),
+            border: Border.all(color: AppColors.border(context)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(
-                Icons.warning_rounded,
-                color: const Color(0xFFB3261E),
-                size: 28.sp,
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Text(
-                  context.isArabic
-                      ? 'أنت متأخر عن ختمتك بـ ${state.daysLate} يومًا'
-                      : 'You are behind your Khatmah by ${state.daysLate} days.',
-                  textDirection: context.isArabic
-                      ? TextDirection.rtl
-                      : TextDirection.ltr,
-                  style: TextStyle(
-                    color: const Color(0xFF555555),
-                    fontSize: 16.sp,
+              Row(
+                children: [
+                  Icon(
+                    Icons.event_available_rounded,
+                    color: AppColors.primaryColor(context),
+                    size: 20.sp,
                   ),
-                ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      context.isArabic
+                          ? 'ستكمل القرآن خلال ${state.estimatedDaysToFinish} يوم ($finishDate)'
+                          : 'Estimated completion in ${state.estimatedDaysToFinish} days ($finishDate)',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5.sp,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              SizedBox(height: 8.h),
+              if (isBehind)
+                Row(
+                  children: [
+                    Icon(
+                      Icons.warning_rounded,
+                      color: Theme.of(context).colorScheme.error,
+                      size: 20.sp,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        context.isArabic
+                            ? 'متأخر بـ ${state.daysLate} يوم (${state.pagesBehind} صفحة) • تحتاج ${state.requiredPagesPerDayToCatchUp} صفحة/يوم للتعويض'
+                            : 'Behind by ${state.daysLate} days (${state.pagesBehind} pages) • Read ${state.requiredPagesPerDayToCatchUp} pages/day to catch up',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else if (isAhead)
+                Row(
+                  children: [
+                    Icon(
+                      Icons.trending_up_rounded,
+                      color: AppColors.primaryColor(context),
+                      size: 20.sp,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        context.isArabic
+                            ? 'أنت متقدم بـ ${state.daysAhead} يوم (${state.pagesAhead} صفحة إضافية) عن خطتك'
+                            : 'You are ahead by ${state.daysAhead} days (${state.pagesAhead} extra pages)!',
+                        style: TextStyle(
+                          color: AppColors.primaryColor(context),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      color: AppColors.primaryColor(context),
+                      size: 20.sp,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        context.isArabic
+                            ? 'أنت على المسار الصحيح في ختمتك'
+                            : 'You are right on track with your Khatmah.',
+                        style: TextStyle(
+                          color: AppColors.primaryColor(context),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
-        ],
+        ),
         SizedBox(height: 16.h),
         ClipRRect(
           borderRadius: BorderRadius.circular(30.r),
           child: LinearProgressIndicator(
             value: state.progress,
             minHeight: 13.h,
-            color: const Color(0xFF555555),
-            backgroundColor: const Color(0xFFD0D0CC),
+            color: AppColors.primaryColor(context),
+            backgroundColor: AppColors.border(context),
           ),
         ),
         SizedBox(height: 14.h),
@@ -966,6 +1145,15 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
             ),
           ],
         ),
+        SizedBox(height: 12.h),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: () => _logExtraPages(state),
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            label: const LocalizedText('Log extra pages read'),
+          ),
+        ),
       ],
     );
   }
@@ -974,20 +1162,27 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
     return _WirdCard(
       child: Column(
         children: [
-          const Icon(Icons.check_circle_rounded, size: 56, color: _wirdGreen),
+          Icon(
+            Icons.check_circle_rounded,
+            size: 56,
+            color: AppColors.primaryColor(context),
+          ),
           SizedBox(height: 14.h),
-          const LocalizedText(
+          LocalizedText(
             'Your Quran completion plan is complete.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: _wirdInk, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              color: AppColors.text(context),
+              fontWeight: FontWeight.w700,
+            ),
           ),
           SizedBox(height: 20.h),
           _ActionButton(
             label: 'Start a new Khatmah',
             icon: Icons.restart_alt_rounded,
             onPressed: _startNewKhatmah,
-            background: _wirdGreen,
-            foreground: Colors.white,
+            background: AppColors.primaryColor(context),
+            foreground: Theme.of(context).colorScheme.onPrimary,
           ),
         ],
       ),
@@ -1036,7 +1231,7 @@ class _WirdQuote extends StatelessWidget {
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: const Color(0xFF555555),
+              color: AppColors.secondaryText(context),
               fontFamily: 'Uthman',
               fontSize: 27.sp,
               height: 1.8,
@@ -1066,7 +1261,7 @@ class _ReferenceRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: _wirdInk,
+              color: AppColors.text(context),
               fontSize: 17.sp,
               fontWeight: FontWeight.w800,
             ),
@@ -1078,7 +1273,7 @@ class _ReferenceRow extends StatelessWidget {
             page,
             textAlign: TextAlign.start,
             style: TextStyle(
-              color: _wirdInk,
+              color: AppColors.text(context),
               fontSize: 17.sp,
               fontWeight: FontWeight.w800,
             ),
@@ -1142,8 +1337,8 @@ class _StepperButtons extends StatelessWidget {
     return Container(
       height: 58.h,
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: _wirdGreen, width: 1.5),
+        color: AppColors.surface(context),
+        border: Border.all(color: AppColors.primaryColor(context), width: 1.5),
         borderRadius: BorderRadius.circular(28.r),
       ),
       child: Row(
@@ -1152,13 +1347,25 @@ class _StepperButtons extends StatelessWidget {
           IconButton(
             onPressed: onPlus,
             visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.add_rounded, color: _wirdGreen, size: 28.sp),
+            icon: Icon(
+              Icons.add_rounded,
+              color: AppColors.primaryColor(context),
+              size: 28.sp,
+            ),
           ),
-          Container(width: 1.5, height: 56.h, color: _wirdGreen),
+          Container(
+            width: 1.5,
+            height: 56.h,
+            color: AppColors.primaryColor(context),
+          ),
           IconButton(
             onPressed: onMinus,
             visualDensity: VisualDensity.compact,
-            icon: Icon(Icons.remove_rounded, color: _wirdGreen, size: 28.sp),
+            icon: Icon(
+              Icons.remove_rounded,
+              color: AppColors.primaryColor(context),
+              size: 28.sp,
+            ),
           ),
         ],
       ),
@@ -1186,12 +1393,15 @@ class _ProgressCount extends StatelessWidget {
       children: [
         LocalizedText(
           label,
-          style: TextStyle(color: const Color(0xFF555555), fontSize: 13.sp),
+          style: TextStyle(
+            color: AppColors.secondaryText(context),
+            fontSize: 13.sp,
+          ),
         ),
         SizedBox(height: 3.h),
         Text(
           value,
-          style: TextStyle(color: Colors.black87, fontSize: 18.sp),
+          style: TextStyle(color: AppColors.text(context), fontSize: 18.sp),
         ),
       ],
     );
@@ -1205,20 +1415,6 @@ class _WirdCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(22.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.16),
-            blurRadius: 13,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: child,
-    );
+    return AppCard(dimensional: true, child: child);
   }
 }
