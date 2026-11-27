@@ -17,6 +17,66 @@
 
 </div>
 
+## 📱 لقطات من التطبيق | App Screenshots
+
+لقطات واجهات التطبيق مرتبة زمنيًا. اضغط أي صورة لفتحها بالحجم الكامل. | Chronological app screenshots; select any image to view it at full size.
+
+<table>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153005.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153005.jpg" width="120" alt="لقطة شاشة 1" /></a><br/><sub>01 · 15:30:05</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153013.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153013.jpg" width="120" alt="لقطة شاشة 2" /></a><br/><sub>02 · 15:30:13</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153017.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153017.jpg" width="120" alt="لقطة شاشة 3" /></a><br/><sub>03 · 15:30:17</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153020.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153020.jpg" width="120" alt="لقطة شاشة 4" /></a><br/><sub>04 · 15:30:20</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153025.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153025.jpg" width="120" alt="لقطة شاشة 5" /></a><br/><sub>05 · 15:30:25</sub></td>
+</tr>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153029.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153029.jpg" width="120" alt="لقطة شاشة 6" /></a><br/><sub>06 · 15:30:29</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153031.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153031.jpg" width="120" alt="لقطة شاشة 7" /></a><br/><sub>07 · 15:30:31</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153035.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153035.jpg" width="120" alt="لقطة شاشة 8" /></a><br/><sub>08 · 15:30:35</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153044.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153044.jpg" width="120" alt="لقطة شاشة 9" /></a><br/><sub>09 · 15:30:44</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153047.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153047.jpg" width="120" alt="لقطة شاشة 10" /></a><br/><sub>10 · 15:30:47</sub></td>
+</tr>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153057.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153057.jpg" width="120" alt="لقطة شاشة 11" /></a><br/><sub>11 · 15:30:57</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153105.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153105.jpg" width="120" alt="لقطة شاشة 12" /></a><br/><sub>12 · 15:31:05</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153108.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153108.jpg" width="120" alt="لقطة شاشة 13" /></a><br/><sub>13 · 15:31:08</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153115.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153115.jpg" width="120" alt="لقطة شاشة 14" /></a><br/><sub>14 · 15:31:15</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153119.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153119.jpg" width="120" alt="لقطة شاشة 15" /></a><br/><sub>15 · 15:31:19</sub></td>
+</tr>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153122.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153122.jpg" width="120" alt="لقطة شاشة 16" /></a><br/><sub>16 · 15:31:22</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153124.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153124.jpg" width="120" alt="لقطة شاشة 17" /></a><br/><sub>17 · 15:31:24</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153131.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153131.jpg" width="120" alt="لقطة شاشة 18" /></a><br/><sub>18 · 15:31:31</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153132.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153132.jpg" width="120" alt="لقطة شاشة 19" /></a><br/><sub>19 · 15:31:32</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153139.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153139.jpg" width="120" alt="لقطة شاشة 20" /></a><br/><sub>20 · 15:31:39</sub></td>
+</tr>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153152.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153152.jpg" width="120" alt="لقطة شاشة 21" /></a><br/><sub>21 · 15:31:52</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153158.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153158.jpg" width="120" alt="لقطة شاشة 22" /></a><br/><sub>22 · 15:31:58</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153204.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153204.jpg" width="120" alt="لقطة شاشة 23" /></a><br/><sub>23 · 15:32:04</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153209.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153209.jpg" width="120" alt="لقطة شاشة 24" /></a><br/><sub>24 · 15:32:09</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153212.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153212.jpg" width="120" alt="لقطة شاشة 25" /></a><br/><sub>25 · 15:32:12</sub></td>
+</tr>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153218.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153218.jpg" width="120" alt="لقطة شاشة 26" /></a><br/><sub>26 · 15:32:18</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153229.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153229.jpg" width="120" alt="لقطة شاشة 27" /></a><br/><sub>27 · 15:32:29</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153238.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153238.jpg" width="120" alt="لقطة شاشة 28" /></a><br/><sub>28 · 15:32:38</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153244.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153244.jpg" width="120" alt="لقطة شاشة 29" /></a><br/><sub>29 · 15:32:44</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153245.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153245.jpg" width="120" alt="لقطة شاشة 30" /></a><br/><sub>30 · 15:32:45</sub></td>
+</tr>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153252.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153252.jpg" width="120" alt="لقطة شاشة 31" /></a><br/><sub>31 · 15:32:52</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153301.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153301.jpg" width="120" alt="لقطة شاشة 32" /></a><br/><sub>32 · 15:33:01</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153311.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153311.jpg" width="120" alt="لقطة شاشة 33" /></a><br/><sub>33 · 15:33:11</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153323.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153323.jpg" width="120" alt="لقطة شاشة 34" /></a><br/><sub>34 · 15:33:23</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153326.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153326.jpg" width="120" alt="لقطة شاشة 35" /></a><br/><sub>35 · 15:33:26</sub></td>
+</tr>
+<tr>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153329.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153329.jpg" width="120" alt="لقطة شاشة 36" /></a><br/><sub>36 · 15:33:29</sub></td>
+  <td align="center"><a href="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153330.jpg"><img src="./docs/reference-screenshots/2026-11-27/Screenshot_20261127_153330.jpg" width="120" alt="لقطة شاشة 37" /></a><br/><sub>37 · 15:33:30</sub></td>
+</tr>
+</table>
+
 ---
 
 <a name="-عربي"></a>
