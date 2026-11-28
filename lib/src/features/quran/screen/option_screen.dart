@@ -15,22 +15,8 @@ import '../bloc/quran_theme/quran_theme_bloc.dart';
 
 const List<String> _quranTypes = ['Normal', 'QCF'];
 const List<String> _translationModes = [
-  'Urdu',
-  'English (Saheeh)',
   'English (Clear Quran)',
-  'Turkish (Saheeh)',
-  'Malayalam (Abdul Hameed)',
-  'Persian (Hussein Dari)',
-  'French (Hamidullah)',
-  'Italian (Piccardo)',
-  'Dutch (Siregar)',
-  'Portuguese',
-  'Russian (Kuliev)',
-  'Bengali',
-  'Indonesian',
-  'Chinese',
-  'Spanish',
-  'Swedish',
+  'English (Saheeh)',
 ];
 const List<String> _normalQuranFonts = ['Uthman', 'arsura'];
 const List<String> _qcfScrollDirections = ['Vertical', 'Horizontal'];

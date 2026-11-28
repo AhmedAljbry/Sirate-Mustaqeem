@@ -3,8 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../home/screen/home_screen.dart';
+import '../../../prayer_timing/screen/prayer_timing_screen.dart';
 import '../../../quran/screen/quran_screen.dart';
-import '../../../setting/screen/setting_screen.dart';
 import '../../../services/screen/services_screen.dart';
 import '../../../worship/screen/worship_dashboard_screen.dart';
 
@@ -26,5 +26,5 @@ final List<Widget> pages = [
   const QuranScreen(fromNav: true),
   const WorshipDashboardScreen(),
   const ServicesScreen(),
-  const SettingScreen(),
+  const PrayerTimingScreen(),
 ];

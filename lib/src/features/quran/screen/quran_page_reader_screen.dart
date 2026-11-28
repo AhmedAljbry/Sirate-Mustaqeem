@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:quran/quran.dart' as quran_pkg;
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/quran/quran_bloc.dart';
@@ -22,47 +24,29 @@ const _mushafCream = Color(0xFFF9F3E7);
 
 Widget _buildMushafSurahHeader(int surahNumber) => Builder(
   builder: (context) {
-    final isPortrait =
-        MediaQuery.of(context).orientation == Orientation.portrait;
-    final isLargeScreen = getScreenType(context) == ScreenType.large;
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final headerWidth = isPortrait
-        ? isLargeScreen
-              ? 250.0
-              : 372.0
-        : screenWidth * 0.8;
-    final headerFontSize = isPortrait
-        ? isLargeScreen
-              ? 16.0
-              : 29.0
-        : screenWidth * 0.05;
-
+    final surahName = quran_pkg.getSurahNameArabic(surahNumber);
     return Container(
-      decoration: const BoxDecoration(color: null),
       width: double.infinity,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Image(
-            image: const AssetImage(
-              'assets/mainframe.png',
-              package: 'qcf_quran',
-            ),
-            width: headerWidth,
-          ),
-          RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
-              text: 'surah${surahNumber.toString().padLeft(3, '0')}',
-              style: TextStyle(
-                fontFamily: SurahFontHelper.fontFamily,
-                package: 'qcf_quran',
-                fontSize: headerFontSize,
-                color: const Color(0xFF433C32),
-              ),
-            ),
-          ),
-        ],
+      margin: EdgeInsets.symmetric(vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEE4CE),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(
+          color: const Color(0xFFC9A96E),
+          width: 1.4,
+        ),
+      ),
+      child: Text(
+        'سُورَةُ $surahName',
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.rtl,
+        style: TextStyle(
+          fontFamily: 'Uthman',
+          fontSize: 22.sp,
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF2D4B3E),
+        ),
       ),
     );
   },
@@ -93,6 +77,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   late final PageController _pageController;
   late int _currentPage;
   int? _activeAudioPage;
+  final Map<int, Map<int, ({int surah, int verse, String surahName})>>
+  _pageAyahMap = {};
+  bool _autoAdvancingPage = false;
   int? _lastTappedSurah;
   int? _lastTappedVerse;
   bool _loadingAudio = false;
@@ -122,6 +109,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   void _onPageChanged(int index) {
     final page = widget.startPage + index;
+    if (_autoAdvancingPage) {
+      _autoAdvancingPage = false;
+      setState(() => _currentPage = page);
+      widget.onPageChanged?.call(page);
+      return;
+    }
     if (_activeAudioPage != null && _activeAudioPage != page) {
       context.read<QuranAudioBloc>().add(const StopAudio());
       _activeAudioPage = null;
@@ -130,19 +123,22 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     widget.onPageChanged?.call(page);
   }
 
-  Future<void> _togglePageAudio() async {
-    final audioState = context.read<QuranAudioBloc>().state;
-    if (audioState.mode == QuranAudioMode.page &&
-        audioState.isActive &&
-        _activeAudioPage == _currentPage) {
-      context.read<QuranAudioBloc>().add(const TogglePlayPause());
-      return;
-    }
+  void _cachePageAyahs(int page, List<QuranCloudAyah> ayahs) {
+    _pageAyahMap[page] = {
+      for (final a in ayahs)
+        a.number: (
+          surah: a.surahNumber,
+          verse: a.numberInSurah,
+          surahName: a.surahName,
+        ),
+    };
+  }
 
+  Future<void> _playPage(int page) async {
     setState(() => _loadingAudio = true);
     try {
       final edition = context.read<QuranThemeBloc>().state.audioEdition;
-      final audioAyahs = await _repository.getPageAudio(_currentPage, edition);
+      final audioAyahs = await _repository.getPageAudio(page, edition);
       final playable = audioAyahs
           .where(
             (ayah) =>
@@ -153,16 +149,19 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         throw const FormatException('Page audio is unavailable.');
       }
 
-      _activeAudioPage = _currentPage;
+      _cachePageAyahs(page, playable);
+      _activeAudioPage = page;
+      if (!mounted) return;
       context.read<QuranAudioBloc>().add(
         PlayAudioPlaylist(
           surahId: playable.first.surahNumber,
           ayatIds: playable.map((ayah) => ayah.number).toList(),
           audioUrls: playable.map((ayah) => ayah.audioUrl!).toList(),
+          mode: QuranAudioMode.page,
         ),
       );
     } catch (_) {
-      _repository.clearPageAudioCache(_currentPage);
+      _repository.clearPageAudioCache(page);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -175,6 +174,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     }
   }
 
+  Future<void> _togglePageAudio() async {
+    final audioState = context.read<QuranAudioBloc>().state;
+    if (audioState.mode == QuranAudioMode.page &&
+        audioState.isActive &&
+        _activeAudioPage == _currentPage) {
+      context.read<QuranAudioBloc>().add(const TogglePlayPause());
+      return;
+    }
+    await _playPage(_currentPage);
+  }
+
   Future<void> _playAyahAudio(int surahNumber, int verseNumber) async {
     _lastTappedSurah = surahNumber;
     _lastTappedVerse = verseNumber;
@@ -182,22 +192,30 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     try {
       final edition = context.read<QuranThemeBloc>().state.audioEdition;
       final pageAyahs = await _repository.getPageAudio(_currentPage, edition);
-      final selected = pageAyahs.where(
+      final playable = pageAyahs
+          .where(
+            (ayah) =>
+                ayah.audioUrl != null && ayah.audioUrl!.startsWith('https://'),
+          )
+          .toList(growable: false);
+      final startIndex = playable.indexWhere(
         (ayah) =>
             ayah.surahNumber == surahNumber &&
-            ayah.numberInSurah == verseNumber &&
-            ayah.audioUrl != null,
+            ayah.numberInSurah == verseNumber,
       );
-      if (selected.isEmpty) {
+      if (startIndex < 0) {
         throw const FormatException('Ayah audio is unavailable.');
       }
-      final ayah = selected.first;
+      final queue = playable.sublist(startIndex);
+      _cachePageAyahs(_currentPage, playable);
       _activeAudioPage = _currentPage;
+      if (!mounted) return;
       context.read<QuranAudioBloc>().add(
         PlayAudioPlaylist(
           surahId: surahNumber,
-          ayatIds: [ayah.number],
-          audioUrls: [ayah.audioUrl!],
+          ayatIds: queue.map((ayah) => ayah.number).toList(),
+          audioUrls: queue.map((ayah) => ayah.audioUrl!).toList(),
+          mode: QuranAudioMode.page,
         ),
       );
     } catch (_) {
@@ -430,54 +448,186 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: pageCount,
-                  onPageChanged: _onPageChanged,
-                  itemBuilder: (context, index) {
-                    final page = widget.startPage + index;
-                    return Container(
-                      color: _mushafCream,
-                      margin: EdgeInsets.symmetric(horizontal: 5.w),
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            left: BorderSide(
-                              color: Color(0xFFCBC4B5),
-                              width: 2,
+      body: BlocListener<QuranAudioBloc, QuranAudioState>(
+        listenWhen: (previous, current) =>
+            previous.status == QuranAudioStatus.playing &&
+            current.status == QuranAudioStatus.stopped,
+        listener: (context, state) async {
+          if (_activeAudioPage != _currentPage ||
+              _currentPage >= widget.endPage ||
+              _loadingAudio) {
+            return;
+          }
+          final nextPage = _currentPage + 1;
+          _autoAdvancingPage = true;
+          await _pageController.animateToPage(
+            nextPage - widget.startPage,
+            duration: AppMotion.effective(context, AppMotion.page),
+            curve: AppMotion.curve,
+          );
+          if (!mounted) return;
+          await _playPage(nextPage);
+        },
+        child: SafeArea(
+          child: Column(
+            children: [
+              BlocBuilder<QuranAudioBloc, QuranAudioState>(
+                builder: (context, audioState) {
+                  final isPageActive =
+                      audioState.mode == QuranAudioMode.page &&
+                      audioState.isActive &&
+                      _activeAudioPage == _currentPage;
+                  final currentPageMap = _pageAyahMap[_currentPage];
+                  final ayahInfo =
+                      isPageActive &&
+                          audioState.currentAyatId != null &&
+                          currentPageMap != null
+                      ? currentPageMap[audioState.currentAyatId!]
+                      : null;
+
+                  return AnimatedSize(
+                    duration: AppMotion.effective(context, AppMotion.expandable),
+                    curve: AppMotion.curve,
+                    child: isPageActive
+                        ? Container(
+                            margin: EdgeInsets.fromLTRB(
+                              12.w,
+                              6.h,
+                              12.w,
+                              4.h,
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 8.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.emerald,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.medium.r,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.graphic_eq_rounded,
+                                  color: AppColors.darkAccent,
+                                  size: 18.sp,
+                                ),
+                                SizedBox(width: 8.w),
+                                Expanded(
+                                  child: Text(
+                                    ayahInfo != null
+                                        ? (context.isArabic
+                                              ? '${ayahInfo.surahName} • الآية ${ayahInfo.verse}'
+                                              : '${ayahInfo.surahName} • Ayah ${ayahInfo.verse}')
+                                        : (context.isArabic
+                                              ? 'جاري التلاوة المتزامنة...'
+                                              : 'Playing page audio...'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: context.tr(
+                                    audioState.status ==
+                                            QuranAudioStatus.playing
+                                        ? 'Pause audio'
+                                        : 'Play audio',
+                                  ),
+                                  onPressed: () => context
+                                      .read<QuranAudioBloc>()
+                                      .add(const TogglePlayPause()),
+                                  icon: Icon(
+                                    audioState.status ==
+                                            QuranAudioStatus.playing
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded,
+                                    color: Colors.white,
+                                    size: 20.sp,
+                                  ),
+                                ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: context.tr('Stop audio'),
+                                  onPressed: () {
+                                    _activeAudioPage = null;
+                                    context.read<QuranAudioBloc>().add(
+                                      const StopAudio(),
+                                    );
+                                  },
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                    size: 18.sp,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  );
+                },
+              ),
+              Expanded(
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: pageCount,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (context, index) {
+                      final page = widget.startPage + index;
+                      return Container(
+                        color: _mushafCream,
+                        margin: EdgeInsets.symmetric(horizontal: 5.w),
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              left: BorderSide(
+                                color: Color(0xFFCBC4B5),
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                          child: Material(
+                            color: _mushafCream,
+                            child: BlocBuilder<QuranAudioBloc, QuranAudioState>(
+                              builder: (context, audioState) {
+                                final isPageActive =
+                                    audioState.mode == QuranAudioMode.page &&
+                                    audioState.isActive &&
+                                    _activeAudioPage == page;
+                                final pageMap = _pageAyahMap[page];
+                                final activeInfo =
+                                    isPageActive &&
+                                        audioState.currentAyatId != null &&
+                                        pageMap != null
+                                    ? pageMap[audioState.currentAyatId!]
+                                    : null;
+
+                                return _MushafPageView(
+                                  pageNumber: page,
+                                  activeSurah: activeInfo?.surah,
+                                  activeVerse: activeInfo?.verse,
+                                  onTapVerse: _playAyahAudio,
+                                );
+                              },
                             ),
                           ),
                         ),
-                        child: Material(
-                          color: _mushafCream,
-                          child: QcfPage(
-                            pageNumber: page,
-                            theme: QcfThemeData(
-                              pageBackgroundColor: _mushafCream,
-                              verseTextColor: Color(0xFF17130F),
-                              verseNumberColor: Color(0xFF618750),
-                              headerTextColor: Color(0xFF433C32),
-                              basmalaColor: Color(0xFF17130F),
-                              verseHeight: 2.15,
-                              showHeader: true,
-                              showBasmala: true,
-                              customHeaderBuilder: _buildMushafSurahHeader,
-                            ),
-                            onTap: _playAyahAudio,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
             Container(
               color: _mushafCream,
               padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 12.h),
@@ -559,9 +709,125 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   ),
                 ],
               ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _MushafPageView extends StatefulWidget {
+  const _MushafPageView({
+    required this.pageNumber,
+    required this.onTapVerse,
+    this.activeSurah,
+    this.activeVerse,
+  });
+
+  final int pageNumber;
+  final int? activeSurah;
+  final int? activeVerse;
+  final void Function(int surahNumber, int verseNumber) onTapVerse;
+
+  @override
+  State<_MushafPageView> createState() => _MushafPageViewState();
+}
+
+class _MushafPageViewState extends State<_MushafPageView> {
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  @override
+  void dispose() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+
+    final segments = quran_pkg.getPageData(widget.pageNumber);
+    final children = <Widget>[];
+
+    for (final rawSegment in segments) {
+      final segment = Map<String, dynamic>.from(rawSegment as Map);
+      final surah = segment['surah'] as int;
+      final start = segment['start'] as int;
+      final end = segment['end'] as int;
+
+      if (start == 1) {
+        children.add(_buildMushafSurahHeader(surah));
+        if (surah != 1 && surah != 9) {
+          children.add(
+            Padding(
+              padding: EdgeInsets.only(bottom: 10.h),
+              child: Text(
+                quran_pkg.basmala,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: 'Uthman',
+                  fontSize: 21.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF17130F),
+                ),
+              ),
+            ),
+          );
+        }
+      }
+
+      final spans = <InlineSpan>[];
+      for (var verse = start; verse <= end; verse++) {
+        final isActive =
+            widget.activeSurah == surah && widget.activeVerse == verse;
+        final recognizer = TapGestureRecognizer()
+          ..onTap = () => widget.onTapVerse(surah, verse);
+        _recognizers.add(recognizer);
+
+        final text = quran_pkg.getVerse(
+          surah,
+          verse,
+          verseEndSymbol: true,
+        );
+        spans.add(
+          TextSpan(
+            text: '$text ',
+            recognizer: recognizer,
+            style: TextStyle(
+              fontFamily: 'Uthman',
+              fontSize: 23.sp,
+              height: 2.05,
+              color: const Color(0xFF17130F),
+              backgroundColor: isActive
+                  ? AppColors.emerald.withValues(alpha: 0.22)
+                  : null,
+            ),
+          ),
+        );
+      }
+
+      children.add(
+        RichText(
+          textAlign: TextAlign.justify,
+          textDirection: TextDirection.rtl,
+          text: TextSpan(children: spans),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
       ),
     );
   }

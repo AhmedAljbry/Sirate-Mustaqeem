@@ -9,33 +9,13 @@ part 'quran_theme_event.dart';
 part 'quran_theme_state.dart';
 
 String _defaultTranslationFontForMode(String mode) {
-  switch (mode) {
-    case 'Urdu':
-      return 'Jameel';
-    case 'English (Saheeh)':
-    case 'English (Clear Quran)':
-      return 'Poppins';
-    case 'Turkish (Saheeh)':
-    case 'Persian (Hussein Dari)':
-    case 'Russian (Kuliev)':
-      return 'Roboto';
-    case 'Malayalam (Abdul Hameed)':
-    case 'Bengali':
-    case 'Indonesian':
-      return 'Noto Sans';
-    case 'French (Hamidullah)':
-    case 'Italian (Piccardo)':
-    case 'Portuguese':
-    case 'Spanish':
-      return 'Lato';
-    case 'Dutch (Siregar)':
-    case 'Chinese':
-    case 'Swedish':
-      return 'Montserrat';
-    default:
-      return 'Poppins';
-  }
+  return 'Poppins';
 }
+
+const Set<String> _supportedTranslationModes = {
+  'English (Clear Quran)',
+  'English (Saheeh)',
+};
 
 class QuranThemeBloc extends HydratedBloc<QuranThemeEvent, QuranThemeState> {
   QuranThemeBloc()
@@ -259,13 +239,14 @@ class QuranThemeBloc extends HydratedBloc<QuranThemeEvent, QuranThemeState> {
   @override
   QuranThemeState? fromJson(Map<String, dynamic> json) {
     try {
-      final mode = json['translationMode'].toString();
-      final savedFamily = json['translationFontFamily'].toString();
-      final safeFamily = mode == 'Urdu'
-          ? 'Jameel'
-          : (savedFamily.isEmpty
-                ? _defaultTranslationFontForMode(mode)
-                : savedFamily);
+      final rawMode = json['translationMode']?.toString() ?? '';
+      final mode = _supportedTranslationModes.contains(rawMode)
+          ? rawMode
+          : 'English (Clear Quran)';
+      final savedFamily = json['translationFontFamily']?.toString() ?? '';
+      final safeFamily = savedFamily.isEmpty || savedFamily == 'Jameel'
+          ? _defaultTranslationFontForMode(mode)
+          : savedFamily;
 
       return QuranThemeState(
         quranType: json['quranType']?.toString() ?? 'Normal',

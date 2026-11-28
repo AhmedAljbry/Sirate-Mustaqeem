@@ -20,6 +20,7 @@ import '../src/features/salah_tracking/screen/salah_tracking_screen.dart';
 import '../src/features/qibla/screen/qibla_screen.dart';
 import '../src/features/quran/screen/option_screen.dart';
 import '../src/features/quran/screen/quran_screen.dart';
+import '../src/features/setting/screen/setting_screen.dart';
 import '../src/features/setting/screen/thankyou_screen.dart';
 import '../src/features/splash/screen/splash_screen.dart';
 import '../src/features/tasbih/screen/tasbih_screen.dart';
@@ -40,6 +41,7 @@ class RouteGenerator {
   static const String dua = '/dua';
   static const String quran = '/quran';
   static const String quranSettings = '/quran_settings';
+  static const String setting = '/setting';
   static const String liveTv = '/live_tv';
   static const String azkar = '/azkar';
   static const String hadith = '/hadith';
@@ -90,6 +92,8 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const QuranScreen());
       case quranSettings:
         return MaterialPageRoute(builder: (_) => const OptionScreen());
+      case setting:
+        return MaterialPageRoute(builder: (_) => const SettingScreen());
       case liveTv:
         return MaterialPageRoute(builder: (_) => const LiveTvScreen());
       case azkar:

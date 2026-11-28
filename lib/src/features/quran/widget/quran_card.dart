@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sirat_e_mustaqeem/src/core/util/svg_color_filter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/util/bloc/quran/quran_bloc.dart';
 import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
@@ -179,7 +179,13 @@ TextStyle _translationTextStyle({
   final baseStyle = Theme.of(context).textTheme.titleLarge!;
 
   if (translationMode == 'Urdu') {
-    return baseStyle.copyWith(fontFamily: 'Jameel', fontSize: fontSize);
+    try {
+      return GoogleFonts.notoNastaliqUrdu(
+        textStyle: baseStyle.copyWith(fontSize: fontSize),
+      );
+    } catch (_) {
+      return baseStyle.copyWith(fontSize: fontSize);
+    }
   }
 
   try {
@@ -207,7 +213,7 @@ int? _resolveValidQcfVerseNumber({
   for (final candidate in candidates) {
     if (candidate < 1) continue;
     try {
-      getPageNumber(surahNumber, candidate);
+      quran_pkg.getPageNumber(surahNumber, candidate);
       return candidate;
     } catch (_) {}
   }
@@ -359,7 +365,7 @@ class _QuranArabicText extends StatelessWidget {
 
   bool _isValidQcfVerse(int surahNumber, int verseNumber) {
     try {
-      getPageNumber(surahNumber, verseNumber);
+      quran_pkg.getPageNumber(surahNumber, verseNumber);
       return true;
     } catch (_) {
       return false;
@@ -379,15 +385,22 @@ class _QuranArabicText extends StatelessWidget {
 
         return Align(
           alignment: Alignment.centerRight,
-          child: QcfVerse(
-            surahNumber: surahNumber,
-            verseNumber: candidate,
-            fontSize: fontSize,
-            textColor:
-                Theme.of(context).textTheme.displaySmall?.color ??
-                Theme.of(context).primaryColor,
-            sp: 1.sp,
-            h: 1.h,
+          child: Text(
+            quran_pkg.getVerse(
+              surahNumber,
+              candidate,
+              verseEndSymbol: true,
+            ),
+            textAlign: TextAlign.end,
+            textDirection: TextDirection.rtl,
+            style: Theme.of(context).textTheme.displaySmall!.copyWith(
+              fontFamily: 'Uthman',
+              fontSize: fontSize,
+              height: 1.9,
+              color:
+                  Theme.of(context).textTheme.displaySmall?.color ??
+                  Theme.of(context).primaryColor,
+            ),
           ),
         );
       }

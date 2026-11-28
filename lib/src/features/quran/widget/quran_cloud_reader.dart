@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:quran/quran.dart' as quran_pkg;
 
+import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/quran/quran_bloc.dart';
@@ -257,8 +258,22 @@ class _QuranCloudReaderState extends State<QuranCloudReader> {
               for (final quran in localQurans) quran.ayatId: quran,
             };
 
-            return Column(
-              children: [
+            return BlocListener<QuranAudioBloc, QuranAudioState>(
+              listenWhen: (previous, current) =>
+                  current.isActive &&
+                  current.currentAyatId != null &&
+                  previous.currentAyatId != current.currentAyatId,
+              listener: (context, audioState) {
+                final targetNumber = audioState.currentAyatId!;
+                final targetIndex = _ayahs.indexWhere(
+                  (ayah) => ayah.number == targetNumber,
+                );
+                if (targetIndex >= 0) {
+                  unawaited(_scrollToAyah(targetIndex, targetNumber));
+                }
+              },
+              child: Column(
+                children: [
                 Padding(
                   padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 4.h),
                   child: SizedBox(
@@ -346,6 +361,7 @@ class _QuranCloudReaderState extends State<QuranCloudReader> {
                   ),
                 ),
               ],
+              ),
             );
           },
         );
@@ -392,14 +408,20 @@ class QuranCloudAyahCard extends StatelessWidget {
         isCurrentAyah && audioState.status == QuranAudioStatus.loading;
     final translation = localAyah?.getTranslationText(translationMode) ?? '';
     final quranText = quranType == 'QCF'
-        ? QcfVerse(
-            surahNumber: ayah.surahNumber,
-            verseNumber: ayah.numberInSurah,
-            fontSize: quranFontSize,
-            textColor:
-                theme.textTheme.displaySmall?.color ?? theme.primaryColor,
-            sp: 1.sp,
-            h: 1.h,
+        ? Text(
+            quran_pkg.getVerse(
+              ayah.surahNumber,
+              ayah.numberInSurah,
+              verseEndSymbol: true,
+            ),
+            textAlign: TextAlign.end,
+            textDirection: TextDirection.rtl,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontFamily: 'Uthman',
+              fontSize: quranFontSize.sp,
+              height: 1.9,
+              color: theme.textTheme.displaySmall?.color ?? theme.primaryColor,
+            ),
           )
         : LocalizedText(
             ayah.text,
@@ -411,10 +433,11 @@ class QuranCloudAyahCard extends StatelessWidget {
             ),
           );
     final translationStyle = translationMode == 'Urdu'
-        ? theme.textTheme.bodyLarge?.copyWith(
-            fontFamily: 'Jameel',
-            fontSize: translationFontSize.sp,
-            height: 1.55,
+        ? GoogleFonts.notoNastaliqUrdu(
+            textStyle: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: translationFontSize.sp,
+              height: 1.55,
+            ),
           )
         : GoogleFonts.getFont(
             translationFontFamily,
@@ -424,17 +447,46 @@ class QuranCloudAyahCard extends StatelessWidget {
             ),
           );
 
-    return Container(
+    final isHighlighted = isCurrentAyah && audioState.isActive;
+    final primary = AppColors.primaryColor(context);
+
+    return AnimatedContainer(
+      duration: AppMotion.effective(context, AppMotion.selection),
+      curve: AppMotion.curve,
       margin: EdgeInsets.symmetric(vertical: 6.h),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: theme.cardColor,
+        color: isHighlighted
+            ? AppColors.softSurface(context)
+            : theme.cardColor,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: theme.primaryColor.withValues(alpha: 0.10)),
+        border: Border.all(
+          color: isHighlighted
+              ? primary
+              : theme.primaryColor.withValues(alpha: 0.10),
+          width: isHighlighted ? 1.5 : 1.0,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (isHighlighted) ...[
+            Padding(
+              padding: EdgeInsets.only(bottom: 8.h),
+              child: Row(
+                children: [
+                  AppBadgePill(
+                    icon: Icons.graphic_eq_rounded,
+                    label: context.isArabic
+                        ? 'جاري التلاوة • الآية ${ayah.numberInSurah}'
+                        : 'Reciting • Ayah ${ayah.numberInSurah}',
+                    foregroundColor: Colors.white,
+                    backgroundColor: primary,
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (showSurahHeading) ...[
             Container(
               margin: EdgeInsets.only(bottom: 12.h),

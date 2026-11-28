@@ -5,7 +5,6 @@ import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../../routes/routes.dart';
-import '../../bottom_tab/bloc/tab/tab_bloc.dart';
 
 class HomeSliverAppbar extends StatelessWidget {
   const HomeSliverAppbar({super.key});
@@ -32,7 +31,7 @@ class HomeSliverAppbar extends StatelessWidget {
                   context,
                 ).pushNamed(RouteGenerator.prayerTimeSettings);
               case _HomeAppBarAction.app:
-                context.read<TabBloc>().add(const SetTab(4));
+                Navigator.of(context).pushNamed(RouteGenerator.setting);
             }
           },
           itemBuilder: (context) => [
@@ -50,7 +49,8 @@ class HomeSliverAppbar extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(end: AppSpacing.x3),
           child: AnimatedIconButton(
             tooltip: context.tr('Notifications and reminders'),
-            onPressed: () => context.read<TabBloc>().add(const SetTab(4)),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(RouteGenerator.setting),
             backgroundColor: AppColors.softSurface(context),
             color: AppColors.primaryColor(context),
             icon: Icons.notifications_none_rounded,

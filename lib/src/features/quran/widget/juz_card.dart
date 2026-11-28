@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
@@ -64,14 +64,14 @@ class JuzCard extends StatelessWidget {
 
     final juz = juzs.juzs[index];
     final startVerse = _juzStartVerses[juz.id - 1];
-    final page = getPageNumber(startVerse[0], startVerse[1]);
+    final page = quran_pkg.getPageNumber(startVerse[0], startVerse[1]);
     final endPage = juz.id < _juzStartVerses.length
-        ? getPageNumber(
+        ? quran_pkg.getPageNumber(
                 _juzStartVerses[juz.id][0],
                 _juzStartVerses[juz.id][1],
               ) -
               1
-        : totalPagesCount;
+        : quran_pkg.totalPagesCount;
 
     return Material(
       color: AppColors.surface(context),

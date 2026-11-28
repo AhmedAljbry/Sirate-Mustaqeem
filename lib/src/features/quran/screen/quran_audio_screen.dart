@@ -6,8 +6,10 @@ import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/juz/juz_bloc.dart';
+import '../../../core/util/bloc/quran/quran_bloc.dart';
 import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
 import '../../../core/util/bloc/surah/surah_bloc.dart';
+import '../../../core/util/model/quran.dart';
 import '../../../core/util/model/surah.dart';
 import '../audio/quran_audio_catalog.dart';
 import '../bloc/quran_theme/quran_theme_bloc.dart';
@@ -102,6 +104,174 @@ class _QuranAudioScreenState extends State<QuranAudioScreen> {
     }
   }
 
+  Future<void> _openReciterPicker(
+    BuildContext context,
+    List<QuranAudioEdition> reciters,
+    String selectedEdition,
+  ) async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        var query = '';
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final filtered = reciters.where((r) {
+              if (query.trim().isEmpty) return true;
+              final q = query.trim().toLowerCase();
+              return r.name.toLowerCase().contains(q) ||
+                  r.englishName.toLowerCase().contains(q);
+            }).toList();
+            return DraggableScrollableSheet(
+              initialChildSize: 0.72,
+              minChildSize: 0.45,
+              maxChildSize: 0.92,
+              expand: false,
+              builder: (context, scrollController) => Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 16.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LocalizedText(
+                      'Choose reciter voice',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    TextField(
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        hintText: context.tr('Search reciter'),
+                        filled: true,
+                        fillColor: AppColors.softSurface(context),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.medium.r),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      onChanged: (v) => setSheetState(() => query = v),
+                    ),
+                    SizedBox(height: 10.h),
+                    Expanded(
+                      child: ListView.separated(
+                        controller: scrollController,
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, __) => SizedBox(height: 8.h),
+                        itemBuilder: (context, index) {
+                          final reciter = filtered[index];
+                          final isSelected = reciter.id == selectedEdition;
+                          return InkWell(
+                            onTap: () =>
+                                Navigator.of(sheetContext).pop(reciter.id),
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.medium.r,
+                            ),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14.w,
+                                vertical: 12.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primaryColor(
+                                        context,
+                                      ).withValues(alpha: 0.12)
+                                    : AppColors.surface(context),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.medium.r,
+                                ),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primaryColor(context)
+                                      : AppColors.border(context),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    backgroundColor: isSelected
+                                        ? AppColors.primaryColor(context)
+                                        : AppColors.softSurface(context),
+                                    child: Icon(
+                                      Icons.record_voice_over_rounded,
+                                      size: 18,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppColors.primaryColor(context),
+                                    ),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          context.isArabic
+                                              ? (reciter.name.isNotEmpty
+                                                    ? reciter.name
+                                                    : reciter.englishName)
+                                              : (reciter.englishName.isNotEmpty
+                                                    ? reciter.englishName
+                                                    : reciter.name),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyLarge
+                                              ?.copyWith(
+                                                fontWeight: isSelected
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w500,
+                                              ),
+                                        ),
+                                        if (reciter.name.isNotEmpty &&
+                                            reciter.englishName.isNotEmpty)
+                                          Text(
+                                            context.isArabic
+                                                ? reciter.englishName
+                                                : reciter.name,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color: AppColors.secondaryText(
+                                                    context,
+                                                  ),
+                                                ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      color: AppColors.primaryColor(context),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (picked != null && mounted) {
+      if (context.read<QuranAudioBloc>().state.isActive) {
+        context.read<QuranAudioBloc>().add(const StopAudio());
+      }
+      context.read<QuranThemeBloc>().add(SetAudioEdition(picked));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -152,38 +322,73 @@ class _QuranAudioScreenState extends State<QuranAudioScreen> {
               children: [
                 _FieldLabel(label: 'Audio reciter'),
                 SizedBox(height: 8.h),
-                DropdownButtonFormField<String>(
-                  initialValue: selectedEdition,
-                  isExpanded: true,
-                  decoration: _dropdownDecoration(context),
-                  items: reciters
-                      .map(
-                        (reciter) => DropdownMenuItem<String>(
-                          value: reciter.id,
-                          child: Text(
-                            context.isArabic
-                                ? (reciter.name.isNotEmpty
-                                      ? reciter.name
-                                      : reciter.englishName)
-                                : (reciter.englishName.isNotEmpty
-                                      ? reciter.englishName
-                                      : reciter.name),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                InkWell(
+                  onTap: () =>
+                      _openReciterPicker(context, reciters, selectedEdition),
+                  borderRadius: BorderRadius.circular(AppRadius.card.r),
+                  child: Container(
+                    padding: EdgeInsets.all(14.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface(context),
+                      borderRadius: BorderRadius.circular(AppRadius.card.r),
+                      border: Border.all(
+                        color: AppColors.primaryColor(
+                          context,
+                        ).withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44.w,
+                          height: 44.w,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryColor(
+                              context,
+                            ).withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.record_voice_over_rounded,
+                            color: AppColors.primaryColor(context),
                           ),
                         ),
-                      )
-                      .toList(),
-                  onChanged: (edition) {
-                    if (edition != null) {
-                      if (context.read<QuranAudioBloc>().state.isActive) {
-                        context.read<QuranAudioBloc>().add(const StopAudio());
-                      }
-                      context.read<QuranThemeBloc>().add(
-                        SetAudioEdition(edition),
-                      );
-                    }
-                  },
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.isArabic
+                                    ? (selectedReciter.name.isNotEmpty
+                                          ? selectedReciter.name
+                                          : selectedReciter.englishName)
+                                    : (selectedReciter.englishName.isNotEmpty
+                                          ? selectedReciter.englishName
+                                          : selectedReciter.name),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                              SizedBox(height: 2.h),
+                              LocalizedText(
+                                'Tap to change reciter voice',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: AppColors.secondaryText(context),
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.swap_horiz_rounded,
+                          color: AppColors.primaryColor(context),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 if (snapshot.hasError)
                   Padding(
@@ -288,106 +493,124 @@ class _QuranAudioScreenState extends State<QuranAudioScreen> {
                         ? selectedSurah.nameAr
                         : selectedSurah.nameEn;
 
-                    return DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryColor(context),
-                        borderRadius: BorderRadius.circular(AppRadius.sheet.r),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 8.h),
-                        child: Column(
-                          children: [
-                            Row(
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryColor(context),
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.sheet.r,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 8.h),
+                            child: Column(
                               children: [
-                                IconButton.filledTonal(
-                                  tooltip: context.tr(
-                                    isPlaying ? 'Pause audio' : 'Play audio',
-                                  ),
-                                  onPressed: _loading
-                                      ? null
-                                      : () => _toggleAudio(selectedEdition),
-                                  icon: _loading
-                                      ? SizedBox(
-                                          width: 21.w,
-                                          height: 21.w,
-                                          child:
-                                              const CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                        )
-                                      : Icon(
-                                          isPlaying
-                                              ? Icons.pause_rounded
-                                              : Icons.play_arrow_rounded,
-                                        ),
-                                ),
-                                SizedBox(width: 12.w),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onPrimary,
-                                          fontSize: 17.sp,
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                                Row(
+                                  children: [
+                                    IconButton.filledTonal(
+                                      tooltip: context.tr(
+                                        isPlaying
+                                            ? 'Pause audio'
+                                            : 'Play audio',
                                       ),
-                                      SizedBox(height: 3.h),
-                                      Text(
-                                        context.isArabic
-                                            ? selectedReciter.name
-                                            : selectedReciter.englishName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onPrimary
-                                              .withValues(alpha: 0.82),
-                                          fontSize: 13.sp,
-                                        ),
-                                      ),
-                                      if (selectedIsActive &&
-                                          audioState.currentAyatId != null)
-                                        Text(
-                                          context.isArabic
-                                              ? 'الآية ${audioState.currentAyatId}'
-                                              : 'Ayah ${audioState.currentAyatId}',
-                                          style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onPrimary
-                                                .withValues(alpha: 0.8),
-                                            fontSize: 12.sp,
+                                      onPressed: _loading
+                                          ? null
+                                          : () => _toggleAudio(selectedEdition),
+                                      icon: _loading
+                                          ? SizedBox(
+                                              width: 21.w,
+                                              height: 21.w,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                  ),
+                                            )
+                                          : Icon(
+                                              isPlaying
+                                                  ? Icons.pause_rounded
+                                                  : Icons.play_arrow_rounded,
+                                            ),
+                                    ),
+                                    SizedBox(width: 12.w),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            title,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.onPrimary,
+                                              fontSize: 17.sp,
+                                              fontWeight: FontWeight.w800,
+                                            ),
                                           ),
-                                        ),
-                                    ],
-                                  ),
+                                          SizedBox(height: 3.h),
+                                          Text(
+                                            context.isArabic
+                                                ? selectedReciter.name
+                                                : selectedReciter.englishName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimary
+                                                  .withValues(alpha: 0.82),
+                                              fontSize: 13.sp,
+                                            ),
+                                          ),
+                                          if (selectedIsActive &&
+                                              audioState.currentAyatId != null)
+                                            Text(
+                                              context.isArabic
+                                                  ? 'الآية ${audioState.currentAyatId}'
+                                                  : 'Ayah ${audioState.currentAyatId}',
+                                              style: TextStyle(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onPrimary
+                                                    .withValues(alpha: 0.8),
+                                                fontSize: 12.sp,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    if (audioState.isActive)
+                                      IconButton(
+                                        tooltip: context.tr('Stop audio'),
+                                        onPressed: () => context
+                                            .read<QuranAudioBloc>()
+                                            .add(const StopAudio()),
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onPrimary,
+                                        icon: const Icon(Icons.stop_rounded),
+                                      ),
+                                  ],
                                 ),
-                                if (audioState.isActive)
-                                  IconButton(
-                                    tooltip: context.tr('Stop audio'),
-                                    onPressed: () => context
-                                        .read<QuranAudioBloc>()
-                                        .add(const StopAudio()),
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimary,
-                                    icon: const Icon(Icons.stop_rounded),
-                                  ),
+                                if (selectedIsActive) const _AudioProgress(),
                               ],
                             ),
-                            if (selectedIsActive) const _AudioProgress(),
-                          ],
+                          ),
                         ),
-                      ),
+                        SizedBox(height: 16.h),
+                        _LiveRecitationTextTracker(
+                          playByJuz: _playByJuz,
+                          selectedSurah: _selectedSurah,
+                          selectedJuz: _selectedJuz,
+                          activeAyatId: selectedIsActive
+                              ? audioState.currentAyatId
+                              : null,
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -494,5 +717,144 @@ class _AudioProgress extends StatelessWidget {
     final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
+  }
+}
+
+class _LiveRecitationTextTracker extends StatefulWidget {
+  const _LiveRecitationTextTracker({
+    required this.playByJuz,
+    required this.selectedSurah,
+    required this.selectedJuz,
+    required this.activeAyatId,
+  });
+
+  final bool playByJuz;
+  final int selectedSurah;
+  final int selectedJuz;
+  final int? activeAyatId;
+
+  @override
+  State<_LiveRecitationTextTracker> createState() =>
+      _LiveRecitationTextTrackerState();
+}
+
+class _LiveRecitationTextTrackerState
+    extends State<_LiveRecitationTextTracker> {
+  final Map<int, GlobalKey> _ayahKeys = {};
+
+  @override
+  void didUpdateWidget(covariant _LiveRecitationTextTracker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.activeAyatId != null &&
+        widget.activeAyatId != oldWidget.activeAyatId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final key = _ayahKeys[widget.activeAyatId!];
+        final ctx = key?.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+            alignment: 0.35,
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final allAyat = context.watch<QuranBloc>().state.qurans.qurans;
+    final List<Quran> verses = widget.playByJuz
+        ? allAyat.where((q) => q.paraId == widget.selectedJuz).toList()
+        : allAyat.where((q) => q.surahId == widget.selectedSurah).toList();
+
+    if (verses.isEmpty) return const SizedBox.shrink();
+
+    return AppCard(
+      padding: EdgeInsets.all(14.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.subtitles_rounded,
+                size: 18,
+                color: AppColors.primaryColor(context),
+              ),
+              SizedBox(width: 8.w),
+              LocalizedText(
+                'Live recitation tracking',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryColor(context),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          for (final ayah in verses) ...[
+            Builder(
+              builder: (context) {
+                final key = _ayahKeys.putIfAbsent(
+                  ayah.ayatId,
+                  () => GlobalKey(),
+                );
+                final isActive = widget.activeAyatId == ayah.ayatId;
+                return AnimatedContainer(
+                  key: key,
+                  duration: const Duration(milliseconds: 260),
+                  margin: EdgeInsets.only(bottom: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 10.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? AppColors.primaryColor(
+                            context,
+                          ).withValues(alpha: 0.16)
+                        : AppColors.softSurface(context).withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(AppRadius.medium.r),
+                    border: Border.all(
+                      color: isActive
+                          ? AppColors.primaryColor(context)
+                          : Colors.transparent,
+                      width: isActive ? 1.5 : 1,
+                    ),
+                    boxShadow: isActive
+                        ? [
+                            BoxShadow(
+                              color: AppColors.primaryColor(
+                                context,
+                              ).withValues(alpha: 0.22),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Text(
+                    ayah.arabicText,
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: 'Uthman',
+                      fontSize: 21.sp,
+                      height: 1.9,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                      color: isActive
+                          ? AppColors.primaryColor(context)
+                          : AppColors.text(context),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

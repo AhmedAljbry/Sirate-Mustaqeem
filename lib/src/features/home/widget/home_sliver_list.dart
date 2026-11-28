@@ -11,6 +11,7 @@ import 'ayat_card.dart';
 import 'collection_card.dart';
 import 'hadees_card.dart';
 import 'personal_progress_card.dart';
+import 'waqf_dedication_card.dart';
 import 'worship_progress_card.dart';
 
 class HomeSliverList extends StatefulWidget {
@@ -209,6 +210,11 @@ class _HomeSliverListState extends State<HomeSliverList> {
               trailing: Icon(Icons.arrow_forward_rounded),
             ),
           ),
+        ),
+        const _HomeSection(
+          key: ValueKey('waqf-dedication'),
+          topGap: AppSpacing.x4,
+          child: WaqfDedicationCard(),
         ),
         SizedBox(height: AppSpacing.x6 + MediaQuery.paddingOf(context).bottom),
       ],

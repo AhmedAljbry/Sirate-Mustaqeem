@@ -8,11 +8,14 @@ import '../../../../routes/routes.dart';
 import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
+import '../../../core/notification/notification_service.dart';
+import '../../../core/util/bloc/database/database_bloc.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
 import '../../../core/util/bloc/time_format/time_format_bloc.dart';
 import '../../../core/util/controller/date_controller.dart';
 import '../../../core/util/controller/timing_controller.dart';
 import '../../../core/util/model/timing.dart';
+import '../../salah_tracking/data/salah_tracking_repository.dart';
 import '../controller/success_widget_controller.dart';
 
 class SuccessWidget extends StatefulWidget {
@@ -26,6 +29,8 @@ class SuccessWidget extends StatefulWidget {
 
 class _SuccessWidgetState extends State<SuccessWidget> {
   Timer? _ticker;
+  Map<SalahPrayer, PrayerStatus> _todayStatuses = {};
+  bool _loadingPlan = true;
 
   @override
   void initState() {
@@ -33,12 +38,64 @@ class _SuccessWidgetState extends State<SuccessWidget> {
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
+    unawaited(_loadTodayPlan());
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
     super.dispose();
+  }
+
+  Future<void> _loadTodayPlan() async {
+    final db = context.read<DatabaseBloc>().db;
+    if (db == null) {
+      if (mounted) setState(() => _loadingPlan = false);
+      return;
+    }
+    try {
+      final today = DateTime.now();
+      final records = await SalahTrackingRepository(
+        db,
+      ).getRecordsBetween(today, today);
+      if (!mounted) return;
+      setState(() {
+        _todayStatuses = {
+          for (final record in records) record.prayer: record.status,
+        };
+        _loadingPlan = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingPlan = false);
+    }
+  }
+
+  Future<void> _togglePrayer(SalahPrayer prayer) async {
+    final db = context.read<DatabaseBloc>().db;
+    if (db == null) return;
+    final current = _todayStatuses[prayer];
+    final next = current == PrayerStatus.onTime ? null : PrayerStatus.onTime;
+    final timeStr = prayer.timeFrom(widget.timing.data.timings);
+
+    setState(() {
+      if (next == null) {
+        _todayStatuses.remove(prayer);
+      } else {
+        _todayStatuses[prayer] = next;
+      }
+    });
+
+    await SalahTrackingRepository(db).setPrayerStatus(
+      date: DateTime.now(),
+      prayer: prayer,
+      status: next,
+      prayerTime: timeStr,
+    );
+    await NotificationService().refreshPrayerLateReminder(
+      prayerKey: prayer.key,
+      prayerTime: timeStr,
+      shouldRemindToday: next == null,
+    );
   }
 
   static List<Color> _periodGradient(int timingCount) {
@@ -65,6 +122,7 @@ class _SuccessWidgetState extends State<SuccessWidget> {
     final controller = SuccessWidgetController(timing.data.timings, context);
     final timingController = TimingController(timing.data.timings);
     final nextWindow = timingController.nextPrayerWindow();
+    final currentWindow = timingController.currentPrayerWindow();
     final locale = Localizations.localeOf(context).languageCode;
     final textTheme = Theme.of(context).textTheme;
     final hijriAdjustment = context
@@ -73,6 +131,9 @@ class _SuccessWidgetState extends State<SuccessWidget> {
         .hijriAdjustmentDays;
     final is24 = context.watch<TimeFormatBloc>().state.is24;
     final gradient = _periodGradient(controller.timingCount);
+    final prayedCount = _todayStatuses.values
+        .where((s) => s == PrayerStatus.onTime || s == PrayerStatus.late)
+        .length;
 
     return Stack(
       fit: StackFit.expand,
@@ -263,6 +324,59 @@ class _SuccessWidgetState extends State<SuccessWidget> {
                                             ),
                                           ],
                                         ),
+                                        if (currentWindow != null) ...[
+                                          const SizedBox(height: AppSpacing.x2),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.x3,
+                                              vertical: AppSpacing.x1,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.08,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.timelapse_rounded,
+                                                  size: 15,
+                                                  color: AppColors.darkAccent,
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: Text(
+                                                    context.isArabic
+                                                        ? 'بدأت صلاة ${context.tr(currentWindow.name)} منذ'
+                                                        : '${context.tr(currentWindow.name)} started',
+                                                    style: textTheme.labelMedium
+                                                        ?.copyWith(
+                                                          color: Colors.white
+                                                              .withValues(
+                                                                alpha: 0.9,
+                                                              ),
+                                                        ),
+                                                  ),
+                                                ),
+                                                Text(
+                                                  _formatCountdown(
+                                                    currentWindow.elapsed,
+                                                  ),
+                                                  style: AppTypography.tabular(
+                                                    textTheme.labelMedium
+                                                        ?.copyWith(
+                                                          color: Colors.white,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                         const SizedBox(height: AppSpacing.x3),
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(
@@ -319,6 +433,97 @@ class _SuccessWidgetState extends State<SuccessWidget> {
                       backgroundColor: Colors.black.withValues(alpha: 0.36),
                       borderColor: Colors.white.withValues(alpha: 0.14),
                       child: Column(children: controller.generateTimingList()),
+                    ),
+                    const SizedBox(height: AppSpacing.x4),
+                    // Today's Prayer Plan (Salah Tracker)
+                    AppCard(
+                      backgroundColor: Colors.black.withValues(alpha: 0.36),
+                      borderColor: Colors.white.withValues(alpha: 0.14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.mosque_rounded,
+                                color: AppColors.darkAccent,
+                                size: 20,
+                              ),
+                              const SizedBox(width: AppSpacing.x2),
+                              Expanded(
+                                child: LocalizedText(
+                                  'Today’s prayer plan',
+                                  style: textTheme.titleSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '$prayedCount / 5',
+                                style: AppTypography.tabular(
+                                  textTheme.labelLarge?.copyWith(
+                                    color: AppColors.darkAccent,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.x3),
+                          if (_loadingPlan)
+                            const Center(child: CircularProgressIndicator())
+                          else
+                            Wrap(
+                              spacing: AppSpacing.x2,
+                              runSpacing: AppSpacing.x2,
+                              children: SalahPrayer.values.map((prayer) {
+                                final status = _todayStatuses[prayer];
+                                final completed =
+                                    status == PrayerStatus.onTime ||
+                                    status == PrayerStatus.late;
+                                return FilterChip(
+                                  selected: completed,
+                                  showCheckmark: true,
+                                  checkmarkColor: const Color(0xFF032D25),
+                                  selectedColor: AppColors.darkAccent,
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.08,
+                                  ),
+                                  side: BorderSide(
+                                    color: completed
+                                        ? AppColors.darkAccent
+                                        : Colors.white.withValues(alpha: 0.22),
+                                  ),
+                                  label: Text(
+                                    context.tr(prayer.label),
+                                    style: TextStyle(
+                                      color: completed
+                                          ? const Color(0xFF032D25)
+                                          : Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  onSelected: (_) => _togglePrayer(prayer),
+                                );
+                              }).toList(),
+                            ),
+                          const SizedBox(height: AppSpacing.x2),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton.icon(
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.darkAccent,
+                              ),
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).pushNamed(RouteGenerator.salahTracking),
+                              icon: const Icon(Icons.analytics_outlined),
+                              label: const LocalizedText('Full prayer plan'),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.x3),
                     Row(

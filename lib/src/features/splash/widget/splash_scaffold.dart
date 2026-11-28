@@ -118,26 +118,6 @@ class _SplashScaffoldState extends State<SplashScaffold>
     _navigated = true;
 
     final reducedMotion = MediaQuery.of(context).disableAnimations;
-    if (!reducedMotion) {
-      // Wait for at least the logo reveal (Phase 3) to complete if DB loaded
-      // ultra-fast, without adding any artificial delay if DB took longer.
-      if (_controller.value < 0.72) {
-        final completer = Completer<void>();
-        void listener() {
-          if (_controller.value >= 0.72 || !_controller.isAnimating) {
-            _controller.removeListener(listener);
-            if (!completer.isCompleted) completer.complete();
-          }
-        }
-
-        _controller.addListener(listener);
-        await completer.future;
-      }
-      if (!mounted) return;
-      unawaited(_exitController.forward());
-      await Future.delayed(const Duration(milliseconds: 220));
-    }
-
     if (!mounted) return;
     final generated = RouteGenerator.generateRoute(
       RouteSettings(name: routeName),
@@ -148,20 +128,16 @@ class _SplashScaffoldState extends State<SplashScaffold>
           settings: RouteSettings(name: routeName),
           transitionDuration: reducedMotion
               ? Duration.zero
-              : const Duration(milliseconds: 420),
+              : const Duration(milliseconds: 220),
           pageBuilder: (context, animation, secondaryAnimation) =>
               generated.builder(context),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
             return FadeTransition(
-              opacity: curved,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.985, end: 1.0).animate(curved),
-                child: child,
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
               ),
+              child: child,
             );
           },
         ),

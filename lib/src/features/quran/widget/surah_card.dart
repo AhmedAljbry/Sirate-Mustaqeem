@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
@@ -30,8 +30,11 @@ class SurahCard extends StatelessWidget {
     }
 
     final surah = surahs.surahs[index];
-    final page = getPageNumber(surah.id, 1);
-    final endPage = getPageNumber(surah.id, getVerseCount(surah.id));
+    final page = quran_pkg.getPageNumber(surah.id, 1);
+    final endPage = quran_pkg.getPageNumber(
+      surah.id,
+      quran_pkg.getVerseCount(surah.id),
+    );
     return Material(
       color: AppColors.surface(context),
       child: InkWell(

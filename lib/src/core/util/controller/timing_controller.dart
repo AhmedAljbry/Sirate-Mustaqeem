@@ -123,6 +123,46 @@ class TimingController {
     );
   }
 
+  ({
+    String name,
+    String rawTime,
+    DateTime startedAt,
+    Duration elapsed,
+  })?
+  currentPrayerWindow([DateTime? reference]) {
+    final now = reference ?? DateTime.now();
+    final ordered = <MapEntry<String, String>>[
+      MapEntry('Fajr', timings.fajr),
+      MapEntry('Dhuhr', timings.dhuhr),
+      MapEntry('Asr', timings.asr),
+      MapEntry('Maghrib', timings.maghrib),
+      MapEntry('Isha', timings.isha),
+    ];
+
+    for (var i = ordered.length - 1; i >= 0; i--) {
+      final atToday = atDate(ordered[i].value, now);
+      if (atToday != null && !now.isBefore(atToday)) {
+        return (
+          name: ordered[i].key,
+          rawTime: ordered[i].value,
+          startedAt: atToday,
+          elapsed: now.difference(atToday),
+        );
+      }
+    }
+
+    final ishaYesterday = atDate(timings.isha, now)?.subtract(
+      const Duration(days: 1),
+    );
+    if (ishaYesterday == null) return null;
+    return (
+      name: 'Isha',
+      rawTime: timings.isha,
+      startedAt: ishaYesterday,
+      elapsed: now.difference(ishaYesterday),
+    );
+  }
+
   /// find which prayer time is next according to current time
   void getTimingCount() {
     final DateTime currentTime = DateTime.now();

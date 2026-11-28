@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
 
 import '../../../core/design/app_design_system.dart';
+import '../../home/widget/waqf_dedication_card.dart';
 import '../widget/general_card.dart';
 import '../widget/social_media_card.dart';
 import '../widget/user_preference_card.dart';
@@ -13,12 +14,14 @@ class SettingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: 112.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Scaffold(
+      appBar: AppBar(title: const LocalizedText('Settings')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: 48.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.page.w,
@@ -76,9 +79,15 @@ class SettingScreen extends StatelessWidget {
             const GeneralCard(),
             SizedBox(height: AppSpacing.x3.h),
             const SocialMediaCard(),
+            SizedBox(height: AppSpacing.x3.h),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.page.w),
+              child: const WaqfDedicationCard(),
+            ),
             SizedBox(height: AppSpacing.x4.h),
           ],
         ),
+      ),
       ),
     );
   }

@@ -51,7 +51,7 @@ class DuaCard extends StatelessWidget {
                 dua.surah,
                 style: Theme.of(
                   context,
-                ).textTheme.bodyMedium!.copyWith(fontFamily: 'Jameel'),
+                ).textTheme.bodyMedium!.copyWith(fontFamily: 'Uthman'),
               ),
               SizedBox(width: 4.w),
               LocalizedText(

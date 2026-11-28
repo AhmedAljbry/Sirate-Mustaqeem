@@ -2,7 +2,7 @@ import '../../../core/design/app_design_system.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qcf_quran/qcf_quran.dart';
+import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
@@ -154,7 +154,7 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
           ],
           child: QuranPageReaderScreen(
             startPage: 1,
-            endPage: totalPagesCount,
+            endPage: quran_pkg.totalPagesCount,
             initialPage: page,
             isWird: false,
             onPageChanged: (current) =>
@@ -494,20 +494,18 @@ class _AudioSurahTile extends StatelessWidget {
                 SizedBox(width: 12.w),
                 SizedBox(
                   width: 118.w,
-                  child: Text.rich(
-                    TextSpan(
-                      text: 'surah${surah.id.toString().padLeft(3, '0')}',
-                      style: TextStyle(
-                        fontFamily: SurahFontHelper.fontFamily,
-                        package: 'qcf_quran',
-                        fontSize: 28.sp,
-                        color: AppColors.text(context),
-                      ),
-                    ),
+                  child: Text(
+                    quran_pkg.getSurahNameArabic(surah.id),
                     maxLines: 1,
                     textAlign: TextAlign.right,
-                    overflow: TextOverflow.visible,
+                    overflow: TextOverflow.ellipsis,
                     textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: 'Uthman',
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.text(context),
+                    ),
                   ),
                 ),
               ],

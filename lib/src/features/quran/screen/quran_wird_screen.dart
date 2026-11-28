@@ -38,7 +38,9 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
   );
   final AlQuranCloudRepository _repository = AlQuranCloudRepository.instance;
   int _setupStep = 0;
+  bool _startBySurah = false;
   int _startJuz = 0;
+  int _startSurah = 1;
   int _startPage = 1;
   int _durationDays = 30;
   String _portionUnit = 'juz';
@@ -135,12 +137,14 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
       _startingPlan = true;
     });
     try {
-      final startPage = _startJuz == 0
-          ? 1
-          : _offlineJuzStartPage(_startJuz);
+      final startPage = _startBySurah
+          ? quran_pkg.getPageNumber(_startSurah, 1)
+          : (_startJuz == 0 ? 1 : _offlineJuzStartPage(_startJuz));
       if (!mounted) return;
       final remainingPages = QuranWirdState.totalPages - startPage + 1;
-      final remainingJuz = _remainingJuzCount();
+      final remainingJuz = _startBySurah
+          ? (31 - quran_pkg.getJuzNumber(_startSurah, 1)).clamp(1, 30)
+          : _remainingJuzCount();
       final nextUnit = remainingJuz <= 2 ? 'pages' : _portionUnit;
       final defaultDays = nextUnit == 'juz'
           ? remainingJuz.clamp(1, 30)
@@ -530,6 +534,25 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                 ),
               ),
             ),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment<bool>(
+                  value: false,
+                  icon: Icon(Icons.view_agenda_outlined),
+                  label: LocalizedText('By Juz'),
+                ),
+                ButtonSegment<bool>(
+                  value: true,
+                  icon: Icon(Icons.menu_book_rounded),
+                  label: LocalizedText('By Surah'),
+                ),
+              ],
+              selected: {_startBySurah},
+              onSelectionChanged: (selection) {
+                setState(() => _startBySurah = selection.first);
+              },
+            ),
+            SizedBox(height: 16.h),
             Row(
               children: [
                 LocalizedText(
@@ -542,37 +565,74 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
                 SizedBox(width: 12.w),
                 Expanded(
                   flex: 2,
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _startJuz,
-                    isExpanded: true,
-                    alignment: AlignmentDirectional.centerEnd,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: AppColors.surface(context),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 18.w,
-                        vertical: 15.h,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.r),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 0,
-                        child: LocalizedText('Beginning of the Mushaf'),
-                      ),
-                      for (var juz = 1; juz <= 30; juz++)
-                        DropdownMenuItem(
-                          value: juz,
-                          child: LocalizedText(_juzLabel(context, juz)),
+                  child: _startBySurah
+                      ? DropdownButtonFormField<int>(
+                          initialValue: _startSurah,
+                          isExpanded: true,
+                          alignment: AlignmentDirectional.centerEnd,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: AppColors.surface(context),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 18.w,
+                              vertical: 15.h,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10.r),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          items: [
+                            for (var surah = 1; surah <= 114; surah++)
+                              DropdownMenuItem(
+                                value: surah,
+                                child: Text(
+                                  context.isArabic
+                                      ? '$surah. ${quran_pkg.getSurahNameArabic(surah)}'
+                                      : '$surah. ${quran_pkg.getSurahNameEnglish(surah)}',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() => _startSurah = value);
+                            }
+                          },
+                        )
+                      : DropdownButtonFormField<int>(
+                          initialValue: _startJuz,
+                          isExpanded: true,
+                          alignment: AlignmentDirectional.centerEnd,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: AppColors.surface(context),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 18.w,
+                              vertical: 15.h,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10.r),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              value: 0,
+                              child: LocalizedText('Beginning of the Mushaf'),
+                            ),
+                            for (var juz = 1; juz <= 30; juz++)
+                              DropdownMenuItem(
+                                value: juz,
+                                child: LocalizedText(_juzLabel(context, juz)),
+                              ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() => _startJuz = value);
+                            }
+                          },
                         ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) setState(() => _startJuz = value);
-                    },
-                  ),
                 ),
               ],
             ),

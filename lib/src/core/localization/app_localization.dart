@@ -784,6 +784,17 @@ const Map<String, String> _arabicText = {
   'Check for updates': 'التحقق من وجود تحديثات',
   'Version': 'الإصدار',
   'Check': 'فحص',
+  'Prayer': 'الصلاة',
+  'Today’s prayer plan': 'خطة الصلاة اليومية',
+  'Full prayer plan': 'خطة الصلاة الكاملة',
+  'By Juz': 'حسب الجزء',
+  'By Surah': 'حسب السورة',
+  'Choose reciter voice': 'اختر صوت القارئ',
+  'Search reciter': 'ابحث عن قارئ',
+  'Tap to change reciter voice': 'اضغط لتغيير صوت القارئ',
+  'Live recitation tracking': 'تتبع الآيات أثناء التلاوة',
+  'Supplications from the Quran & Sunnah': 'أدعية من القرآن والسنة',
+  'Prophetic Duas (Istikharah & Daily Needs)': 'أدعية مأثورة (الاستخارة وغيرها)',
 };
 
 String localizeText(String source, Locale locale) {

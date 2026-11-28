@@ -27,7 +27,6 @@ class _TabScaffoldState extends State<TabScaffold> {
   int _currentTabIndex = 0;
 
   bool _effectiveSolidForTab(int tabIndex) {
-    if (tabIndex == 4) return _solidStatusBar;
     return true;
   }
 

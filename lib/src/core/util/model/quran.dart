@@ -52,20 +52,6 @@ class Quran {
   static const Map<String, quran_package.Translation> translationByMode = {
     'English (Saheeh)': quran_package.Translation.enSaheeh,
     'English (Clear Quran)': quran_package.Translation.enClearQuran,
-    'Turkish (Saheeh)': quran_package.Translation.trSaheeh,
-    'Malayalam (Abdul Hameed)': quran_package.Translation.mlAbdulHameed,
-    'Persian (Hussein Dari)': quran_package.Translation.faHusseinDari,
-    'French (Hamidullah)': quran_package.Translation.frHamidullah,
-    'Italian (Piccardo)': quran_package.Translation.itPiccardo,
-    'Dutch (Siregar)': quran_package.Translation.nlSiregar,
-    'Portuguese': quran_package.Translation.portuguese,
-    'Russian (Kuliev)': quran_package.Translation.ruKuliev,
-    'Urdu': quran_package.Translation.urdu,
-    'Bengali': quran_package.Translation.bengali,
-    'Indonesian': quran_package.Translation.indonesian,
-    'Chinese': quran_package.Translation.chinese,
-    'Spanish': quran_package.Translation.spanish,
-    'Swedish': quran_package.Translation.swedish,
   };
 
   String getTranslationText(
@@ -74,7 +60,8 @@ class Quran {
   }) {
     final effectiveVerseNumber = verseNumberOverride ?? ayatNumber;
     final effectiveTranslation =
-        translationByMode[translationMode] ?? quran_package.Translation.urdu;
+        translationByMode[translationMode] ??
+        quran_package.Translation.enClearQuran;
 
     try {
       return quran_package.getVerseTranslation(
@@ -128,7 +115,7 @@ class Qurans {
         final urduText = quran_package.getVerseTranslation(
           surahId,
           ayatNumber,
-          translation: quran_package.Translation.urdu,
+          translation: quran_package.Translation.enClearQuran,
         );
         final paraId = quran_package.getJuzNumber(surahId, ayatNumber);
 
