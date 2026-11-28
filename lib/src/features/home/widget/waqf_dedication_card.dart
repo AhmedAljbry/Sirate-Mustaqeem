@@ -1,11 +1,71 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
 
+class WaqfDedicationDialog {
+  WaqfDedicationDialog._();
+
+  static const String _seenKey = 'waqf_dedication_seen_v1';
+
+  /// Shows the Waqf dedication once on the very first launch after install.
+  static Future<void> showIfFirstLaunch(BuildContext context) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_seenKey) == true) return;
+      if (!context.mounted) return;
+
+      await prefs.setBool(_seenKey, true);
+      if (!context.mounted) return;
+
+      await showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierLabel: 'Waqf Dedication',
+        barrierColor: Colors.black.withValues(alpha: 0.72),
+        transitionDuration: const Duration(milliseconds: 420),
+        pageBuilder: (dialogContext, animation, secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Material(
+                color: Colors.transparent,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: WaqfDedicationCard(
+                    onContinue: () => Navigator.of(dialogContext).pop(),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+        transitionBuilder: (context, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.92, end: 1.0).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      // Never block app launch if preferences or dialog fail.
+    }
+  }
+}
+
 class WaqfDedicationCard extends StatelessWidget {
-  const WaqfDedicationCard({super.key});
+  const WaqfDedicationCard({super.key, this.onContinue});
+
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +84,14 @@ class WaqfDedicationCard extends StatelessWidget {
               : const [Color(0xFF032D25), Color(0xFF064E3B), Color(0xFF043B2E)],
         ),
         border: Border.all(
-          color: const Color(0xFFC9A96E).withValues(alpha: 0.55),
-          width: 1.2,
+          color: const Color(0xFFC9A96E).withValues(alpha: 0.65),
+          width: 1.4,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF032D25).withValues(alpha: 0.25),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
+            color: const Color(0xFF032D25).withValues(alpha: 0.45),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -42,25 +102,26 @@ class WaqfDedicationCard extends StatelessWidget {
             const Positioned.fill(
               child: IslamicPatternOverlay(
                 color: Color(0xFFC9A96E),
-                opacity: 0.08,
+                opacity: 0.09,
                 tileSize: 54,
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+              padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 24.h),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 14.w,
-                      vertical: 5.h,
+                      vertical: 6.h,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC9A96E).withValues(alpha: 0.16),
+                      color: const Color(0xFFC9A96E).withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: const Color(0xFFC9A96E).withValues(alpha: 0.45),
+                        color: const Color(0xFFC9A96E).withValues(alpha: 0.5),
                       ),
                     ),
                     child: Row(
@@ -84,32 +145,32 @@ class WaqfDedicationCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(height: 14.h),
+                  SizedBox(height: 16.h),
                   Text(
                     isArabic
                         ? 'على روح المغفور له بإذن الله'
                         : 'Dedicated in loving memory of',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: Colors.white.withValues(alpha: 0.82),
                     ),
                   ),
-                  SizedBox(height: 6.h),
+                  SizedBox(height: 8.h),
                   Text(
                     isArabic
                         ? 'ضيف الله أحمد قاسم الجبري'
                         : 'Daifallah Ahmed Qasim Al-Jabri',
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge?.copyWith(
+                    style: theme.textTheme.headlineSmall?.copyWith(
                       color: const Color(0xFFF8F9F5),
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.3,
                     ),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 12.h),
                   Container(
-                    width: 96.w,
-                    height: 1.5,
+                    width: 110.w,
+                    height: 1.6,
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -120,44 +181,57 @@ class WaqfDedicationCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 14.h),
                   Text(
                     isArabic
                         ? 'اللهم اغفر له وارحمه، وعافه واعفُ عنه، وأكرم نزله، ووسّع مدخله، واجعل هذا التطبيق صدقةً جاريةً في ميزان حسناته.'
                         : 'O Allah, forgive him, have mercy upon him, pardon him, honor his resting place, and make this app an ongoing charity in his scale of good deeds.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      height: 1.65,
+                      color: Colors.white.withValues(alpha: 0.92),
+                      height: 1.7,
                     ),
                   ),
-                  SizedBox(height: 14.h),
-                  FilledButton.tonalIcon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(
-                        0xFFC9A96E,
-                      ).withValues(alpha: 0.2),
-                      foregroundColor: const Color(0xFFE7C77A),
-                      side: BorderSide(
-                        color: const Color(0xFFC9A96E).withValues(alpha: 0.45),
-                      ),
-                    ),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            isArabic
-                                ? 'اللهم آمين، تقبل الله دعاءكم.'
-                                : 'Ameen. May Allah accept your supplication.',
+                  SizedBox(height: 18.h),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFC9A96E),
+                        foregroundColor: const Color(0xFF032D25),
+                        padding: EdgeInsets.symmetric(vertical: 13.h),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.medium.r,
                           ),
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.favorite_rounded, size: 17),
-                    label: Text(
-                      isArabic
-                          ? 'اللهم آمين • ادعُ له بالرحمة'
-                          : 'Ameen • Pray for him',
+                      ),
+                      onPressed: () {
+                        if (onContinue != null) {
+                          onContinue!();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isArabic
+                                    ? 'اللهم آمين، تقبل الله دعاءكم.'
+                                    : 'Ameen. May Allah accept your supplication.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.favorite_rounded, size: 18),
+                      label: Text(
+                        onContinue != null
+                            ? (isArabic
+                                  ? 'اللهم آمين • الدخول للتطبيق'
+                                  : 'Ameen • Enter App')
+                            : (isArabic
+                                  ? 'اللهم آمين • ادعُ له بالرحمة'
+                                  : 'Ameen • Pray for him'),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ),
                 ],

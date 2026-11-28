@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/update/app_update_service.dart';
 import '../../../core/util/bloc/location/location_bloc.dart';
+import '../../home/widget/waqf_dedication_card.dart';
 import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
@@ -28,7 +29,9 @@ class _TabScreenState extends State<TabScreen> with WidgetsBindingObserver {
     configureSelectNotificationSubject(context);
     WidgetsBinding.instance.addObserver(this);
     BlocProvider.of<NotificationBloc>(context).add(UpdateNotification());
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await WaqfDedicationDialog.showIfFirstLaunch(context);
       if (mounted) {
         unawaited(AppUpdateService.instance.checkForUpdate(context));
       }
