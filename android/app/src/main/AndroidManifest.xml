@@ -27,7 +27,7 @@
       <action android:name="android.intent.action.TTS_SERVICE" />
     </intent>
   </queries>
-  <application android:label="Sirate Mustaqeem" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">
+  <application android:label="Sirate Mustaqeem" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="false" android:usesCleartextTraffic="false">
     <receiver
         android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
         android:exported="false" />

@@ -795,6 +795,9 @@ const Map<String, String> _arabicText = {
   'Live recitation tracking': 'تتبع الآيات أثناء التلاوة',
   'Supplications from the Quran & Sunnah': 'أدعية من القرآن والسنة',
   'Prophetic Duas (Istikharah & Daily Needs)': 'أدعية مأثورة (الاستخارة وغيرها)',
+  'Privacy Policy': 'سياسة الخصوصية',
+  'View how your local data and permissions are handled.':
+      'تعرّف على كيفية التعامل مع بياناتك المحلية والأذونات.',
 };
 
 String localizeText(String source, Locale locale) {

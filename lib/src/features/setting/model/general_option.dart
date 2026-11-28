@@ -44,6 +44,13 @@ final List<GeneralOption> generalOptions = [
   GeneralOption(
     imagePath: 'assets/images/setting_icon/svg/thank.svg',
     onTap: null,
+    routeName: RouteGenerator.privacyPolicy,
+    title: 'Privacy Policy',
+    subtitle: 'View how your local data and permissions are handled.',
+  ),
+  GeneralOption(
+    imagePath: 'assets/images/setting_icon/svg/thank.svg',
+    onTap: null,
     routeName: RouteGenerator.thankyou,
     title: 'Thank you',
     subtitle: 'These generous contributors helped make this app a reality!',
