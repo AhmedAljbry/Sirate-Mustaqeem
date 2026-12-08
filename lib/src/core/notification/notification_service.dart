@@ -652,12 +652,12 @@ class NotificationService {
         ? 'لا تنسَ وردك اليومي من القرآن الكريم — خصص دقائق لتلاوة آيات الله.'
         : 'Spend a few peaceful minutes reading your daily Quran Wird.',
     scheduledDate: _nextDailyTime(now, 20, 30),
-    channelId: 'daily_wird_${_languageCode}_v2',
+    channelId: 'daily_wird_${_languageCode}_v3',
     channelName: _languageCode == 'ar' ? 'الورد اليومي' : 'Daily Quran Wird',
     channelDescription: _languageCode == 'ar'
         ? 'تذكير يومي لقراءة الورد من القرآن الكريم.'
         : 'Daily reminder to read your Quran Wird.',
-    playSound: false,
+    playSound: true,
     payload: 'wird',
   );
 
@@ -682,14 +682,14 @@ class NotificationService {
         title: prompt.$1,
         body: prompt.$2,
         scheduledDate: _nextDailyTime(now, hour, 0),
-        channelId: 'salawat_reminders_${_languageCode}_v2',
+        channelId: 'salawat_reminders_${_languageCode}_v3',
         channelName: _languageCode == 'ar'
             ? 'تذكيرات الذكر والتسبيح'
             : 'Dhikr and Tasbih reminders',
         channelDescription: _languageCode == 'ar'
             ? 'تذكيرات متجددة بالتسبيح والاستغفار والصلاة على النبي ﷺ.'
             : 'Rotating reminders for dhikr, tasbih, and salawat.',
-        playSound: false,
+        playSound: true,
         payload: 'salawat',
       );
       index++;
@@ -775,12 +775,12 @@ class NotificationService {
         ? 'إن لم تكن صليت $prayerLabel بعد، فهذا تذكير لطيف.'
         : 'If you have not prayed $prayerLabel yet, this is a gentle reminder.',
     scheduledDate: scheduledDate,
-    channelId: 'prayer_reminders_${_languageCode}_v2',
+    channelId: 'prayer_reminders_${_languageCode}_v3',
     channelName: _languageCode == 'ar' ? 'تذكيرات الصلاة' : 'Prayer reminders',
     channelDescription: _languageCode == 'ar'
-        ? 'تذكير لطيف بالصلاة دون صوت.'
-        : 'A gentle, silent reminder to pray.',
-    playSound: false,
+        ? 'تذكير بالصلاة مع نغمة تنبيه.'
+        : 'A gentle reminder to pray with alert tone.',
+    playSound: true,
     payload: 'prayer',
   );
 
@@ -794,14 +794,14 @@ class NotificationService {
     title: title,
     body: body,
     scheduledDate: scheduledDate,
-    channelId: 'daily_azkar_${_languageCode}_v2',
+    channelId: 'daily_azkar_${_languageCode}_v3',
     channelName: _languageCode == 'ar'
         ? 'أذكار الصباح والمساء'
         : 'Morning and evening Azkar',
     channelDescription: _languageCode == 'ar'
         ? 'تذكير يومي بأذكار الصباح والمساء.'
         : 'Daily reminders for morning and evening remembrance.',
-    playSound: false,
+    playSound: true,
     payload: 'azkar',
   );
 

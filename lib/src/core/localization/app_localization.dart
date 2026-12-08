@@ -773,6 +773,18 @@ const Map<String, String> _arabicText = {
   'Fajr Adhan (Makkah)': 'أذان الفجر - مكة المكرمة',
   'Dawn Adhan with As-Salatu Khayrun Minan-Nawm':
       'أذان الفجر بالصلاة خير من النوم',
+  'Sheikh Ali Ahmed Mulla Adhan': 'أذان الشيخ علي أحمد ملا',
+  'Classic Grand Mosque Makkah style': 'الأذان الكلاسيكي للمسجد الحرام بمكة',
+  'Mahmoud Khalil Al-Husary Adhan': 'أذان الشيخ محمود خليل الحصري',
+  'Measured classic Egyptian style': 'أذان متقن بالأداء المصري الأصيل',
+  'Sheikh Muhammad Rifat Adhan': 'أذان الشيخ محمد رفعت',
+  'Historic Cairo radio style': 'الأذان التراثي لإذاعة القرآن الكريم',
+  'Yasser Al-Dosari Adhan': 'أذان الشيخ ياسر الدوسري',
+  'Haramain emotional style': 'أذان مؤثر على طريقة الحرمين',
+  'Hijazi Haramain Adhan': 'الأذان الحجازي',
+  'Traditional Hijazi maqam style': 'أذان بالمقام الحجازي الأصيل',
+  'Levantine Mosque Adhan': 'الأذان الشامي',
+  'Traditional Damascus style': 'أذان على الطريقة الدمشقية العريقة',
   'Update available': 'يوجد تحديث جديد',
   'A new version of Sirate Mustaqeem is available on the store with improvements and fixes.':
       'يتوفر إصدار جديد من تطبيق صراط مستقيم على المتجر يتضمن تحسينات وإصلاحات.',
