@@ -39,5 +39,6 @@ Future<void> _openNotification(BuildContext context, String? payload) async {
 String _routeForPayload(String? payload) => switch (payload) {
   'azkar' => RouteGenerator.azkar,
   'salawat' => RouteGenerator.tasbih,
+  'wird' => RouteGenerator.quran,
   _ => RouteGenerator.prayerTimingPage,
 };

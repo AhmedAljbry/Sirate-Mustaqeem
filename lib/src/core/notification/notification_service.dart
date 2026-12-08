@@ -23,6 +23,7 @@ class NotificationService {
   static const int _lateReminderIdBase = 200;
   static const int _morningAzkarId = 300;
   static const int _eveningAzkarId = 301;
+  static const int _wirdReminderId = 302;
   static const int _salawatIdBase = 400;
   static const int _salawatSlots = 13;
   static const int _salawatStartHour = 8;
@@ -236,6 +237,7 @@ class NotificationService {
           : 'Time for evening remembrance.',
       scheduledDate: _nextDailyTime(now, 18, 0),
     );
+    await _scheduleWirdReminder(now);
     await _scheduleSalawatReminders();
     await refreshBackgroundCountdownNotification();
     await checkNotification();
@@ -583,34 +585,110 @@ class NotificationService {
     }
   }
 
+  static const List<(String, String)> _salawatPromptsAr = [
+    (
+      'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ',
+      'صلِّ على النبي ﷺ — من صلى عليّ صلاة صلى الله عليه بها عشراً.',
+    ),
+    (
+      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+      'كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن.',
+    ),
+    (
+      'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+      'له الملك وله الحمد وهو على كل شيء قدير — رطّب لسانك بذكر الله.',
+    ),
+    (
+      'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
+      'من لزم الاستغفار جعل الله له من كل همٍّ فرجاً ومن كل ضيقٍ مخرجاً.',
+    ),
+    (
+      'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ',
+      'الباقيات الصالحات — أحبُّ الكلام إلى الله.',
+    ),
+    (
+      'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+      'كنزٌ من كنوز الجنة — استعن بالله في كل أمرك.',
+    ),
+    (
+      'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
+      'طُمأنينة للقلب وتفويضٌ للأمر إلى الله.',
+    ),
+  ];
+
+  static const List<(String, String)> _salawatPromptsEn = [
+    (
+      'Send blessings upon Prophet Muhammad ﷺ',
+      'Allahumma salli wa sallim ala Nabiyyina Muhammad ﷺ.',
+    ),
+    (
+      'SubhanAllahi wa bihamdihi, SubhanAllahil-Azim',
+      'Two phrases light on the tongue, heavy on the Scale, beloved to the Most Merciful.',
+    ),
+    (
+      'La ilaha illAllahu wahdahu la sharika lah',
+      'His is the dominion and praise, and He is over all things capable.',
+    ),
+    (
+      'Astaghfirullahal-Azim wa atubu ilayh',
+      'Seek forgiveness from Allah — He opens a way out of every hardship.',
+    ),
+    (
+      'SubhanAllah, Alhamdulillah, La ilaha illAllah, Allahu Akbar',
+      'The enduring good deeds — the most beloved words to Allah.',
+    ),
+    (
+      'La hawla wa la quwwata illa billah',
+      'A treasure from the treasures of Paradise.',
+    ),
+  ];
+
+  Future<void> _scheduleWirdReminder(tz.TZDateTime now) => _scheduleNotification(
+    id: _wirdReminderId,
+    title: _languageCode == 'ar'
+        ? 'حان وقت قراءة الورد'
+        : 'Time for your daily Quran Wird',
+    body: _languageCode == 'ar'
+        ? 'لا تنسَ وردك اليومي من القرآن الكريم — خصص دقائق لتلاوة آيات الله.'
+        : 'Spend a few peaceful minutes reading your daily Quran Wird.',
+    scheduledDate: _nextDailyTime(now, 20, 30),
+    channelId: 'daily_wird_${_languageCode}_v2',
+    channelName: _languageCode == 'ar' ? 'الورد اليومي' : 'Daily Quran Wird',
+    channelDescription: _languageCode == 'ar'
+        ? 'تذكير يومي لقراءة الورد من القرآن الكريم.'
+        : 'Daily reminder to read your Quran Wird.',
+    playSound: false,
+    payload: 'wird',
+  );
+
   Future<void> _scheduleSalawatReminders() async {
     if (!_notificationsEnabled) return;
     final enabled = await getSalawatReminderEnabled();
     if (!enabled) return;
     final interval = await getSalawatReminderInterval();
     final now = tz.TZDateTime.now(tz.local);
+    final prompts = _languageCode == 'ar'
+        ? _salawatPromptsAr
+        : _salawatPromptsEn;
     var index = 0;
     for (
       var hour = _salawatStartHour;
       hour <= _salawatEndHour && index < _salawatSlots;
       hour += interval
     ) {
+      final prompt = prompts[index % prompts.length];
       await _scheduleNotification(
         id: _salawatIdBase + index,
-        title: _languageCode == 'ar'
-            ? 'تذكير بالذكر والصلاة على النبي ﷺ'
-            : 'Dhikr and Salawat reminder',
-        body: _languageCode == 'ar'
-            ? 'قل: سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، وصلِّ على النبي ﷺ.'
-            : 'Say SubhanAllah, Alhamdulillah, La ilaha illa Allah, Allahu Akbar, and send blessings upon Prophet Muhammad ﷺ.',
+        title: prompt.$1,
+        body: prompt.$2,
         scheduledDate: _nextDailyTime(now, hour, 0),
         channelId: 'salawat_reminders_${_languageCode}_v2',
         channelName: _languageCode == 'ar'
-            ? 'تذكيرات الذكر'
-            : 'Dhikr reminders',
+            ? 'تذكيرات الذكر والتسبيح'
+            : 'Dhikr and Tasbih reminders',
         channelDescription: _languageCode == 'ar'
-            ? 'تذكيرات اختيارية بالذكر والتسبيح والصلاة على النبي ﷺ.'
-            : 'Optional reminders for dhikr, tasbih, and salawat.',
+            ? 'تذكيرات متجددة بالتسبيح والاستغفار والصلاة على النبي ﷺ.'
+            : 'Rotating reminders for dhikr, tasbih, and salawat.',
         playSound: false,
         payload: 'salawat',
       );
