@@ -11,7 +11,7 @@ const String DEVELOPER_NAME_EN = 'Ahmed Al-Jabri';
 const String DEVELOPER_NAME_AR = 'أحمد الجابري';
 const String DEVELOPER_GITHUB_URL = 'https://github.com/AhmedAljbry';
 const String PROJECT_GITHUB_URL =
-    'https://github.com/AhmedAljbry/Sirat-E-Mustaqeem';
+    'https://github.com/AhmedAljbry/islamic';
 const String PLAY_STORE_URL = PROJECT_GITHUB_URL;
 const String WEBSITE_URL = DEVELOPER_GITHUB_URL;
 const String EMAIL_URL = PROJECT_GITHUB_URL;
