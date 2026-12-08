@@ -19,7 +19,7 @@ class AdhanVoiceOption {
 class AdhanCatalog {
   AdhanCatalog._();
 
-  static const String defaultVoiceId = 'makkah';
+  static const String defaultVoiceId = 'levantine';
 
   static const List<AdhanVoiceOption> voices = [
     AdhanVoiceOption(
@@ -137,7 +137,10 @@ class AdhanCatalog {
   static AdhanVoiceOption byId(String? id) {
     return voices.firstWhere(
       (voice) => voice.id == id,
-      orElse: () => voices.first,
+      orElse: () => voices.firstWhere(
+        (voice) => voice.id == defaultVoiceId,
+        orElse: () => voices.first,
+      ),
     );
   }
 }

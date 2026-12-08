@@ -4,6 +4,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:quran/quran.dart';
 
 import '../../../core/design/app_design_system.dart';
+import '../../../core/localization/app_localization.dart';
 import 'editorial_excerpt.dart';
 
 class AyatCard extends StatelessWidget {
@@ -56,18 +57,20 @@ class AyatCard extends StatelessWidget {
                     height: 1.9,
                   ),
                 ),
-                SizedBox(height: AppSpacing.x3.h),
-                Divider(color: AppColors.border(context), height: 1),
-                SizedBox(height: AppSpacing.x3.h),
-                EditorialExcerpt(
-                  text: randomVerse.translation,
-                  direction: TextDirection.ltr,
-                  alignment: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.secondaryText(context),
-                    height: 1.55,
+                if (!context.isArabic) ...[
+                  SizedBox(height: AppSpacing.x3.h),
+                  Divider(color: AppColors.border(context), height: 1),
+                  SizedBox(height: AppSpacing.x3.h),
+                  EditorialExcerpt(
+                    text: randomVerse.translation,
+                    direction: TextDirection.ltr,
+                    alignment: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.secondaryText(context),
+                      height: 1.55,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

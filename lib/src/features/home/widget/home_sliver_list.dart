@@ -21,9 +21,9 @@ class HomeSliverList extends StatefulWidget {
 }
 
 class _HomeSliverListState extends State<HomeSliverList> {
-  static const _orderKey = 'home_sections_order_v1';
+  static const _orderKey = 'home_sections_order_v2';
   static const _hiddenKey = 'home_sections_hidden_v1';
-  static const _defaultOrder = ['collection', 'ayah', 'hadith'];
+  static const _defaultOrder = ['ayah', 'hadith', 'collection'];
 
   List<String> _order = [..._defaultOrder];
   Set<String> _hidden = {};
@@ -167,10 +167,6 @@ class _HomeSliverListState extends State<HomeSliverList> {
     return SliverList.list(
       children: [
         const _HomeSection(child: AppBarExpanded()),
-        const _HomeSection(
-          topGap: AppSpacing.sectionGap,
-          child: WorshipProgressCard(compact: true),
-        ),
         _HomeSection(
           topGap: AppSpacing.sectionGap,
           child: Row(
@@ -193,6 +189,10 @@ class _HomeSliverListState extends State<HomeSliverList> {
               topGap: AppSpacing.x3,
               child: _sectionWidget(section),
             ),
+        const _HomeSection(
+          topGap: AppSpacing.sectionGap,
+          child: WorshipProgressCard(compact: true),
+        ),
         const _HomeSection(
           key: ValueKey('personal-progress'),
           topGap: AppSpacing.x3,

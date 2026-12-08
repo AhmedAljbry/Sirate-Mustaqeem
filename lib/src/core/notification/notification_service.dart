@@ -472,12 +472,9 @@ class NotificationService {
                 )
               : null,
           largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
-          styleInformation: BigPictureStyleInformation(
-            const DrawableResourceAndroidBitmap('sirate_logo'),
-            largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
+          styleInformation: BigTextStyleInformation(
+            body,
             contentTitle: title,
-            summaryText: body,
-            hideExpandedLargeIcon: false,
           ),
           visibility: NotificationVisibility.public,
         ),
@@ -845,12 +842,10 @@ class NotificationService {
                     )
                   : null)
             : const RawResourceAndroidNotificationSound('slow_spring_board'),
-        styleInformation: BigPictureStyleInformation(
-          const DrawableResourceAndroidBitmap('sirate_logo'),
-          largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
+        largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
+        styleInformation: BigTextStyleInformation(
+          body,
           contentTitle: title,
-          summaryText: body,
-          hideExpandedLargeIcon: false,
         ),
       ),
       iOS: DarwinNotificationDetails(
