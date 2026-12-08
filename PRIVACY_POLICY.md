@@ -28,4 +28,4 @@
 
 ---
 
-**Contact / التواصل:** https://github.com/AhmedAljbry/islamic
+**Contact / التواصل:** https://github.com/AhmedAljbry/Sirate-Mustaqeem

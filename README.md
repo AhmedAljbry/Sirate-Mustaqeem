@@ -215,8 +215,8 @@ Sirat-E-Mustaqeem/
 
 ```bash
 # 1. Clone the repository / استنساخ المستودع
-git clone https://github.com/AhmedAljbry/islamic.git
-cd islamic
+git clone https://github.com/AhmedAljbry/Sirate-Mustaqeem.git
+cd Sirate-Mustaqeem
 
 # 2. Install dependencies / تثبيت الحزم
 flutter pub get
