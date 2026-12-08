@@ -9,8 +9,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('Salawat reminders default to off with a three-hour interval', () async {
-    expect(await notifications.getSalawatReminderEnabled(), isFalse);
+  test('Salawat reminders default to on with a three-hour interval', () async {
+    expect(await notifications.getSalawatReminderEnabled(), isTrue);
     expect(await notifications.getSalawatReminderInterval(), 3);
   });
 
@@ -26,6 +26,6 @@ void main() {
       notifications.updateSalawatReminder(enabled: true, intervalHours: 5),
       throwsArgumentError,
     );
-    expect(await notifications.getSalawatReminderEnabled(), isFalse);
+    expect(await notifications.getSalawatReminderEnabled(), isTrue);
   });
 }

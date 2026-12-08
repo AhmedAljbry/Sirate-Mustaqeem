@@ -485,7 +485,7 @@ class NotificationService {
 
   Future<bool> getSalawatReminderEnabled() async {
     final preferences = await SharedPreferences.getInstance();
-    return preferences.getBool(_salawatEnabledKey) ?? false;
+    return preferences.getBool(_salawatEnabledKey) ?? true;
   }
 
   Future<int> getSalawatReminderInterval() async {
@@ -561,7 +561,7 @@ class NotificationService {
         preferences.getBool(_globalNotificationsEnabledKey) ?? true;
     await _cancelSalawatReminders();
     if (!_notificationsEnabled ||
-        !(preferences.getBool(_salawatEnabledKey) ?? false)) {
+        !(preferences.getBool(_salawatEnabledKey) ?? true)) {
       return;
     }
     await _scheduleSalawatReminders();
