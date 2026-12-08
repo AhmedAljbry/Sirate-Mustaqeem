@@ -427,6 +427,7 @@ class NotificationService {
           when: nextTarget.millisecondsSinceEpoch,
           usesChronometer: true,
           chronometerCountDown: true,
+          largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
           visibility: NotificationVisibility.public,
         ),
       ),
@@ -468,6 +469,14 @@ class NotificationService {
                   selectedVoice.androidRawSound,
                 )
               : null,
+          largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
+          styleInformation: BigPictureStyleInformation(
+            const DrawableResourceAndroidBitmap('sirate_logo'),
+            largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
+            contentTitle: title,
+            summaryText: body,
+            hideExpandedLargeIcon: false,
+          ),
           visibility: NotificationVisibility.public,
         ),
         iOS: DarwinNotificationDetails(
@@ -759,10 +768,8 @@ class NotificationService {
                   : null)
             : const RawResourceAndroidNotificationSound('slow_spring_board'),
         styleInformation: BigPictureStyleInformation(
-          const DrawableResourceAndroidBitmap('prayer_notification_banner'),
-          largeIcon: const DrawableResourceAndroidBitmap(
-            'prayer_notification_banner',
-          ),
+          const DrawableResourceAndroidBitmap('sirate_logo'),
+          largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
           contentTitle: title,
           summaryText: body,
           hideExpandedLargeIcon: false,

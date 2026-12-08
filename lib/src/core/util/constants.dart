@@ -7,15 +7,18 @@ const String PRAYER_TIMING_URL = 'https://api.aladhan.com/v1/timings/';
 
 const String DATABASE_FILE = 'siratemustaqeem-db.db';
 
-const String PLAY_STORE_URL =
-    'https://play.google.com/store/apps/details?id=com.devtechnologies.siratemustaqeem';
-const WEBSITE_URL = 'https://talhasultan.dev/';
-const EMAIL_URL =
-    'mailto:talhasultan.dev@gmail.com?subject=Sirate%20Mustaqeem%20Query';
-const MEDIUM_URL = 'https://medium.com/@muhammadtalhasultan';
-const YOUTUBE_URL = 'https://www.youtube.com/channel/UC-cBM3nBHd5t6BKKznR3GNg';
-const FACEBOOK_URL = 'https://www.facebook.com/groups/218761196363628';
-const INSTA_URL = 'https://www.instagram.com/talhasultandev/';
+const String DEVELOPER_NAME_EN = 'Ahmed Al-Jabri';
+const String DEVELOPER_NAME_AR = 'أحمد الجابري';
+const String DEVELOPER_GITHUB_URL = 'https://github.com/AhmedAljbry';
+const String PROJECT_GITHUB_URL =
+    'https://github.com/AhmedAljbry/Sirat-E-Mustaqeem';
+const String PLAY_STORE_URL = PROJECT_GITHUB_URL;
+const String WEBSITE_URL = DEVELOPER_GITHUB_URL;
+const String EMAIL_URL = PROJECT_GITHUB_URL;
+const String MEDIUM_URL = DEVELOPER_GITHUB_URL;
+const String YOUTUBE_URL = DEVELOPER_GITHUB_URL;
+const String FACEBOOK_URL = DEVELOPER_GITHUB_URL;
+const String INSTA_URL = DEVELOPER_GITHUB_URL;
 
 const Color kLightPrimary = AppColors.primary;
 const Color kLightAccent = AppColors.accent;

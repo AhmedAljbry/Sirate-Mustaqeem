@@ -5,12 +5,8 @@ class Contributor {
 
 class Contributors {
   static List<Contributor> contributors = [
-    Contributor('Muhammad Talha Sultan'),
-    Contributor('Cheam Jing En'),
-    Contributor('Noman Shoaib'),
-    Contributor('Flutter Developer'),
-    Contributor('Flutter Developer'),
-    Contributor('Graphic Designer'),
+    Contributor('أحمد الجابري — Ahmed Al-Jabri'),
+    Contributor('تطوير وإشراف: أحمد الجابري'),
   ];
 
   static int get firstColumnCount {
