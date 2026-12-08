@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:qcf_quran/qcf_quran.dart';
 import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/design/app_design_system.dart';
@@ -22,52 +22,241 @@ import 'quran_wird_screen.dart';
 
 const _mushafCream = Color(0xFFF9F3E7);
 
+String _toArabicDigits(int number) {
+  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return number
+      .toString()
+      .split('')
+      .map((ch) => digits[int.parse(ch)])
+      .join();
+}
+
 Widget _buildMushafSurahHeader(int surahNumber) => Builder(
   builder: (context) {
-    final isPortrait =
-        MediaQuery.of(context).orientation == Orientation.portrait;
-    final isLargeScreen = getScreenType(context) == ScreenType.large;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final headerWidth = isPortrait
-        ? isLargeScreen
-              ? 250.0
-              : 372.0
-        : screenWidth * 0.8;
-    final headerFontSize = isPortrait
-        ? isLargeScreen
-              ? 16.0
-              : 29.0
-        : screenWidth * 0.05;
-
-    return SizedBox(
-      width: double.infinity,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Image(
-            image: const AssetImage(
-              'assets/mainframe.png',
-              package: 'qcf_quran',
+    final headerWidth = (screenWidth - 36).clamp(240.0, 420.0);
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Image.asset(
+              'assets/brand/mushaf_surah_banner.png',
+              width: headerWidth,
+              fit: BoxFit.contain,
             ),
-            width: headerWidth,
-          ),
-          RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
-              text: 'surah${surahNumber.toString().padLeft(3, '0')}',
-              style: TextStyle(
-                fontFamily: SurahFontHelper.fontFamily,
-                package: 'qcf_quran',
-                fontSize: headerFontSize,
-                color: const Color(0xFF433C32),
+            Text(
+              'سُورَةُ ${quran_pkg.getSurahNameArabic(surahNumber)}',
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                fontFamily: 'Uthman',
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF433C32),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   },
 );
+
+class _UthmaniAyahMarker extends StatelessWidget {
+  const _UthmaniAyahMarker({required this.verseNumber});
+
+  final int verseNumber;
+
+  @override
+  Widget build(BuildContext context) {
+    final digits = _toArabicDigits(verseNumber);
+    final size = verseNumber >= 100 ? 31.0 : 27.0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: const _AyahRosettePainter(),
+          child: Center(
+            child: Text(
+              digits,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: 'Uthman',
+                fontSize: verseNumber >= 100 ? 11.5 : 13,
+                fontWeight: FontWeight.w700,
+                height: 1.0,
+                color: const Color(0xFF2D4A22),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AyahRosettePainter extends CustomPainter {
+  const _AyahRosettePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final outerR = size.width * 0.46;
+    final innerR = size.width * 0.34;
+
+    final fillPaint = Paint()
+      ..color = const Color(0xFF618750).withValues(alpha: 0.14)
+      ..style = PaintingStyle.fill;
+    final strokePaint = Paint()
+      ..color = const Color(0xFF618750)
+      ..strokeWidth = 1.25
+      ..style = PaintingStyle.stroke;
+
+    // 8-point Uthmani rosette border
+    final rect = Rect.fromCircle(center: center, radius: outerR * 0.86);
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.drawRect(rect.shift(-center), fillPaint);
+    canvas.drawRect(rect.shift(-center), strokePaint);
+    canvas.rotate(0.7853981633974483); // 45 degrees
+    canvas.drawRect(rect.shift(-center), fillPaint);
+    canvas.drawRect(rect.shift(-center), strokePaint);
+    canvas.restore();
+
+    canvas.drawCircle(
+      center,
+      innerR,
+      Paint()
+        ..color = _mushafCream
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawCircle(
+      center,
+      innerR,
+      Paint()
+        ..color = const Color(0xFF618750).withValues(alpha: 0.55)
+        ..strokeWidth = 0.8
+        ..style = PaintingStyle.stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _OfflineUthmaniMushafPage extends StatelessWidget {
+  const _OfflineUthmaniMushafPage({
+    required this.pageNumber,
+    required this.isPageActive,
+    required this.activeInfo,
+    required this.onTapVerse,
+  });
+
+  final int pageNumber;
+  final bool isPageActive;
+  final ({int surah, int verse, String surahName})? activeInfo;
+  final void Function(int surah, int verse) onTapVerse;
+
+  @override
+  Widget build(BuildContext context) {
+    final ranges = quran_pkg.getPageData(pageNumber);
+    final isOpeningPage = pageNumber == 1 || pageNumber == 2;
+    final spans = <InlineSpan>[];
+
+    for (final range in ranges) {
+      final surah = int.parse(range['surah'].toString());
+      final start = int.parse(range['start'].toString());
+      final end = int.parse(range['end'].toString());
+
+      for (var v = start; v <= end; v++) {
+        if (v == 1) {
+          spans.add(WidgetSpan(child: _buildMushafSurahHeader(surah)));
+          if (pageNumber != 1 && pageNumber != 187) {
+            spans.add(
+              const TextSpan(
+                text: '${quran_pkg.basmala}\n',
+                style: TextStyle(
+                  fontFamily: 'Uthman',
+                  fontSize: 21,
+                  height: 1.9,
+                  color: Color(0xFF17130F),
+                ),
+              ),
+            );
+          }
+        }
+
+        final isActiveAyah =
+            isPageActive &&
+            activeInfo?.surah == surah &&
+            activeInfo?.verse == v;
+        final bgColor = isActiveAyah
+            ? AppColors.emerald.withValues(alpha: 0.22)
+            : null;
+        var verseText = quran_pkg.getVerse(
+          surah,
+          v,
+          verseEndSymbol: false,
+        );
+        if (v == 1 && surah != 1 && surah != 9) {
+          verseText = verseText
+              .replaceFirst(quran_pkg.basmala, '')
+              .trimLeft();
+        }
+
+        spans.add(
+          TextSpan(
+            text: verseText,
+            recognizer: TapGestureRecognizer()
+              ..onTap = () => onTapVerse(surah, v),
+            style: TextStyle(
+              backgroundColor: bgColor,
+            ),
+            children: [
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: GestureDetector(
+                  onTap: () => onTapVerse(surah, v),
+                  child: _UthmaniAyahMarker(verseNumber: v),
+                ),
+              ),
+              const TextSpan(text: ' '),
+            ],
+          ),
+        );
+      }
+    }
+
+    return Container(
+      color: _mushafCream,
+      padding: EdgeInsets.symmetric(
+        horizontal: 18.w,
+        vertical: isOpeningPage ? 26.h : 12.h,
+      ),
+      child: Center(
+        child: SingleChildScrollView(
+          child: Text.rich(
+            TextSpan(children: spans),
+            locale: const Locale('ar'),
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              fontFamily: 'Uthman',
+              fontSize: isOpeningPage ? 24.sp : 21.5.sp,
+              height: 2.0,
+              color: const Color(0xFF17130F),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class QuranPageReaderScreen extends StatefulWidget {
   const QuranPageReaderScreen({
@@ -628,31 +817,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                     ? pageMap[audioState.currentAyatId!]
                                     : null;
 
-                                return QcfPage(
+                                return _OfflineUthmaniMushafPage(
                                   pageNumber: page,
-                                  theme: QcfThemeData(
-                                    pageBackgroundColor: _mushafCream,
-                                    verseTextColor: const Color(0xFF17130F),
-                                    verseNumberColor: const Color(0xFF618750),
-                                    headerTextColor: const Color(0xFF433C32),
-                                    basmalaColor: const Color(0xFF17130F),
-                                    verseHeight: 2.15,
-                                    showHeader: true,
-                                    showBasmala: true,
-                                    customHeaderBuilder:
-                                        _buildMushafSurahHeader,
-                                  ),
-                                  verseBackgroundColor: (surah, verse) {
-                                    final isActiveAyah =
-                                        activeInfo?.surah == surah &&
-                                        activeInfo?.verse == verse;
-                                    return isPageActive && isActiveAyah
-                                        ? AppColors.emerald.withValues(
-                                            alpha: 0.22,
-                                          )
-                                        : null;
-                                  },
-                                  onTap: _playAyahAudio,
+                                  isPageActive: isPageActive,
+                                  activeInfo: activeInfo,
+                                  onTapVerse: _playAyahAudio,
                                 );
                               },
                             ),
