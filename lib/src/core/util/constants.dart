@@ -7,7 +7,7 @@ const String PRAYER_TIMING_URL = 'https://api.aladhan.com/v1/timings/';
 
 const String DATABASE_FILE = 'siratemustaqeem-db.db';
 
-const String DEVELOPER_NAME_EN = 'Ahmed Al-Jabri';
+const String DEVELOPER_NAME_EN = 'Ahmed Algabri';
 const String DEVELOPER_NAME_AR = 'أحمد الجابري';
 const String DEVELOPER_GITHUB_URL = 'https://github.com/AhmedAljbry';
 const String PROJECT_GITHUB_URL =
