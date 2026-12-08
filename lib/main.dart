@@ -48,8 +48,7 @@ void main() async {
   );
   final notificationsDisabled =
       savedNotificationSettings is Map &&
-      savedNotificationSettings['status'] is int &&
-      savedNotificationSettings['status'] != 3;
+      savedNotificationSettings['status'] == 4;
   final savedLanguage = HydratedBloc.storage.read('LanguageCubit');
   final languageCode = savedLanguage is Map
       ? savedLanguage['languageCode']?.toString() ?? 'en'

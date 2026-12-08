@@ -245,19 +245,21 @@ class DuaScreen extends StatelessWidget {
                                           ),
                                     ),
                                   ),
-                                  SizedBox(height: 10.h),
-                                  Text(
-                                    dua.english,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          height: 1.5,
-                                          color: AppColors.secondaryText(
-                                            context,
+                                  if (!isArabic && dua.english.isNotEmpty) ...[
+                                    SizedBox(height: 10.h),
+                                    Text(
+                                      dua.english,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            height: 1.5,
+                                            color: AppColors.secondaryText(
+                                              context,
+                                            ),
                                           ),
-                                        ),
-                                  ),
+                                    ),
+                                  ],
                                   SizedBox(height: 10.h),
                                   Row(
                                     children: [

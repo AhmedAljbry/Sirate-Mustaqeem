@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/app_localization.dart';
@@ -104,6 +105,19 @@ class _AdhanPreviewCardState extends State<AdhanPreviewCard> {
   }
 
   Future<void> _sendTestNotification() async {
+    var status = await Permission.notification.status;
+    if (!status.isGranted) {
+      status = await Permission.notification.request();
+    }
+    if (!status.isGranted) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.tr('Notifications are currently disabled')),
+        ),
+      );
+      return;
+    }
     await NotificationService().sendTestAdhanNotification();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

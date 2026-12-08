@@ -474,7 +474,8 @@ class _AzkarItemsViewState extends State<_AzkarItemsView> {
                                       ),
                                     ),
                                   ],
-                                  if (translation.isNotEmpty) ...[
+                                  if (!context.isArabic &&
+                                      translation.isNotEmpty) ...[
                                     SizedBox(height: 12.h),
                                     LocalizedText(
                                       'Meaning',

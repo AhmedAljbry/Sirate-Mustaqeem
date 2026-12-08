@@ -106,7 +106,7 @@ class NotificationService {
           launchDetails?.notificationResponse?.payload,
         );
       }
-      await rescheduleSalawatReminders();
+      await rescheduleLastPrayerTimes();
       await checkNotification();
     } catch (error, stackTrace) {
       log(
@@ -119,11 +119,14 @@ class NotificationService {
 
   Future<void> _configureLocalTimeZone() async {
     tz.initializeTimeZones();
-    final timeZone = await FlutterTimezone.getLocalTimezone();
-    if (timeZone.identifier.trim().isEmpty) {
-      throw StateError('The device time zone is unavailable.');
-    }
-    tz.setLocalLocation(tz.getLocation(timeZone.identifier));
+    try {
+      final timeZone = await FlutterTimezone.getLocalTimezone();
+      if (timeZone.identifier.trim().isNotEmpty) {
+        tz.setLocalLocation(tz.getLocation(timeZone.identifier));
+        return;
+      }
+    } catch (_) {}
+    tz.setLocalLocation(tz.UTC);
   }
 
   /// Cancel all prayer, late-prayer, and daily Azkar notifications.
@@ -432,6 +435,9 @@ class NotificationService {
   }
 
   Future<void> sendTestAdhanNotification() async {
+    if (!_initialized) {
+      await init();
+    }
     if (!_initialized) return;
     final selectedVoice = AdhanCatalog.byId(_adhanVoiceId);
     final title = _languageCode == 'ar'

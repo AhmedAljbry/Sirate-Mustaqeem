@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sirat_e_mustaqeem/src/core/localization/localized_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../routes/routes.dart';
 import '../../../core/notification/notification_service.dart';
+import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/constants.dart';
 import '../../../core/util/widgets/elevated_button.dart';
 
@@ -57,9 +59,19 @@ class NotificationPermissionScreen extends StatelessWidget {
               CustomElevatedButton(
                 onPressed: () async {
                   if (await Permission.notification.request().isGranted) {
+                    if (context.mounted) {
+                      try {
+                        context.read<NotificationBloc>().add(
+                          UpdateNotification(),
+                        );
+                      } catch (_) {}
+                    }
+                    await NotificationService().init();
                     await NotificationService().requestExactAlarmPermission();
                     await NotificationService()
                         .requestFullScreenPrayerPermission();
+                    await NotificationService().enableNotifications();
+                    if (!context.mounted) return;
                     await _openApp(context);
                   } else {
                     await _openApp(context);
