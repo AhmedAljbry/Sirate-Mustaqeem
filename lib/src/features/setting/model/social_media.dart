@@ -16,7 +16,12 @@ final List<SocialMedia> socialMediaList = [
   ),
   SocialMedia(
     imagePath: 'assets/images/setting_icon/svg/link.svg',
-    name: 'Source',
+    name: 'Website',
     url: PROJECT_GITHUB_URL,
+  ),
+  SocialMedia(
+    imagePath: 'assets/images/setting_icon/svg/email.svg',
+    name: 'Support',
+    url: '$PROJECT_GITHUB_URL/issues',
   ),
 ];
