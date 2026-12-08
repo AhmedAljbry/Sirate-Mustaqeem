@@ -11,7 +11,6 @@ import '../../../core/util/bloc/notification/notification_bloc.dart';
 import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart';
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
 import '../../../core/util/controller/notification_controller.dart';
-import '../../utils/loading_widget.dart';
 import '../widget/tab_scaffold.dart';
 
 class TabScreen extends StatefulWidget {
@@ -85,32 +84,41 @@ class _TabScreenState extends State<TabScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return BlocListener<LocationBloc, LocationState>(
       listenWhen: (previous, current) =>
-          current is LocationSuccess && previous is! LocationSuccess,
+          (current is LocationSuccess && previous is! LocationSuccess) ||
+          (current is LocationFailed && previous is! LocationFailed),
       listener: (context, location) {
         final config = context.read<PrayerTimeConfigBloc>().state;
         final notificationStatus = context
             .read<NotificationBloc>()
             .state
             .status;
-        context.read<TimingBloc>().add(
-          RequestTiming(
-            notificationStatus,
-            location,
-            config.method.id,
-            config.school.id,
-            config.dayOffset,
-            config.hijriAdjustmentDays,
-          ),
-        );
+        final timingBloc = context.read<TimingBloc>();
+        if (location is LocationSuccess) {
+          timingBloc.add(
+            RequestTiming(
+              notificationStatus,
+              location,
+              config.method.id,
+              config.school.id,
+              config.dayOffset,
+              config.hijriAdjustmentDays,
+            ),
+          );
+        } else if (location is LocationFailed &&
+            timingBloc.state is! TimingLoaded) {
+          timingBloc.add(
+            RequestTiming(
+              notificationStatus,
+              const LocationSuccess(21.4225, 39.8262, null),
+              config.method.id,
+              config.school.id,
+              config.dayOffset,
+              config.hijriAdjustmentDays,
+            ),
+          );
+        }
       },
-      child: BlocBuilder<LocationBloc, LocationState>(
-        builder: (context, state) {
-          if (state is LocationLoading) {
-            return Scaffold(body: LoadingWidget());
-          }
-          return TabScaffold();
-        },
-      ),
+      child: const TabScaffold(),
     );
   }
 }

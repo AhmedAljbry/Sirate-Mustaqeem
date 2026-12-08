@@ -9,7 +9,7 @@ class PrayerTimeConfigBloc
   PrayerTimeConfigBloc()
     : super(
         const PrayerTimeConfigState(
-          method: PrayerTimeMethod.mwl,
+          method: PrayerTimeMethod.makkah,
           school: PrayerTimeSchool.shafi,
           dayOffset: 0,
           hijriAdjustmentDays: 0,
@@ -27,7 +27,7 @@ class PrayerTimeConfigBloc
       } else if (event is ResetPrayerTimeConfig) {
         emit(
           const PrayerTimeConfigState(
-            method: PrayerTimeMethod.mwl,
+            method: PrayerTimeMethod.makkah,
             school: PrayerTimeSchool.shafi,
             dayOffset: 0,
             hijriAdjustmentDays: 0,
@@ -46,7 +46,8 @@ class PrayerTimeConfigBloc
       final hijriAdj =
           int.tryParse(json['hijriAdjustmentDays']?.toString() ?? '') ?? 0;
 
-      final method = PrayerTimeMethodX.fromId(methodId) ?? PrayerTimeMethod.mwl;
+      final method =
+          PrayerTimeMethodX.fromId(methodId) ?? PrayerTimeMethod.makkah;
       final school =
           PrayerTimeSchoolX.fromId(schoolId) ?? PrayerTimeSchool.shafi;
 

@@ -80,10 +80,21 @@ class LocationBloc extends HydratedBloc<LocationEvent, LocationState> {
           failure,
         );
       } else {
+        final placemarkMap = json['placemark'];
+        Placemark? placemark;
+        if (placemarkMap is Map) {
+          placemark = Placemark(
+            name: placemarkMap['name']?.toString(),
+            locality: placemarkMap['locality']?.toString(),
+            administrativeArea: placemarkMap['administrativeArea']?.toString(),
+            country: placemarkMap['country']?.toString(),
+          );
+        }
         return LocationSuccess(
           (json['latitude'] as num).toDouble(),
           (json['longitude'] as num).toDouble(),
           json['geometry'] != null ? Geometry.fromJson(json['geometry']) : null,
+          placemark: placemark,
         );
       }
     } catch (e) {
@@ -98,6 +109,13 @@ class LocationBloc extends HydratedBloc<LocationEvent, LocationState> {
         'latitude': state.latitude,
         'longitude': state.longitude,
         'geometry': state.geometry?.toJson(),
+        if (state is LocationSuccess && state.placemark != null)
+          'placemark': {
+            'name': state.placemark!.name,
+            'locality': state.placemark!.locality,
+            'administrativeArea': state.placemark!.administrativeArea,
+            'country': state.placemark!.country,
+          },
         'error': state.failure?.error,
         'message': state.failure?.message,
         'extraInfo': state.failure?.extraInfo,

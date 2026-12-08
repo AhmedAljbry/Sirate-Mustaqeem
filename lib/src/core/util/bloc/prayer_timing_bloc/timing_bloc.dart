@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/util/controller/timing_controller.dart';
 import '../../../error/failures.dart';
@@ -23,7 +26,12 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
         emit(TimingLoading());
 
         if (!(event.locationState is LocationSuccess)) {
-          emit(TimingFailed(event.locationState.failure!));
+          emit(
+            TimingFailed(
+              event.locationState.failure ??
+                  LocalFailure(error: 0, message: 'Location unavailable'),
+            ),
+          );
         } else {
           final result = await getPrayerTiming(
             event.locationState.latitude,
@@ -35,6 +43,12 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
           );
 
           if (result.isLeft()) {
+            final cached = await _loadCachedTiming();
+            if (cached != null) {
+              _timing = cached;
+              emit(TimingLoaded(cached));
+              return;
+            }
             emit(
               TimingFailed(
                 result.fold((failure) => failure, (_) => throw StateError('')),
@@ -47,12 +61,15 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
             (_) => throw StateError('Prayer-time result was empty.'),
             (value) => value,
           );
-          await _prepareNotifications(
-            timing,
-            enabled: event.notificationEnabled == PermissionStatus.granted,
-          );
           _timing = timing;
           emit(TimingLoaded(timing));
+          unawaited(_saveCachedTiming(timing));
+          unawaited(
+            _prepareNotifications(
+              timing,
+              enabled: event.notificationEnabled == PermissionStatus.granted,
+            ).catchError((_) {}),
+          );
         }
       } else if (event is RequestTimingForTomorrow) {
         emit(TimingLoading());
@@ -80,13 +97,14 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
         }
 
         final timing = result.fold((l) => throw StateError(''), (r) => r);
-        await _prepareNotifications(
-          timing,
-          enabled: event.notificationEnabled == PermissionStatus.granted,
-        );
         _timing = timing;
-
         emit(TimingLoaded(timing));
+        unawaited(
+          _prepareNotifications(
+            timing,
+            enabled: event.notificationEnabled == PermissionStatus.granted,
+          ).catchError((_) {}),
+        );
       }
       /// when initialize app and toggle switch
       ///
@@ -116,6 +134,26 @@ class TimingBloc extends Bloc<TimingEvent, TimingState> {
         }
       }
     });
+  }
+
+  static const String _cachedTimingKey = 'cached_prayer_timing_v1';
+
+  Future<void> _saveCachedTiming(Timing timing) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_cachedTimingKey, timing.toRawJson());
+    } catch (_) {}
+  }
+
+  Future<Timing?> _loadCachedTiming() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cachedTimingKey);
+      if (raw == null || raw.isEmpty) return null;
+      return Timing.fromRawJson(raw);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _prepareNotifications(

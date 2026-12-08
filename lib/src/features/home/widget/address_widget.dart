@@ -39,12 +39,26 @@ class AddressWidget extends StatelessWidget {
               style: Theme.of(ctx).textTheme.bodyMedium,
             ),
             SizedBox(height: 20.h),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const LocalizedText('OK'),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      context.read<LocationBloc>().add(InitLocation());
+                    },
+                    icon: const Icon(Icons.my_location_rounded),
+                    label: const LocalizedText('Retry'),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const LocalizedText('OK'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -59,7 +73,13 @@ class AddressWidget extends StatelessWidget {
         final line = state is LocationSuccess
             ? cityCountryFromPlacemark(state.placemark)
             : '';
-        final label = line.isNotEmpty ? line : 'Location unavailable';
+        final label = state is LocationLoading
+            ? 'Locating...'
+            : line.isNotEmpty
+            ? line
+            : state is LocationSuccess
+            ? '${state.latitude.toStringAsFixed(2)}, ${state.longitude.toStringAsFixed(2)}'
+            : 'Location unavailable';
 
         return Material(
           color: Colors.transparent,

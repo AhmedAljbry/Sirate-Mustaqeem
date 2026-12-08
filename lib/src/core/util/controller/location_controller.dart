@@ -5,10 +5,13 @@ import '../../error/error_code.dart';
 import '../../error/failures.dart';
 
 /// Reads the current position only after location access has been granted.
-/// Permission prompts are started by an explicit user action in the UI.
+/// Falls back to the device's last known position if GPS cannot lock quickly
+/// (e.g. indoors or in Airplane Mode).
 Future<Either<LocalFailure, Position>> getCurrentPosition() async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) {
+      final lastKnown = await _safeLastKnownPosition();
+      if (lastKnown != null) return Right(lastKnown);
       return Left(_locationFailure(kLocationDisable));
     }
 
@@ -21,15 +24,32 @@ Future<Either<LocalFailure, Position>> getCurrentPosition() async {
       return Left(_locationFailure(kLocationPermissionDenied));
     }
 
-    final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
-        distanceFilter: 100,
-      ),
-    );
-    return Right(position);
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          distanceFilter: 100,
+          timeLimit: Duration(seconds: 6),
+        ),
+      );
+      return Right(position);
+    } catch (_) {
+      final lastKnown = await _safeLastKnownPosition();
+      if (lastKnown != null) return Right(lastKnown);
+      return Left(_locationFailure(kLocationUnavailable));
+    }
   } catch (_) {
+    final lastKnown = await _safeLastKnownPosition();
+    if (lastKnown != null) return Right(lastKnown);
     return Left(_locationFailure(kLocationUnavailable));
+  }
+}
+
+Future<Position?> _safeLastKnownPosition() async {
+  try {
+    return await Geolocator.getLastKnownPosition();
+  } catch (_) {
+    return null;
   }
 }
 

@@ -9,7 +9,6 @@ import '../../../core/util/bloc/prayer_time_config/prayer_time_config_bloc.dart'
 import '../../../core/util/bloc/prayer_timing_bloc/timing_bloc.dart';
 import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
 import '../../quran/cubit/quran_section_cubit.dart';
-import '../../utils/loading_widget.dart';
 import '../bloc/tab/tab_bloc.dart';
 import 'sirat_bottom_tab.dart';
 
@@ -61,33 +60,28 @@ class _TabScaffoldState extends State<TabScaffold> {
 
   @override
   void didChangeDependencies() {
-    final prayerConfig = BlocProvider.of<PrayerTimeConfigBloc>(context).state;
-    BlocProvider.of<TimingBloc>(context).add(
-      RequestTiming(
-        BlocProvider.of<NotificationBloc>(context).state.status,
-        BlocProvider.of<LocationBloc>(context).state,
-        prayerConfig.method.id,
-        prayerConfig.school.id,
-        prayerConfig.dayOffset,
-        prayerConfig.hijriAdjustmentDays,
-      ),
-    );
+    final locationState = BlocProvider.of<LocationBloc>(context).state;
+    if (locationState is LocationSuccess) {
+      final prayerConfig = BlocProvider.of<PrayerTimeConfigBloc>(context).state;
+      BlocProvider.of<TimingBloc>(context).add(
+        RequestTiming(
+          BlocProvider.of<NotificationBloc>(context).state.status,
+          locationState,
+          prayerConfig.method.id,
+          prayerConfig.school.id,
+          prayerConfig.dayOffset,
+          prayerConfig.hijriAdjustmentDays,
+        ),
+      );
+    }
 
     super.didChangeDependencies();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TimingBloc, TimingState>(
-      builder: (context, state) {
-        if (state is TimingLoading) {
-          return Scaffold(
-            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-            body: LoadingWidget(),
-          );
-        }
-        return BlocBuilder<TabBloc, TabState>(
-          builder: (context, tabState) => PopScope<Object?>(
+    return BlocBuilder<TabBloc, TabState>(
+      builder: (context, tabState) => PopScope<Object?>(
             canPop: tabState.index != 1,
             onPopInvokedWithResult: (didPop, result) {
               if (!didPop && tabState.index == 1) {
@@ -132,7 +126,7 @@ class _TabScaffoldState extends State<TabScaffold> {
                       context,
                     ).add(const StopAudio());
                   } else {
-                    context.read<QuranSectionCubit>().select(1);
+                    context.read<QuranSectionCubit>().select(0);
                   }
                 },
                 child: BlocBuilder<TabBloc, TabState>(
@@ -193,8 +187,6 @@ class _TabScaffoldState extends State<TabScaffold> {
               ),
             ),
           ),
-        );
-      },
     );
   }
 }

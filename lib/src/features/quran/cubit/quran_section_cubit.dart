@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Tracks the active destination inside the Quran feature.
 class QuranSectionCubit extends Cubit<int> {
-  QuranSectionCubit() : super(1);
+  QuranSectionCubit() : super(0);
 
   int selectedAudioSurahId = 1;
 

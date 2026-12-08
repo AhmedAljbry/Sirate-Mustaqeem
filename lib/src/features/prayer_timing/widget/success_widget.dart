@@ -482,29 +482,64 @@ class _SuccessWidgetState extends State<SuccessWidget> {
                                 final completed =
                                     status == PrayerStatus.onTime ||
                                     status == PrayerStatus.late;
-                                return FilterChip(
-                                  selected: completed,
-                                  showCheckmark: true,
-                                  checkmarkColor: const Color(0xFF032D25),
-                                  selectedColor: AppColors.darkAccent,
-                                  backgroundColor: Colors.white.withValues(
-                                    alpha: 0.08,
-                                  ),
-                                  side: BorderSide(
-                                    color: completed
-                                        ? AppColors.darkAccent
-                                        : Colors.white.withValues(alpha: 0.22),
-                                  ),
-                                  label: Text(
-                                    context.tr(prayer.label),
-                                    style: TextStyle(
-                                      color: completed
-                                          ? const Color(0xFF032D25)
-                                          : Colors.white,
-                                      fontWeight: FontWeight.w600,
+                                return Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => _togglePrayer(prayer),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.pill,
+                                    ),
+                                    child: AnimatedContainer(
+                                      duration: AppMotion.effective(
+                                        context,
+                                        AppMotion.selection,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.x3,
+                                        vertical: AppSpacing.x2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: completed
+                                            ? AppColors.darkAccent
+                                            : Colors.white.withValues(
+                                                alpha: 0.14,
+                                              ),
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.pill,
+                                        ),
+                                        border: Border.all(
+                                          color: completed
+                                              ? AppColors.darkAccent
+                                              : Colors.white.withValues(
+                                                  alpha: 0.30,
+                                                ),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (completed) ...[
+                                            const Icon(
+                                              Icons.check_rounded,
+                                              size: 16,
+                                              color: Color(0xFF032D25),
+                                            ),
+                                            const SizedBox(width: 6),
+                                          ],
+                                          Text(
+                                            context.tr(prayer.label),
+                                            style: textTheme.labelLarge
+                                                ?.copyWith(
+                                                  color: completed
+                                                      ? const Color(0xFF032D25)
+                                                      : Colors.white,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  onSelected: (_) => _togglePrayer(prayer),
                                 );
                               }).toList(),
                             ),

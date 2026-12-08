@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:qcf_quran/qcf_quran.dart';
 import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/design/app_design_system.dart';
@@ -24,29 +24,46 @@ const _mushafCream = Color(0xFFF9F3E7);
 
 Widget _buildMushafSurahHeader(int surahNumber) => Builder(
   builder: (context) {
-    final surahName = quran_pkg.getSurahNameArabic(surahNumber);
-    return Container(
+    final isPortrait =
+        MediaQuery.of(context).orientation == Orientation.portrait;
+    final isLargeScreen = getScreenType(context) == ScreenType.large;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final headerWidth = isPortrait
+        ? isLargeScreen
+              ? 250.0
+              : 372.0
+        : screenWidth * 0.8;
+    final headerFontSize = isPortrait
+        ? isLargeScreen
+              ? 16.0
+              : 29.0
+        : screenWidth * 0.05;
+
+    return SizedBox(
       width: double.infinity,
-      margin: EdgeInsets.symmetric(vertical: 10.h),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEEE4CE),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: const Color(0xFFC9A96E),
-          width: 1.4,
-        ),
-      ),
-      child: Text(
-        'سُورَةُ $surahName',
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.rtl,
-        style: TextStyle(
-          fontFamily: 'Uthman',
-          fontSize: 22.sp,
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFF2D4B3E),
-        ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Image(
+            image: const AssetImage(
+              'assets/mainframe.png',
+              package: 'qcf_quran',
+            ),
+            width: headerWidth,
+          ),
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              text: 'surah${surahNumber.toString().padLeft(3, '0')}',
+              style: TextStyle(
+                fontFamily: SurahFontHelper.fontFamily,
+                package: 'qcf_quran',
+                fontSize: headerFontSize,
+                color: const Color(0xFF433C32),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   },
@@ -486,16 +503,14 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       : null;
 
                   return AnimatedSize(
-                    duration: AppMotion.effective(context, AppMotion.expandable),
+                    duration: AppMotion.effective(
+                      context,
+                      AppMotion.expandable,
+                    ),
                     curve: AppMotion.curve,
                     child: isPageActive
                         ? Container(
-                            margin: EdgeInsets.fromLTRB(
-                              12.w,
-                              6.h,
-                              12.w,
-                              4.h,
-                            ),
+                            margin: EdgeInsets.fromLTRB(12.w, 6.h, 12.w, 4.h),
                             padding: EdgeInsets.symmetric(
                               horizontal: 12.w,
                               vertical: 8.h,
@@ -613,11 +628,31 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                     ? pageMap[audioState.currentAyatId!]
                                     : null;
 
-                                return _MushafPageView(
+                                return QcfPage(
                                   pageNumber: page,
-                                  activeSurah: activeInfo?.surah,
-                                  activeVerse: activeInfo?.verse,
-                                  onTapVerse: _playAyahAudio,
+                                  theme: QcfThemeData(
+                                    pageBackgroundColor: _mushafCream,
+                                    verseTextColor: const Color(0xFF17130F),
+                                    verseNumberColor: const Color(0xFF618750),
+                                    headerTextColor: const Color(0xFF433C32),
+                                    basmalaColor: const Color(0xFF17130F),
+                                    verseHeight: 2.15,
+                                    showHeader: true,
+                                    showBasmala: true,
+                                    customHeaderBuilder:
+                                        _buildMushafSurahHeader,
+                                  ),
+                                  verseBackgroundColor: (surah, verse) {
+                                    final isActiveAyah =
+                                        activeInfo?.surah == surah &&
+                                        activeInfo?.verse == verse;
+                                    return isPageActive && isActiveAyah
+                                        ? AppColors.emerald.withValues(
+                                            alpha: 0.22,
+                                          )
+                                        : null;
+                                  },
+                                  onTap: _playAyahAudio,
                                 );
                               },
                             ),
@@ -628,206 +663,91 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   ),
                 ),
               ),
-            Container(
-              color: _mushafCream,
-              padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 12.h),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.isWird) ...[
+              Container(
+                color: _mushafCream,
+                padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 12.h),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.isWird) ...[
+                      Row(
+                        children: [
+                          const LocalizedText(
+                            'Daily portion progress',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          const Spacer(),
+                          Text(
+                            context.isArabic
+                                ? '$pagesRead من $pageCount صفحة'
+                                : '$pagesRead of $pageCount pages',
+                            style: TextStyle(
+                              color: const Color(0xFF49443D),
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 7.h),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8.r),
+                        child: LinearProgressIndicator(
+                          value: wirdProgress,
+                          minHeight: 7.h,
+                          backgroundColor: const Color(0xFFD9D8D1),
+                          color: const Color(0xFF3D7900),
+                        ),
+                      ),
+                    ],
                     Row(
                       children: [
-                        const LocalizedText(
-                          'Daily portion progress',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        IconButton(
+                          tooltip: context.isArabic
+                              ? 'الصفحة السابقة'
+                              : 'Previous page',
+                          onPressed: _currentPage > widget.startPage
+                              ? () => _pageController.previousPage(
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOut,
+                                )
+                              : null,
+                          icon: const Icon(Icons.chevron_left_rounded),
                         ),
-                        const Spacer(),
-                        Text(
-                          context.isArabic
-                              ? '$pagesRead من $pageCount صفحة'
-                              : '$pagesRead of $pageCount pages',
-                          style: TextStyle(
-                            color: const Color(0xFF49443D),
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            context.isArabic
+                                ? 'صفحة $_currentPage من ${widget.endPage}'
+                                : 'Page $_currentPage of ${widget.endPage}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: const Color(0xFF49443D),
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
+                        IconButton(
+                          tooltip: context.isArabic
+                              ? 'الصفحة التالية'
+                              : 'Next page',
+                          onPressed: _currentPage < widget.endPage
+                              ? () => _pageController.nextPage(
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOut,
+                                )
+                              : null,
+                          icon: const Icon(Icons.chevron_right_rounded),
+                        ),
+                        SizedBox(width: 6.w),
                       ],
                     ),
-                    SizedBox(height: 7.h),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8.r),
-                      child: LinearProgressIndicator(
-                        value: wirdProgress,
-                        minHeight: 7.h,
-                        backgroundColor: const Color(0xFFD9D8D1),
-                        color: const Color(0xFF3D7900),
-                      ),
-                    ),
                   ],
-                  Row(
-                    children: [
-                      IconButton(
-                        tooltip: context.isArabic
-                            ? 'الصفحة السابقة'
-                            : 'Previous page',
-                        onPressed: _currentPage > widget.startPage
-                            ? () => _pageController.previousPage(
-                                duration: const Duration(milliseconds: 220),
-                                curve: Curves.easeOut,
-                              )
-                            : null,
-                        icon: const Icon(Icons.chevron_left_rounded),
-                      ),
-                      Expanded(
-                        child: Text(
-                          context.isArabic
-                              ? 'صفحة $_currentPage من ${widget.endPage}'
-                              : 'Page $_currentPage of ${widget.endPage}',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: const Color(0xFF49443D),
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: context.isArabic
-                            ? 'الصفحة التالية'
-                            : 'Next page',
-                        onPressed: _currentPage < widget.endPage
-                            ? () => _pageController.nextPage(
-                                duration: const Duration(milliseconds: 220),
-                                curve: Curves.easeOut,
-                              )
-                            : null,
-                        icon: const Icon(Icons.chevron_right_rounded),
-                      ),
-                      SizedBox(width: 6.w),
-                    ],
-                  ),
-                ],
-              ),
+                ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _MushafPageView extends StatefulWidget {
-  const _MushafPageView({
-    required this.pageNumber,
-    required this.onTapVerse,
-    this.activeSurah,
-    this.activeVerse,
-  });
-
-  final int pageNumber;
-  final int? activeSurah;
-  final int? activeVerse;
-  final void Function(int surahNumber, int verseNumber) onTapVerse;
-
-  @override
-  State<_MushafPageView> createState() => _MushafPageViewState();
-}
-
-class _MushafPageViewState extends State<_MushafPageView> {
-  final List<TapGestureRecognizer> _recognizers = [];
-
-  @override
-  void dispose() {
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
-    _recognizers.clear();
-
-    final segments = quran_pkg.getPageData(widget.pageNumber);
-    final children = <Widget>[];
-
-    for (final rawSegment in segments) {
-      final segment = Map<String, dynamic>.from(rawSegment as Map);
-      final surah = segment['surah'] as int;
-      final start = segment['start'] as int;
-      final end = segment['end'] as int;
-
-      if (start == 1) {
-        children.add(_buildMushafSurahHeader(surah));
-        if (surah != 1 && surah != 9) {
-          children.add(
-            Padding(
-              padding: EdgeInsets.only(bottom: 10.h),
-              child: Text(
-                quran_pkg.basmala,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: 'Uthman',
-                  fontSize: 21.sp,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF17130F),
-                ),
-              ),
-            ),
-          );
-        }
-      }
-
-      final spans = <InlineSpan>[];
-      for (var verse = start; verse <= end; verse++) {
-        final isActive =
-            widget.activeSurah == surah && widget.activeVerse == verse;
-        final recognizer = TapGestureRecognizer()
-          ..onTap = () => widget.onTapVerse(surah, verse);
-        _recognizers.add(recognizer);
-
-        final text = quran_pkg.getVerse(
-          surah,
-          verse,
-          verseEndSymbol: true,
-        );
-        spans.add(
-          TextSpan(
-            text: '$text ',
-            recognizer: recognizer,
-            style: TextStyle(
-              fontFamily: 'Uthman',
-              fontSize: 23.sp,
-              height: 2.05,
-              color: const Color(0xFF17130F),
-              backgroundColor: isActive
-                  ? AppColors.emerald.withValues(alpha: 0.22)
-                  : null,
-            ),
-          ),
-        );
-      }
-
-      children.add(
-        RichText(
-          textAlign: TextAlign.justify,
-          textDirection: TextDirection.rtl,
-          text: TextSpan(children: spans),
-        ),
-      );
-    }
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
       ),
     );
   }

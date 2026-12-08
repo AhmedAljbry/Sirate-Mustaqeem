@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:equatable/equatable.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -11,12 +9,7 @@ part 'notification_state.dart';
 
 class NotificationBloc
     extends HydratedBloc<NotificationEvent, NotificationState> {
-  NotificationBloc()
-    : super(
-        NotificationState(
-          Platform.isIOS ? PermissionStatus.denied : PermissionStatus.granted,
-        ),
-      ) {
+  NotificationBloc() : super(const NotificationState(PermissionStatus.denied)) {
     on<NotificationEvent>((event, emit) async {
       if (event is UpdateNotification) {
         // `restricted` is the app's persisted opt-out state. Keep it until the
@@ -54,8 +47,21 @@ class NotificationBloc
             await NotificationService().enableNotifications();
           }
         } else if (state.status == PermissionStatus.granted) {
-          await NotificationService().cancelAllNotifications();
-          emit(const NotificationState(PermissionStatus.restricted));
+          final systemPermission = await Permission.notification.status;
+          if (systemPermission.isGranted) {
+            await NotificationService().cancelAllNotifications();
+            emit(const NotificationState(PermissionStatus.restricted));
+          } else {
+            final permission = systemPermission.isPermanentlyDenied
+                ? systemPermission
+                : await Permission.notification.request();
+            emit(NotificationState(permission));
+            if (permission.isGranted) {
+              await NotificationService().requestExactAlarmPermission();
+              await NotificationService().requestFullScreenPrayerPermission();
+              await NotificationService().enableNotifications();
+            }
+          }
         }
       }
     });

@@ -40,6 +40,9 @@ class MainActivity : FlutterActivity() {
         methods.setMethodCallHandler { call, result ->
             when (call.method) {
                 "speak" -> {
+                    if (textToSpeech == null) {
+                        ensureTextToSpeech()
+                    }
                     if (!speechReady) {
                         pendingSpeech?.let { pending ->
                             pending.first.argument<String>("id")?.let {
@@ -68,7 +71,10 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
 
+    private fun ensureTextToSpeech() {
+        if (textToSpeech != null) return
         textToSpeech = TextToSpeech(this) { status ->
             speechReady = status == TextToSpeech.SUCCESS
             if (speechReady) configureSpeechCallbacks()
