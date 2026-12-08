@@ -56,7 +56,7 @@ class NotificationService {
   String _languageCode = 'en';
   String _adhanSoundMode = 'full';
   String _adhanVoiceId = AdhanCatalog.defaultVoiceId;
-  bool _backgroundCountdownEnabled = false;
+  bool _backgroundCountdownEnabled = true;
   List<Map<String, String>> _lastPrayerTimes = const [];
 
   factory NotificationService() => _notificationService;
@@ -95,7 +95,7 @@ class NotificationService {
         preferences.getString(_adhanVoiceIdKey),
       ).id;
       _backgroundCountdownEnabled =
-          preferences.getBool(_backgroundCountdownKey) ?? false;
+          preferences.getBool(_backgroundCountdownKey) ?? true;
       _notificationsEnabled =
           preferences.getBool(_globalNotificationsEnabledKey) ?? true;
 
@@ -339,7 +339,7 @@ class NotificationService {
   Future<bool> getBackgroundCountdownEnabled() async {
     final preferences = await SharedPreferences.getInstance();
     _backgroundCountdownEnabled =
-        preferences.getBool(_backgroundCountdownKey) ?? false;
+        preferences.getBool(_backgroundCountdownKey) ?? true;
     return _backgroundCountdownEnabled;
   }
 
@@ -353,7 +353,7 @@ class NotificationService {
   Future<void> refreshBackgroundCountdownNotification() async {
     if (!_initialized) return;
     final preferences = await SharedPreferences.getInstance();
-    final enabled = preferences.getBool(_backgroundCountdownKey) ?? false;
+    final enabled = preferences.getBool(_backgroundCountdownKey) ?? true;
     _backgroundCountdownEnabled = enabled;
     if (!enabled ||
         !(preferences.getBool(_globalNotificationsEnabledKey) ?? true) ||

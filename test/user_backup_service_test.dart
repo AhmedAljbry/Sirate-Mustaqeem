@@ -51,7 +51,7 @@ void main() {
     expect(preview.azkarRecords, 0);
     expect(preview.fastingRecords, 0);
     expect(preview.hasSalawatReminderSettings, isTrue);
-    expect(preview.salawatReminderEnabled, isFalse);
+    expect(preview.salawatReminderEnabled, isTrue);
   });
 
   test('previews validated Zakat history in version 7 backups', () {
