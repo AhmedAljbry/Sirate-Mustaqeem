@@ -516,7 +516,7 @@ class NotificationService {
 
   Future<bool> getAdhanDndBypassRequested() async {
     final preferences = await SharedPreferences.getInstance();
-    return preferences.getBool(_dndBypassRequestedKey) ?? false;
+    return preferences.getBool(_dndBypassRequestedKey) ?? true;
   }
 
   Future<bool> hasAdhanDndAccess() async {
@@ -618,7 +618,7 @@ class NotificationService {
 
   Future<bool> _shouldBypassDnd() async {
     final preferences = await SharedPreferences.getInstance();
-    return (preferences.getBool(_dndBypassRequestedKey) ?? false) &&
+    return (preferences.getBool(_dndBypassRequestedKey) ?? true) &&
         await hasAdhanDndAccess();
   }
 

@@ -70,6 +70,10 @@ class NotificationPermissionScreen extends StatelessWidget {
                     await NotificationService().requestExactAlarmPermission();
                     await NotificationService()
                         .requestFullScreenPrayerPermission();
+                    await NotificationService().setAdhanDndBypassRequested(true);
+                    if (!await NotificationService().hasAdhanDndAccess()) {
+                      await NotificationService().requestAdhanDndAccess();
+                    }
                     await NotificationService().enableNotifications();
                     if (!context.mounted) return;
                     await _openApp(context);
