@@ -126,7 +126,7 @@ class _TabScaffoldState extends State<TabScaffold> {
                       context,
                     ).add(const StopAudio());
                   } else {
-                    context.read<QuranSectionCubit>().select(0);
+                    context.read<QuranSectionCubit>().select(1);
                   }
                 },
                 child: BlocBuilder<TabBloc, TabState>(
