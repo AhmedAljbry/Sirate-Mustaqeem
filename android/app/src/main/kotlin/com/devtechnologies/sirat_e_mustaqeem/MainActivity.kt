@@ -3,6 +3,7 @@ package com.devtechnologies.siratemustaqeem
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import com.google.android.play.core.review.ReviewManagerFactory
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -19,6 +20,27 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "sirat/play_review",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "requestReview") {
+                val manager = ReviewManagerFactory.create(this)
+                manager.requestReviewFlow().addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        val reviewInfo = task.result
+                        manager.launchReviewFlow(this, reviewInfo).addOnCompleteListener {
+                            result.success(true)
+                        }
+                    } else {
+                        result.success(false)
+                    }
+                }
+            } else {
+                result.notImplemented()
+            }
+        }
 
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,

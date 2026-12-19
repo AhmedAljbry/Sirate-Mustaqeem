@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:in_app_review/in_app_review.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -22,6 +22,8 @@ class AppUpdateService {
 
   bool _checkedOnLaunch = false;
 
+  static const MethodChannel _reviewChannel = MethodChannel('sirat/play_review');
+
   /// Requests Google Play's native In-App Review sheet when the user hits
   /// a worship milestone (>= 30 points) and has not been prompted in 30 days.
   Future<void> maybeAutoPromptReview(int totalPoints) async {
@@ -33,31 +35,27 @@ class AppUpdateService {
       const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
       if (nowMs - lastMs < thirtyDaysMs) return;
 
-      final inAppReview = InAppReview.instance;
-      if (await inAppReview.isAvailable()) {
-        await prefs.setInt(_lastReviewPromptKey, nowMs);
-        await inAppReview.requestReview();
-      }
+      await prefs.setInt(_lastReviewPromptKey, nowMs);
+      await _reviewChannel.invokeMethod<bool>('requestReview');
     } catch (_) {}
   }
 
   /// Opens the Google Play In-App Review dialog or falls back to the Play
   /// Store listing when tapped manually from Settings.
   Future<void> requestStoreReview() async {
+    if (Platform.isAndroid) {
+      try {
+        final shown = await _reviewChannel.invokeMethod<bool>('requestReview');
+        if (shown == true) return;
+      } catch (_) {}
+    }
     try {
-      final inAppReview = InAppReview.instance;
-      if (await inAppReview.isAvailable()) {
-        await inAppReview.requestReview();
-        return;
-      }
-      await inAppReview.openStoreListing();
-    } catch (_) {
       final packageInfo = await PackageInfo.fromPlatform();
       final marketUri = Uri.parse(
         'https://play.google.com/store/apps/details?id=${packageInfo.packageName}',
       );
       await launchUrl(marketUri, mode: LaunchMode.externalApplication);
-    }
+    } catch (_) {}
   }
 
   Future<String> getVersionLabel() async {

@@ -54,7 +54,6 @@ dependencies:
   dchs_motion_sensors: 3.0.0
   package_info_plus: 10.2.2
   in_app_update: ^5.0.0
-  in_app_review: ^2.0.12
 dev_dependencies:
   flutter_test:
     sdk: flutter
