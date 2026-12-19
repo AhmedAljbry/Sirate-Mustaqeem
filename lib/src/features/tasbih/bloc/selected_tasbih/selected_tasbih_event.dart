@@ -9,4 +9,6 @@ abstract class SelectedTasbihEvent extends Equatable {
 
 class AddCounter extends SelectedTasbihEvent {}
 
+class CompleteCounter extends SelectedTasbihEvent {}
+
 class ResetCounter extends SelectedTasbihEvent {}

@@ -29,6 +29,13 @@ class SelectedTasbihBloc
           emit(SelectedTasbihState(state.tasbih, nextCount));
           await _persistCount(nextCount, startingCount: nextCount - 1);
         }
+      } else if (event is CompleteCounter) {
+        final target = state.tasbih.counter;
+        if (state.count < target) {
+          final startingCount = state.count;
+          emit(SelectedTasbihState(state.tasbih, target));
+          await _persistComplete(target, startingCount: startingCount);
+        }
       } else if (event is ResetCounter) {
         emit(SelectedTasbihState(state.tasbih, 0));
         await _resetCount();
@@ -65,6 +72,31 @@ class SelectedTasbihBloc
         _activeSessionCount = 0;
         _activeSessionTargetCount = 0;
       }
+    });
+  }
+
+  Future<void> _persistComplete(int target, {required int startingCount}) {
+    return _enqueue(() async {
+      final tasbih = state.tasbih;
+      final remaining = (target - startingCount).clamp(1, target);
+      if (_activeSessionId == null) {
+        _activeSessionTargetCount = remaining;
+        _activeSessionId = await _sessions.startSession(
+          tasbih,
+          targetCount: _activeSessionTargetCount,
+        );
+      }
+      _activeSessionCount += remaining;
+      await _sessions.recordCount(
+        tasbihId: tasbih.id,
+        sessionId: _activeSessionId!,
+        sessionCount: _activeSessionCount,
+        currentCount: target,
+        targetCount: _activeSessionTargetCount,
+      );
+      _activeSessionId = null;
+      _activeSessionCount = 0;
+      _activeSessionTargetCount = 0;
     });
   }
 

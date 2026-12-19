@@ -241,6 +241,39 @@ class _AzkarItemsViewState extends State<_AzkarItemsView> {
     }
   }
 
+  Future<void> _completeAll(List<AzkarItem> items, int chapterId) async {
+    final database = context.read<DatabaseBloc>().db;
+    if (database == null || _loadingCompletion || _completionLoadFailed) return;
+    final remaining = items
+        .where((item) => !_completedItemIds.contains(item.id))
+        .toList(growable: false);
+    if (remaining.isEmpty) return;
+
+    final repo = AzkarTrackingRepository(database);
+    for (final item in remaining) {
+      await repo.toggleItem(chapterId: chapterId, itemId: item.id);
+    }
+    if (!mounted) return;
+    setState(() {
+      for (final item in remaining) {
+        _completedItemIds.add(item.id);
+      }
+    });
+    unawaited(
+      MotivationalCelebration.show(
+        context,
+        titleAr: 'أحسنت! أنهيت الأذكار',
+        titleEn: 'Well done! Azkar completed',
+        messageAr:
+            'بارك الله فيك، أتممت أذكار هذا القسم كاملة وأُضيفت لعباداتك!',
+        messageEn:
+            'May Allah bless you! All Azkar completed and added to My Worship.',
+        points: 25,
+        icon: Icons.auto_awesome_rounded,
+      ),
+    );
+  }
+
   void _incrementRepeat(AzkarItem item, int chapterId, int targetCount) {
     unawaited(HapticFeedback.lightImpact());
     final nextCount = (_repeatCounts[item.id] ?? 0) + 1;
@@ -343,6 +376,26 @@ class _AzkarItemsViewState extends State<_AzkarItemsView> {
                                   },
                                 ),
                                 const Spacer(),
+                                if (completedCount < state.items.length)
+                                  FilledButton.icon(
+                                    onPressed:
+                                        _loadingCompletion ||
+                                            _completionLoadFailed
+                                        ? null
+                                        : () => _completeAll(
+                                            state.items,
+                                            state.chapterId,
+                                          ),
+                                    icon: const Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 18,
+                                    ),
+                                    label: Text(
+                                      context.isArabic
+                                          ? 'إنجاز الأذكار'
+                                          : 'Complete All',
+                                    ),
+                                  ),
                                 if (_repeatCounts.isNotEmpty)
                                   TextButton.icon(
                                     onPressed: () {

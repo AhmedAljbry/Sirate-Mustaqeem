@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/database_service.dart';
 import '../../../core/design/app_design_system.dart';
 import '../../../core/design/motivational_celebration.dart';
+import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/database/database_bloc.dart';
 import '../../../core/util/model/tasbih.dart';
@@ -176,13 +177,33 @@ class SelectedTasbihScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.x5),
-                        AppSecondaryButton(
-                          icon: Icons.refresh_rounded,
-                          label: 'Reset',
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            bloc.add(ResetCounter());
-                          },
+                        Wrap(
+                          spacing: AppSpacing.x3,
+                          runSpacing: AppSpacing.x2,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            if (!isCompleted)
+                              FilledButton.icon(
+                                onPressed: () {
+                                  HapticFeedback.mediumImpact();
+                                  bloc.add(CompleteCounter());
+                                },
+                                icon: const Icon(Icons.check_circle_rounded),
+                                label: Text(
+                                  context.isArabic
+                                      ? 'إنجاز التسبيح'
+                                      : 'Complete Tasbih',
+                                ),
+                              ),
+                            AppSecondaryButton(
+                              icon: Icons.refresh_rounded,
+                              label: 'Reset',
+                              onPressed: () {
+                                HapticFeedback.selectionClick();
+                                bloc.add(ResetCounter());
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     );
