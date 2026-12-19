@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/database_service.dart';
 import '../../../core/design/app_design_system.dart';
+import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/database/database_bloc.dart';
 import '../../../core/util/model/tasbih.dart';
@@ -78,7 +79,26 @@ class SelectedTasbihScreen extends StatelessWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
-                child: BlocBuilder<SelectedTasbihBloc, SelectedTasbihState>(
+                child: BlocConsumer<SelectedTasbihBloc, SelectedTasbihState>(
+                  listenWhen: (previous, current) {
+                    final target = current.tasbih.counter;
+                    return target > 0 &&
+                        previous.count < target &&
+                        current.count >= target;
+                  },
+                  listener: (context, state) {
+                    MotivationalCelebration.show(
+                      context,
+                      titleAr: 'تقبل الله تسبيحك!',
+                      titleEn: 'Tasbih Target Completed!',
+                      messageAr:
+                          'أتممت ${state.tasbih.counter} تسبيحة، زادك الله قرباً وطمأنينة.',
+                      messageEn:
+                          'You completed ${state.tasbih.counter} repetitions. Keep up the remembrance!',
+                      points: 15,
+                      icon: Icons.brightness_7_rounded,
+                    );
+                  },
                   builder: (context, state) {
                     final bloc = context.read<SelectedTasbihBloc>();
                     final target = state.tasbih.counter;

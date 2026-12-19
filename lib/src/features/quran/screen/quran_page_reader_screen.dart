@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:quran/quran.dart' as quran_pkg;
 
 import '../../../core/design/app_design_system.dart';
+import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/quran/quran_bloc.dart';
@@ -320,12 +321,34 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     super.dispose();
   }
 
+  bool _celebratedWirdEnd = false;
+
+  void _maybeCelebrateWirdEnd(int page) {
+    if (!widget.isWird || page < widget.endPage || _celebratedWirdEnd) return;
+    _celebratedWirdEnd = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      MotivationalCelebration.show(
+        context,
+        titleAr: 'وصلت لآخر صفحة في الورد!',
+        titleEn: 'Reached the end of your Wird!',
+        messageAr:
+            'ما شاء الله! أنهيت قراءة صفحات وردك اليومي، تقبل الله منك.',
+        messageEn:
+            'MashaAllah! You reached the last page of today\'s Wird.',
+        points: 20,
+        icon: Icons.menu_book_rounded,
+      );
+    });
+  }
+
   void _onPageChanged(int index) {
     final page = widget.startPage + index;
     if (_autoAdvancingPage) {
       _autoAdvancingPage = false;
       setState(() => _currentPage = page);
       widget.onPageChanged?.call(page);
+      _maybeCelebrateWirdEnd(page);
       return;
     }
     if (_activeAudioPage != null && _activeAudioPage != page) {
@@ -334,6 +357,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     }
     setState(() => _currentPage = page);
     widget.onPageChanged?.call(page);
+    _maybeCelebrateWirdEnd(page);
   }
 
   void _cachePageAyahs(int page, List<QuranCloudAyah> ayahs) {

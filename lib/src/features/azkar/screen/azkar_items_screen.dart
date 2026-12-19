@@ -11,6 +11,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/util/constants.dart';
 import '../../../core/design/app_design_system.dart';
+import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/language_cubit.dart';
 import '../../../core/util/bloc/database/database_bloc.dart';
@@ -194,6 +195,41 @@ class _AzkarItemsViewState extends State<_AzkarItemsView> {
           _completedItemIds.remove(item.id);
         }
       });
+      if (isCompleted) {
+        final items = context.read<AzkarItemsCubit>().state.items;
+        final allCompleted =
+            items.isNotEmpty &&
+            items.every((entry) => _completedItemIds.contains(entry.id));
+        if (allCompleted) {
+          unawaited(
+            MotivationalCelebration.show(
+              context,
+              titleAr: 'أحسنت! أنهيت الأذكار',
+              titleEn: 'Well done! Azkar completed',
+              messageAr:
+                  'بارك الله فيك، أتممت أذكار هذا القسم كاملة. جعلها الله في ميزان حسناتك!',
+              messageEn:
+                  'May Allah bless you! You completed all Azkar in this section.',
+              points: 25,
+              icon: Icons.auto_awesome_rounded,
+            ),
+          );
+        } else {
+          unawaited(
+            MotivationalCelebration.show(
+              context,
+              titleAr: 'تم إتمام الذكر',
+              titleEn: 'Dhikr completed',
+              messageAr:
+                  'ألا بذكر الله تطمئن القلوب — استمر على هذا الخير!',
+              messageEn:
+                  'In the remembrance of Allah do hearts find rest — keep going!',
+              points: 5,
+              icon: Icons.volunteer_activism_rounded,
+            ),
+          );
+        }
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
