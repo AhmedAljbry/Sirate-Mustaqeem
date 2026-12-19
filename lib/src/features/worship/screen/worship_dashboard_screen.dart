@@ -7,6 +7,7 @@ import '../../../core/design/app_design_system.dart';
 import '../../../../routes/routes.dart';
 import '../../bottom_tab/bloc/tab/tab_bloc.dart';
 import '../../home/widget/worship_progress_card.dart';
+import '../widget/dunya_akhirah_plan_card.dart';
 
 class WorshipDashboardScreen extends StatelessWidget {
   const WorshipDashboardScreen({super.key});
@@ -42,6 +43,8 @@ class WorshipDashboardScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: AppSpacing.x5.h),
+                  const DunyaAkhirahPlanCard(),
+                  SizedBox(height: AppSpacing.x4.h),
                   const WorshipProgressCard(),
                   SizedBox(height: AppSpacing.x5.h),
                   LocalizedText(

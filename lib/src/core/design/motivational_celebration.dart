@@ -14,13 +14,32 @@ class MotivationalCelebration {
   MotivationalCelebration._();
 
   static const String _pointsKey = 'worship_reward_points_v1';
+  static final ValueNotifier<int> pointsNotifier = ValueNotifier<int>(0);
+
+  static String levelTitle(int points, {required bool isArabic}) {
+    if (points >= 500) {
+      return isArabic ? 'من السابقين للخيرات' : 'Forerunner in Good';
+    }
+    if (points >= 250) {
+      return isArabic ? 'قدوة مثابرة' : 'Steadfast Role Model';
+    }
+    if (points >= 100) {
+      return isArabic ? 'مجتهد في الطاعات' : 'Diligent Achiever';
+    }
+    if (points >= 30) {
+      return isArabic ? 'مثابر على الخير' : 'Consistent Seeker';
+    }
+    return isArabic ? 'بداية مباركة' : 'Blessed Beginning';
+  }
 
   static Future<int> getRewardPoints() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getInt(_pointsKey) ?? 0;
+      final value = prefs.getInt(_pointsKey) ?? 0;
+      pointsNotifier.value = value;
+      return value;
     } catch (_) {
-      return 0;
+      return pointsNotifier.value;
     }
   }
 
@@ -29,9 +48,12 @@ class MotivationalCelebration {
       final prefs = await SharedPreferences.getInstance();
       final next = (prefs.getInt(_pointsKey) ?? 0) + delta;
       await prefs.setInt(_pointsKey, next);
+      pointsNotifier.value = next;
       return next;
     } catch (_) {
-      return delta;
+      final next = pointsNotifier.value + delta;
+      pointsNotifier.value = next;
+      return next;
     }
   }
 

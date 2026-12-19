@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/database/database_bloc.dart';
@@ -405,6 +406,15 @@ class _FastingTrackerScreenState extends State<FastingTrackerScreen> {
         _recordsForYear = _loadYear(database);
       });
       _showMessage(context.tr('Fasting record saved.'));
+      await MotivationalCelebration.show(
+        context,
+        titleAr: 'تقبل الله صيامك!',
+        titleEn: 'May Allah accept your fast!',
+        messageAr: 'الصيام جُنة وباب للريان، بارك الله في همتك.',
+        messageEn: 'Fasting is a shield and a path to Ar-Rayyan. Keep going!',
+        points: 20,
+        icon: Icons.nightlight_round,
+      );
     } catch (_) {
       if (mounted) _showMessage(context.tr('Could not save fasting record.'));
     } finally {
