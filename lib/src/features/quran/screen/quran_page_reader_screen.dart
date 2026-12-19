@@ -235,21 +235,28 @@ class _OfflineUthmaniMushafPage extends StatelessWidget {
     return Container(
       color: _mushafCream,
       padding: EdgeInsets.symmetric(
-        horizontal: 18.w,
-        vertical: isOpeningPage ? 26.h : 12.h,
+        horizontal: 14.w,
+        vertical: isOpeningPage ? 16.h : 8.h,
       ),
-      child: Center(
-        child: SingleChildScrollView(
-          child: Text.rich(
-            TextSpan(children: spans),
-            locale: const Locale('ar'),
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: 'Uthman',
-              fontSize: isOpeningPage ? 24.sp : 21.5.sp,
-              height: 2.0,
-              color: const Color(0xFF17130F),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: constraints.maxWidth,
+              child: Text.rich(
+                TextSpan(children: spans),
+                locale: const Locale('ar'),
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: 'Uthman',
+                  fontSize: isOpeningPage ? 24.sp : 20.5.sp,
+                  height: isOpeningPage ? 2.0 : 1.85,
+                  color: const Color(0xFF17130F),
+                ),
+              ),
             ),
           ),
         ),
@@ -570,60 +577,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           },
         ),
         actions: [
-          if (!widget.isWird)
-            PopupMenuButton<String>(
-              tooltip: context.tr('Reading actions'),
-              onSelected: (action) {
-                switch (action) {
-                  case 'search':
-                    _openAyahSearch();
-                  case 'bookmark':
-                    unawaited(_bookmarkCurrentAyah());
-                }
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem<String>(
-                  value: 'search',
-                  child: const LocalizedText('Search Quran'),
-                ),
-                PopupMenuItem<String>(
-                  value: 'bookmark',
-                  child: _loadingBookmark
-                      ? SizedBox(
-                          width: 18.w,
-                          height: 18.w,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const LocalizedText('Bookmark ayah'),
-                ),
-              ],
-              icon: const Icon(Icons.more_vert_rounded),
-            ),
-          if (!widget.isWird)
-            IconButton(
-              tooltip: context.tr('Daily Quran Wird'),
-              onPressed: _openDailyWird,
-              icon: const Icon(Icons.event_note_rounded),
-            ),
-          BlocBuilder<QuranReadingCubit, QuranReadingState>(
-            builder: (context, readingState) {
-              final isSaved = readingState.bookmarkedPage == _currentPage;
-              return IconButton(
-                tooltip: context.tr(
-                  isSaved ? 'Remove page bookmark' : 'Save page for later',
-                ),
-                onPressed: _togglePageBookmark,
-                icon: Icon(
-                  isSaved
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_add_outlined,
-                  color: isSaved ? const Color(0xFF3D7900) : null,
-                ),
-              );
-            },
-          ),
           BlocBuilder<QuranAudioBloc, QuranAudioState>(
             builder: (context, audioState) {
               final playingThisPage =
@@ -647,11 +600,65 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                 audioState.status == QuranAudioStatus.playing
                             ? Icons.pause_circle_filled_rounded
                             : Icons.play_circle_fill_rounded,
-                        size: 30.sp,
+                        size: 28.sp,
                       ),
               );
             },
           ),
+          BlocBuilder<QuranReadingCubit, QuranReadingState>(
+            builder: (context, readingState) {
+              final isSaved = readingState.bookmarkedPage == _currentPage;
+              return IconButton(
+                tooltip: context.tr(
+                  isSaved ? 'Remove page bookmark' : 'Save page for later',
+                ),
+                onPressed: _togglePageBookmark,
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_add_outlined,
+                  color: isSaved ? const Color(0xFF3D7900) : null,
+                ),
+              );
+            },
+          ),
+          if (!widget.isWird)
+            PopupMenuButton<String>(
+              tooltip: context.tr('Reading actions'),
+              onSelected: (action) {
+                switch (action) {
+                  case 'wird':
+                    _openDailyWird();
+                  case 'search':
+                    _openAyahSearch();
+                  case 'bookmark':
+                    unawaited(_bookmarkCurrentAyah());
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem<String>(
+                  value: 'wird',
+                  child: const LocalizedText('Daily Quran Wird'),
+                ),
+                PopupMenuItem<String>(
+                  value: 'search',
+                  child: const LocalizedText('Search Quran'),
+                ),
+                PopupMenuItem<String>(
+                  value: 'bookmark',
+                  child: _loadingBookmark
+                      ? SizedBox(
+                          width: 18.w,
+                          height: 18.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const LocalizedText('Bookmark ayah'),
+                ),
+              ],
+              icon: const Icon(Icons.more_vert_rounded),
+            ),
         ],
       ),
       body: BlocListener<QuranAudioBloc, QuranAudioState>(

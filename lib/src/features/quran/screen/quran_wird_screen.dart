@@ -12,6 +12,7 @@ import '../../../core/util/bloc/quran_audio/quran_audio_bloc.dart';
 import '../../../core/util/controller/share_controller.dart';
 import '../../../core/util/model/quran.dart';
 import '../../../core/design/app_design_system.dart';
+import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../bottom_tab/bloc/tab/tab_bloc.dart' as app_tabs;
@@ -386,7 +387,9 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
         title: BlocBuilder<QuranWirdCubit, QuranWirdState>(
           builder: (context, state) => LocalizedText(
             state.isActive ? 'Current Wird' : 'New Khatmah',
-            style: TextStyle(fontSize: 25.sp, fontWeight: FontWeight.w500),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w700),
           ),
         ),
         actions: [
@@ -398,43 +401,40 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
             ),
           BlocBuilder<QuranWirdCubit, QuranWirdState>(
             builder: (context, state) => state.isActive
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: context.tr('Share'),
-                        onPressed: () => _shareCurrentWird(state),
-                        icon: const Icon(Icons.share_rounded),
-                      ),
-                      IconButton(
-                        tooltip: context.tr('Bookmark ayah'),
-                        onPressed: () => _bookmarkWirdStart(state),
-                        icon: const Icon(Icons.bookmark_add_rounded),
-                      ),
-                      IconButton(
-                        tooltip: context.tr('Support this project'),
-                        onPressed: () => Navigator.of(context).push(
+                ? PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'share') _shareCurrentWird(state);
+                      if (value == 'bookmark') _bookmarkWirdStart(state);
+                      if (value == 'support') {
+                        Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => const ThankyouScreen(),
                           ),
-                        ),
-                        icon: const Icon(Icons.volunteer_activism_rounded),
+                        );
+                      }
+                      if (value == 'edit') _editPages(state);
+                      if (value == 'reset') _confirmReset();
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'share',
+                        child: const LocalizedText('Share'),
                       ),
-                      PopupMenuButton<String>(
-                        onSelected: (value) {
-                          if (value == 'edit') _editPages(state);
-                          if (value == 'reset') _confirmReset();
-                        },
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: 'edit',
-                            child: const LocalizedText('Edit pages per day'),
-                          ),
-                          PopupMenuItem(
-                            value: 'reset',
-                            child: const LocalizedText('Reset plan'),
-                          ),
-                        ],
+                      PopupMenuItem(
+                        value: 'bookmark',
+                        child: const LocalizedText('Bookmark ayah'),
+                      ),
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: const LocalizedText('Edit pages per day'),
+                      ),
+                      PopupMenuItem(
+                        value: 'support',
+                        child: const LocalizedText('Support this project'),
+                      ),
+                      PopupMenuItem(
+                        value: 'reset',
+                        child: const LocalizedText('Reset plan'),
                       ),
                     ],
                   )
@@ -970,9 +970,23 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
           children: [
             Expanded(
               child: _ActionButton(
-                label: 'Continue reading',
+                label: state.isTodayComplete && !state.isComplete
+                    ? (context.isArabic
+                          ? 'قراءة ورد إضافي'
+                          : 'Read another Wird')
+                    : 'Continue reading',
                 icon: Icons.menu_book_rounded,
-                onPressed: () => _openReader(state),
+                onPressed: () {
+                  if (state.isTodayComplete && !state.isComplete) {
+                    context.read<QuranWirdCubit>().startNextWirdToday();
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      _openReader(context.read<QuranWirdCubit>().state);
+                    });
+                    return;
+                  }
+                  _openReader(state);
+                },
                 background: AppColors.primaryColor(context),
                 foreground: Theme.of(context).colorScheme.onPrimary,
               ),
@@ -981,13 +995,36 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
             Expanded(
               child: _ActionButton(
                 label: state.isTodayComplete
-                    ? 'Today’s portion is complete'
+                    ? (context.isArabic
+                          ? 'ورد إضافي (${state.wirdsCompletedToday})'
+                          : 'Start next (${state.wirdsCompletedToday})')
                     : 'Mark today complete',
-                icon: Icons.chevron_left_rounded,
-                onPressed: state.isTodayComplete
+                icon: state.isTodayComplete
+                    ? Icons.add_task_rounded
+                    : Icons.check_circle_outline_rounded,
+                onPressed: state.isComplete
                     ? null
-                    : () =>
-                          context.read<QuranWirdCubit>().completeCurrentWird(),
+                    : () {
+                        final cubit = context.read<QuranWirdCubit>();
+                        if (state.isTodayComplete) {
+                          cubit.startNextWirdToday();
+                          return;
+                        }
+                        cubit.completeCurrentWird();
+                        unawaited(
+                          MotivationalCelebration.show(
+                            context,
+                            titleAr: 'ما شاء الله! أتممت وردك',
+                            titleEn: 'MashaAllah! Wird Completed',
+                            messageAr:
+                                'تقبل الله تلاوتك وجعل القرآن ربيع قلبك. يمكنك قراءة ورد آخر اليوم!',
+                            messageEn:
+                                'May Allah accept your recitation. You can start another Wird today!',
+                            points: 20,
+                            icon: Icons.auto_awesome_rounded,
+                          ),
+                        );
+                      },
                 background: AppColors.softSurface(context),
                 foreground: AppColors.primaryColor(context),
               ),

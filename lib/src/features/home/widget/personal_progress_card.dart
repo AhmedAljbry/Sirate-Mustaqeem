@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/design/app_design_system.dart';
+import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/util/bloc/database/database_bloc.dart';
 import '../../bottom_tab/bloc/tab/tab_bloc.dart';
@@ -20,6 +21,7 @@ class PersonalProgressCard extends StatefulWidget {
 class _PersonalProgressCardState extends State<PersonalProgressCard> {
   Database? _database;
   Future<SalahDaySummary>? _summary;
+  Future<int>? _pointsFuture;
   bool _wasVisible = false;
   String? _date;
 
@@ -45,6 +47,7 @@ class _PersonalProgressCardState extends State<PersonalProgressCard> {
           : SalahTrackingRepository(database)
                 .getRecordsBetween(weekStart, today)
                 .then(SalahDaySummary.fromRecords);
+      _pointsFuture = MotivationalCelebration.getRewardPoints();
     }
     _wasVisible = visible;
 
@@ -52,20 +55,31 @@ class _PersonalProgressCardState extends State<PersonalProgressCard> {
       future: _summary,
       builder: (context, snapshot) {
         final summary = snapshot.data;
-        return AppCard(
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => const SalahTrackingScreen(showStatistics: true),
-            ),
-          ),
-          child: AppSectionHeader(
-            icon: Icons.insights_outlined,
-            title: 'Personal progress',
-            subtitle: summary == null || summary.recordedCount == 0
-                ? 'Goals and achievements'
-                : '${context.tr('This week')} · ${context.tr('Prayers completed')}: ${summary.completedCount}',
-            trailing: const Icon(Icons.arrow_forward_rounded),
-          ),
+        return FutureBuilder<int>(
+          future: _pointsFuture,
+          builder: (context, ptsSnap) {
+            final points = ptsSnap.data ?? 0;
+            final isArabic = context.isArabic;
+            final sub = summary == null || summary.recordedCount == 0
+                ? (isArabic
+                      ? 'الأهداف والجوائز • نقاطك: $points'
+                      : 'Goals & rewards • Points: $points')
+                : '${context.tr('This week')} · ${context.tr('Prayers completed')}: ${summary.completedCount} • ${isArabic ? 'نقاط التحفيز: $points' : 'Points: $points'}';
+            return AppCard(
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const SalahTrackingScreen(showStatistics: true),
+                ),
+              ),
+              child: AppSectionHeader(
+                icon: Icons.emoji_events_outlined,
+                title: 'Personal progress',
+                subtitle: sub,
+                trailing: const Icon(Icons.arrow_forward_rounded),
+              ),
+            );
+          },
         );
       },
     );

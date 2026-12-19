@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/design/app_design_system.dart';
+import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/notification/notification_service.dart';
@@ -1805,6 +1806,18 @@ Future<void> _editPrayer(
     );
   }
   onChanged();
+  if (context.mounted &&
+      (choice.$2 == PrayerStatus.onTime || choice.$2 == PrayerStatus.late)) {
+    await MotivationalCelebration.show(
+      context,
+      titleAr: 'ما شاء الله! تقبل الله صلاتك',
+      titleEn: 'MashaAllah! Prayer Recorded',
+      messageAr: 'استمر على المحافظة على صلواتك في وقتها!',
+      messageEn: 'Keep up your consistency in your daily prayers!',
+      points: choice.$2 == PrayerStatus.onTime ? 15 : 10,
+      icon: Icons.mosque_rounded,
+    );
+  }
 }
 
 String _statusLabel(PrayerStatus? status) => switch (status) {

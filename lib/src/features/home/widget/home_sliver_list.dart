@@ -9,8 +9,10 @@ import '../../bottom_tab/bloc/tab/tab_bloc.dart';
 import 'appbar_expanded.dart';
 import 'ayat_card.dart';
 import 'collection_card.dart';
+import 'daily_azkar_tasbih_cards.dart';
 import 'hadees_card.dart';
 import 'personal_progress_card.dart';
+import 'unlogged_prayer_banner.dart';
 import 'worship_progress_card.dart';
 
 class HomeSliverList extends StatefulWidget {
@@ -21,9 +23,15 @@ class HomeSliverList extends StatefulWidget {
 }
 
 class _HomeSliverListState extends State<HomeSliverList> {
-  static const _orderKey = 'home_sections_order_v2';
+  static const _orderKey = 'home_sections_order_v3';
   static const _hiddenKey = 'home_sections_hidden_v1';
-  static const _defaultOrder = ['ayah', 'hadith', 'collection'];
+  static const _defaultOrder = [
+    'ayah',
+    'hadith',
+    'azkar',
+    'tasbih',
+    'collection',
+  ];
 
   List<String> _order = [..._defaultOrder];
   Set<String> _hidden = {};
@@ -152,6 +160,8 @@ class _HomeSliverListState extends State<HomeSliverList> {
     'collection' => const CollectionCard(),
     'ayah' => _ayah,
     'hadith' => const HadessCard(),
+    'azkar' => const DailyAzkarHomeCard(),
+    'tasbih' => const DailyTasbihHomeCard(),
     _ => const SizedBox.shrink(),
   };
 
@@ -159,6 +169,8 @@ class _HomeSliverListState extends State<HomeSliverList> {
     'collection' => 'All services',
     'ayah' => 'Quran Ayat of the Day',
     'hadith' => 'Hadees of the Day',
+    'azkar' => 'Daily Azkar',
+    'tasbih' => 'Daily Tasbih',
     _ => section,
   };
 
@@ -166,7 +178,15 @@ class _HomeSliverListState extends State<HomeSliverList> {
   Widget build(BuildContext context) {
     return SliverList.list(
       children: [
-        const _HomeSection(child: AppBarExpanded()),
+        const _HomeSection(child: UnloggedPrayerBanner()),
+        const _HomeSection(
+          topGap: AppSpacing.x2,
+          child: AppBarExpanded(),
+        ),
+        const _HomeSection(
+          topGap: AppSpacing.sectionGap,
+          child: WorshipProgressCard(compact: true),
+        ),
         _HomeSection(
           topGap: AppSpacing.sectionGap,
           child: Row(
@@ -190,12 +210,8 @@ class _HomeSliverListState extends State<HomeSliverList> {
               child: _sectionWidget(section),
             ),
         const _HomeSection(
-          topGap: AppSpacing.sectionGap,
-          child: WorshipProgressCard(compact: true),
-        ),
-        const _HomeSection(
           key: ValueKey('personal-progress'),
-          topGap: AppSpacing.x3,
+          topGap: AppSpacing.sectionGap,
           child: PersonalProgressCard(),
         ),
         _HomeSection(

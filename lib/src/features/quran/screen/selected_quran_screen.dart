@@ -232,6 +232,9 @@ class _SelectedQuranScreenState extends State<SelectedQuranScreen> {
       backgroundColor: Theme.of(context).primaryColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).primaryColor,
+        foregroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: Colors.white),
+        actionsIconTheme: const IconThemeData(color: Colors.white),
         elevation: 0,
         toolbarHeight: 68.h,
         leading: IconButton(

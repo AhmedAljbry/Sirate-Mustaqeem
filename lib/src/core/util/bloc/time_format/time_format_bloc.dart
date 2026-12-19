@@ -5,7 +5,7 @@ part 'time_format_event.dart';
 part 'time_format_state.dart';
 
 class TimeFormatBloc extends HydratedBloc<TimeFormatEvent, TimeFormatState> {
-  TimeFormatBloc() : super(TimeFormatState(true)) {
+  TimeFormatBloc() : super(TimeFormatState(false)) {
     on<TimeFormatEvent>((event, emit) async {
       if (event is ToggleFormat) {
         if (state.is24) {

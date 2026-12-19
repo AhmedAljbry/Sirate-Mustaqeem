@@ -15,6 +15,7 @@ class QuranWirdState extends Equatable {
     this.lastCompletedDate,
     this.lastCompletedStartPage,
     this.lastCompletedEndPage,
+    this.todayWirdsCount = 0,
   });
 
   static const int totalPages = 604;
@@ -29,12 +30,17 @@ class QuranWirdState extends Equatable {
   final String? lastCompletedDate;
   final int? lastCompletedStartPage;
   final int? lastCompletedEndPage;
+  final int todayWirdsCount;
 
   bool get isComplete => isActive && nextPage > totalPages;
   bool get isTodayComplete =>
       lastCompletedDate == _localDateKey(DateTime.now()) &&
       lastCompletedStartPage != null &&
       lastCompletedEndPage != null;
+  int get wirdsCompletedToday =>
+      lastCompletedDate == _localDateKey(DateTime.now())
+      ? todayWirdsCount
+      : 0;
   int get remainingPages => math.max(0, totalPages - nextPage + 1).toInt();
   int get daysRemaining {
     if (isComplete) return 0;
@@ -144,6 +150,8 @@ class QuranWirdState extends Equatable {
     String? lastCompletedDate,
     int? lastCompletedStartPage,
     int? lastCompletedEndPage,
+    int? todayWirdsCount,
+    bool clearLastCompletedRange = false,
   }) {
     return QuranWirdState(
       isActive: isActive ?? this.isActive,
@@ -154,9 +162,13 @@ class QuranWirdState extends Equatable {
       nextPage: nextPage ?? this.nextPage,
       completedDays: completedDays ?? this.completedDays,
       lastCompletedDate: lastCompletedDate ?? this.lastCompletedDate,
-      lastCompletedStartPage:
-          lastCompletedStartPage ?? this.lastCompletedStartPage,
-      lastCompletedEndPage: lastCompletedEndPage ?? this.lastCompletedEndPage,
+      lastCompletedStartPage: clearLastCompletedRange
+          ? null
+          : (lastCompletedStartPage ?? this.lastCompletedStartPage),
+      lastCompletedEndPage: clearLastCompletedRange
+          ? null
+          : (lastCompletedEndPage ?? this.lastCompletedEndPage),
+      todayWirdsCount: todayWirdsCount ?? this.todayWirdsCount,
     );
   }
 
@@ -172,6 +184,7 @@ class QuranWirdState extends Equatable {
     lastCompletedDate,
     lastCompletedStartPage,
     lastCompletedEndPage,
+    todayWirdsCount,
   ];
 }
 
@@ -218,15 +231,26 @@ class QuranWirdCubit extends HydratedCubit<QuranWirdState> {
     if (!state.isActive || state.isComplete || state.isTodayComplete) return;
     final startPage = state.todayStartPage;
     final endPage = state.todayEndPage;
+    final today = _localDateKey(DateTime.now());
+    final nextTodayCount = state.lastCompletedDate == today
+        ? state.todayWirdsCount + 1
+        : 1;
     emit(
       state.copyWith(
         nextPage: endPage + 1,
         completedDays: state.completedDays + 1,
-        lastCompletedDate: _localDateKey(DateTime.now()),
+        lastCompletedDate: today,
         lastCompletedStartPage: startPage,
         lastCompletedEndPage: endPage,
+        todayWirdsCount: nextTodayCount,
       ),
     );
+  }
+
+  /// Allows reading and completing additional portions (أوراد) on the same day.
+  void startNextWirdToday() {
+    if (!state.isActive || state.isComplete) return;
+    emit(state.copyWith(clearLastCompletedRange: true));
   }
 
   void logExtraPages(int pages) {
@@ -299,6 +323,7 @@ class QuranWirdCubit extends HydratedCubit<QuranWirdState> {
           ? rawLastCompletedStart
           : null,
       lastCompletedEndPage: validCompletedRange ? rawLastCompletedEnd : null,
+      todayWirdsCount: json['todayWirdsCount'] as int? ?? 0,
     );
   }
 
@@ -311,6 +336,7 @@ class QuranWirdCubit extends HydratedCubit<QuranWirdState> {
     'startedAt': state.startedAt?.toIso8601String(),
     'nextPage': state.nextPage,
     'completedDays': state.completedDays,
+    'todayWirdsCount': state.todayWirdsCount,
     if (state.lastCompletedDate != null)
       'lastCompletedDate': state.lastCompletedDate,
     if (state.lastCompletedStartPage != null)
