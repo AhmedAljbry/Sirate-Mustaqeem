@@ -12,10 +12,13 @@ import '../../../core/design/motivational_celebration.dart';
 import '../../../core/localization/app_localization.dart';
 import '../../../core/util/bloc/database/database_bloc.dart';
 import '../../azkar/data/azkar_tracking_repository.dart';
+import '../../bottom_tab/bloc/tab/tab_bloc.dart';
+import '../../fasting/data/fasting_repository.dart';
 import '../../quran/cubit/quran_wird_cubit.dart';
 import '../../quran/screen/quran_wird_screen.dart';
 import '../../salah_tracking/data/salah_statistics.dart';
 import '../../salah_tracking/data/salah_tracking_repository.dart';
+import '../../tasbih/data/tasbih_session_repository.dart';
 
 class _DunyaTask {
   const _DunyaTask({
@@ -70,8 +73,12 @@ class DunyaAkhirahPlanCard extends StatefulWidget {
 class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
   Database? _database;
   String? _loadedDate;
+  bool _wasVisible = false;
   int _salahCompleted = 0;
   int _azkarCompleted = 0;
+  int _tasbihReps = 0;
+  int _quranPagesToday = 0;
+  bool _fastingToday = false;
   Set<String> _dunyaDoneIds = {};
   bool _celebratedFullPlan = false;
 
@@ -83,8 +90,22 @@ class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
   @override
   void initState() {
     super.initState();
+    WorshipAutoTracker.revision.addListener(_onAutoActivityChanged);
     unawaited(MotivationalCelebration.getRewardPoints());
     unawaited(_loadDunyaState());
+  }
+
+  @override
+  void dispose() {
+    WorshipAutoTracker.revision.removeListener(_onAutoActivityChanged);
+    super.dispose();
+  }
+
+  void _onAutoActivityChanged() {
+    final db = _database;
+    if (db != null) {
+      unawaited(_loadWorshipStats(db));
+    }
   }
 
   Future<void> _loadDunyaState() async {
@@ -104,18 +125,29 @@ class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
 
   Future<void> _loadWorshipStats(Database database) async {
     final today = DateTime.now();
+    final todayStart = DateTime(today.year, today.month, today.day);
     try {
       final salahRows = await SalahTrackingRepository(
         database,
-      ).getRecordsBetween(today, today);
+      ).getRecordsBetween(todayStart, today);
       final salahSummary = SalahDaySummary.fromRecords(salahRows);
       final azkarCount = await AzkarTrackingRepository(
         database,
       ).getCompletedCount(date: today);
+      final tasbihHistory = await TasbihSessionRepository(
+        database,
+      ).loadHistory();
+      final fastingRecords = await FastingRepository(
+        database,
+      ).getRecordsBetween(todayStart, todayStart);
+      final quranPages = await WorshipAutoTracker.getTodayQuranPagesCount();
       if (!mounted) return;
       setState(() {
         _salahCompleted = salahSummary.completedCount;
         _azkarCompleted = azkarCount;
+        _tasbihReps = tasbihHistory.today.repetitions;
+        _fastingToday = fastingRecords.isNotEmpty;
+        _quranPagesToday = quranPages;
       });
     } catch (_) {}
   }
@@ -176,14 +208,20 @@ class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
   @override
   Widget build(BuildContext context) {
     final database = context.watch<DatabaseBloc>().db;
+    final visible =
+        context.watch<TabBloc>().state.index == 2 &&
+        (ModalRoute.isCurrentOf(context) ?? true);
     final dateKey = _todayKey();
-    if (!identical(_database, database) || _loadedDate != dateKey) {
+    if (!identical(_database, database) ||
+        _loadedDate != dateKey ||
+        (visible && !_wasVisible)) {
       _database = database;
       _loadedDate = dateKey;
       if (database != null) {
         unawaited(_loadWorshipStats(database));
       }
     }
+    _wasVisible = visible;
 
     final wirdState = context.watch<QuranWirdCubit>().state;
     final isArabic = context.isArabic;
@@ -191,15 +229,19 @@ class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
     final primary = AppColors.primaryColor(context);
 
     final salahDone = _salahCompleted >= 5;
-    final wirdDone = wirdState.todayWirdsCount > 0;
+    final wirdDone = wirdState.todayWirdsCount > 0 || _quranPagesToday > 0;
     final azkarDone = _azkarCompleted > 0;
+    final tasbihDone = _tasbihReps > 0;
     final akhirahDoneCount =
-        (salahDone ? 1 : 0) + (wirdDone ? 1 : 0) + (azkarDone ? 1 : 0);
-    final allAkhirahDone = akhirahDoneCount == 3;
+        (salahDone ? 1 : 0) +
+        (wirdDone ? 1 : 0) +
+        (azkarDone ? 1 : 0) +
+        (tasbihDone ? 1 : 0);
+    final allAkhirahDone = akhirahDoneCount == 4;
     final dunyaDoneCount = _defaultDunyaTasks
         .where((t) => _dunyaDoneIds.contains(t.id))
         .length;
-    final totalTasks = 3 + _defaultDunyaTasks.length;
+    final totalTasks = 4 + _defaultDunyaTasks.length;
     final totalDone = akhirahDoneCount + dunyaDoneCount;
     final progress = totalTasks == 0 ? 0.0 : totalDone / totalTasks;
 
@@ -304,8 +346,8 @@ class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
           SizedBox(height: 16.h),
           Text(
             isArabic
-                ? 'أولاً: رصيد الآخرة (العبادات)'
-                : '1. Akhirah Plan (Worship)',
+                ? 'أولاً: رصيد الآخرة (يُضاف تلقائياً من نشاطك)'
+                : '1. Akhirah Plan (Auto-tracked)',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
               color: primary,
@@ -327,10 +369,14 @@ class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
             title: isArabic
                 ? (wirdState.todayWirdsCount > 0
                       ? 'الورد القرآني (أتممت ${wirdState.todayWirdsCount})'
-                      : 'الورد القرآني اليومي')
+                      : (_quranPagesToday > 0
+                            ? 'قراءة القرآن (قرأت $_quranPagesToday صفحة اليوم)'
+                            : 'الورد القرآني وقراءة المصحف'))
                 : (wirdState.todayWirdsCount > 0
                       ? 'Daily Quran Wird (${wirdState.todayWirdsCount} done)'
-                      : 'Daily Quran Wird'),
+                      : (_quranPagesToday > 0
+                            ? 'Quran Reading ($_quranPagesToday pages today)'
+                            : 'Daily Quran Wird & Reading')),
             done: wirdDone,
             onTap: () => Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
@@ -350,6 +396,29 @@ class _DunyaAkhirahPlanCardState extends State<DunyaAkhirahPlanCard> {
             done: azkarDone,
             onTap: () => Navigator.of(context).pushNamed(RouteGenerator.azkar),
           ),
+          _PlanRow(
+            icon: Icons.touch_app_outlined,
+            title: isArabic
+                ? (_tasbihReps > 0
+                      ? 'التسبيح اليومي ($_tasbihReps تسبيحة)'
+                      : 'التسبيح اليومي')
+                : (_tasbihReps > 0
+                      ? 'Daily Tasbih ($_tasbihReps today)'
+                      : 'Daily Tasbih'),
+            done: tasbihDone,
+            onTap: () => Navigator.of(context).pushNamed(RouteGenerator.tasbih),
+          ),
+          if (_fastingToday)
+            _PlanRow(
+              icon: Icons.nightlight_round,
+              title: isArabic
+                  ? 'صيام اليوم مسجل بنجاح'
+                  : 'Today\'s fasting recorded',
+              done: true,
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(RouteGenerator.fastingTracker),
+            ),
           SizedBox(height: 14.h),
           Text(
             isArabic

@@ -344,6 +344,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   void _onPageChanged(int index) {
     final page = widget.startPage + index;
+    unawaited(WorshipAutoTracker.recordQuranPage(page));
     if (_autoAdvancingPage) {
       _autoAdvancingPage = false;
       setState(() => _currentPage = page);

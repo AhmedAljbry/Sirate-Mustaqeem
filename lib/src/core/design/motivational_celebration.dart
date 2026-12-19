@@ -8,6 +8,41 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../localization/app_localization.dart';
 import 'app_design_system.dart';
 
+/// Tracks daily worship activities performed anywhere in the app so
+/// "My Worship" updates automatically without manual entry.
+class WorshipAutoTracker {
+  WorshipAutoTracker._();
+
+  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
+
+  static String _todayKey() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  static Future<void> recordQuranPage(int page) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'auto_quran_pages_${_todayKey()}';
+      final pages = (prefs.getStringList(key) ?? const []).toSet();
+      if (pages.add(page.toString())) {
+        await prefs.setStringList(key, pages.toList());
+        revision.value++;
+      }
+    } catch (_) {}
+  }
+
+  static Future<int> getTodayQuranPagesCount() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'auto_quran_pages_${_todayKey()}';
+      return (prefs.getStringList(key) ?? const []).length;
+    } catch (_) {
+      return 0;
+    }
+  }
+}
+
 /// Displays an interactive motivational reward banner with animated sparkles
 /// and persists total earned reward points locally.
 class MotivationalCelebration {
@@ -68,6 +103,7 @@ class MotivationalCelebration {
   }) async {
     HapticFeedback.mediumImpact();
     final totalPoints = await _incrementPoints(points);
+    WorshipAutoTracker.revision.value++;
     if (!context.mounted) return;
     final overlay = Overlay.maybeOf(context);
     if (overlay == null) return;
