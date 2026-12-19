@@ -193,7 +193,13 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
       setState(() => _setupStep = 0);
       return;
     }
-    Navigator.of(context).maybePop();
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+      return;
+    }
+    try {
+      context.read<app_tabs.TabBloc>().add(const app_tabs.SetTab(0));
+    } catch (_) {}
   }
 
   Future<void> _editPages(QuranWirdState state) async {
@@ -375,14 +381,9 @@ class _QuranWirdScreenState extends State<QuranWirdScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        leading: BlocBuilder<QuranWirdCubit, QuranWirdState>(
-          builder: (context, state) =>
-              state.isActive || (widget.embedded && _setupStep == 0)
-              ? const SizedBox.shrink()
-              : IconButton(
-                  onPressed: _handleBack,
-                  icon: const Icon(Icons.arrow_back_rounded),
-                ),
+        leading: IconButton(
+          onPressed: _handleBack,
+          icon: const Icon(Icons.arrow_back_rounded),
         ),
         title: BlocBuilder<QuranWirdCubit, QuranWirdState>(
           builder: (context, state) => LocalizedText(

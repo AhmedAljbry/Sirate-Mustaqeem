@@ -10,6 +10,7 @@ import '../../../core/util/bloc/juz/juz_bloc.dart';
 import '../../../core/util/bloc/surah/surah_bloc.dart';
 import '../../../core/util/model/juz.dart';
 import '../../../core/util/model/surah.dart';
+import '../../bottom_tab/bloc/tab/tab_bloc.dart' as app_tabs;
 import '../../bookmark/screen/bookmark_screen.dart';
 import '../bloc/selected_juz/selected_juz_bloc.dart';
 import '../bloc/selected_surah/selected_surah_bloc.dart';
@@ -218,6 +219,18 @@ class _QuranAudioIndexScreenState extends State<QuranAudioIndexScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              try {
+                context.read<app_tabs.TabBloc>().add(const app_tabs.SetTab(0));
+              } catch (_) {}
+            }
+          },
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
         title: const LocalizedText('Al-Quran'),
         actions: [
           IconButton(

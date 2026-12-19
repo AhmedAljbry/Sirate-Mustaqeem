@@ -27,7 +27,7 @@ android {
     }
 
     defaultConfig {
-        applicationId 'com.devtechnologies.siratemustaqeem'
+        applicationId 'com.ahmedaljabri.siratemustaqeem'
         minSdkVersion flutter.minSdkVersion
         targetSdk 36
         versionCode flutter.versionCode

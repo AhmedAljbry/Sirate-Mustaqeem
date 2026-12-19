@@ -6,6 +6,7 @@ import '../../../core/design/app_design_system.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/util/bloc/juz/juz_bloc.dart';
 import '../../../core/util/bloc/surah/surah_bloc.dart';
+import '../../bottom_tab/bloc/tab/tab_bloc.dart' as app_tabs;
 import '../bloc/tab/tab_bloc.dart' as qtb;
 import '../cubit/quran_cubit.dart';
 import '../cubit/quran_reading_cubit.dart';
@@ -25,6 +26,18 @@ class QuranScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        leading: IconButton(
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              try {
+                context.read<app_tabs.TabBloc>().add(const app_tabs.SetTab(0));
+              } catch (_) {}
+            }
+          },
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
         backgroundColor: headerColor,
         foregroundColor: Colors.white,
         elevation: 0,
