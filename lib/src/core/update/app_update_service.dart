@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../localization/app_localization.dart';
@@ -15,9 +17,48 @@ class AppUpdateService {
 
   static final AppUpdateService instance = AppUpdateService._();
   static const String _remoteVersionUrl =
-      'https://raw.githubusercontent.com/AhmedAljbry/islamic/main/version.json';
+      'https://raw.githubusercontent.com/AhmedAljbry/Sirate-Mustaqeem/main/version.json';
+  static const String _lastReviewPromptKey = 'last_in_app_review_prompt_ms';
 
   bool _checkedOnLaunch = false;
+
+  /// Requests Google Play's native In-App Review sheet when the user hits
+  /// a worship milestone (>= 30 points) and has not been prompted in 30 days.
+  Future<void> maybeAutoPromptReview(int totalPoints) async {
+    if (totalPoints < 30 || !Platform.isAndroid) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final lastMs = prefs.getInt(_lastReviewPromptKey) ?? 0;
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      if (nowMs - lastMs < thirtyDaysMs) return;
+
+      final inAppReview = InAppReview.instance;
+      if (await inAppReview.isAvailable()) {
+        await prefs.setInt(_lastReviewPromptKey, nowMs);
+        await inAppReview.requestReview();
+      }
+    } catch (_) {}
+  }
+
+  /// Opens the Google Play In-App Review dialog or falls back to the Play
+  /// Store listing when tapped manually from Settings.
+  Future<void> requestStoreReview() async {
+    try {
+      final inAppReview = InAppReview.instance;
+      if (await inAppReview.isAvailable()) {
+        await inAppReview.requestReview();
+        return;
+      }
+      await inAppReview.openStoreListing();
+    } catch (_) {
+      final packageInfo = await PackageInfo.fromPlatform();
+      final marketUri = Uri.parse(
+        'https://play.google.com/store/apps/details?id=${packageInfo.packageName}',
+      );
+      await launchUrl(marketUri, mode: LaunchMode.externalApplication);
+    }
+  }
 
   Future<String> getVersionLabel() async {
     try {
@@ -112,87 +153,88 @@ class AppUpdateService {
     required String? notes,
     required String updateUrl,
   }) async {
-    final shouldUpdate = await showDialog<bool>(
+    await showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          versionName.isNotEmpty
-              ? '${context.tr('Update available')} ($versionName)'
-              : context.tr('Update available'),
-        ),
-        content: Text(
-          notes?.isNotEmpty == true
-              ? notes!
-              : context.tr(
-                  'A new version of Sirate Mustaqeem is available on the store with improvements and fixes.',
-                ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const LocalizedText('Later'),
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: Text(
+            versionName.isNotEmpty
+                ? '${context.tr('Update available')} ($versionName)'
+                : context.tr('Update available'),
           ),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            icon: const Icon(Icons.system_update_rounded),
-            label: const LocalizedText('Update now'),
+          content: Text(
+            notes?.isNotEmpty == true
+                ? notes!
+                : context.tr(
+                    'A new version of Sirate Mustaqeem is available on the store with improvements and fixes.',
+                  ),
           ),
-        ],
+          actions: [
+            FilledButton.icon(
+              onPressed: () async {
+                final uri = Uri.tryParse(updateUrl);
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+              icon: const Icon(Icons.system_update_rounded),
+              label: const LocalizedText('Update now'),
+            ),
+          ],
+        ),
       ),
     );
-
-    if (shouldUpdate != true) return;
-    final uri = Uri.tryParse(updateUrl);
-    if (uri != null) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
   }
 
   Future<void> _showPlayUpdateDialog(
     BuildContext context,
     AppUpdateInfo info,
   ) async {
-    final shouldUpdate = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const LocalizedText('Update available'),
-        content: const LocalizedText(
-          'A new version of Sirate Mustaqeem is available on the store with improvements and fixes.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const LocalizedText('Later'),
-          ),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            icon: const Icon(Icons.system_update_rounded),
-            label: const LocalizedText('Update now'),
-          ),
-        ],
-      ),
-    );
-
-    if (shouldUpdate != true || !context.mounted) return;
-
-    try {
-      if (info.immediateUpdateAllowed) {
-        await InAppUpdate.performImmediateUpdate();
-        return;
-      }
-      if (info.flexibleUpdateAllowed) {
-        await InAppUpdate.startFlexibleUpdate();
-        await InAppUpdate.completeFlexibleUpdate();
-        return;
-      }
-    } catch (_) {
-      // Fallback to opening the Play Store listing if in-app flow fails.
+    if (info.immediateUpdateAllowed) {
+      try {
+        final result = await InAppUpdate.performImmediateUpdate();
+        if (result == AppUpdateResult.success) return;
+      } catch (_) {}
     }
 
-    final packageInfo = await PackageInfo.fromPlatform();
-    final marketUri = Uri.parse(
-      'https://play.google.com/store/apps/details?id=${packageInfo.packageName}',
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const LocalizedText('Update available'),
+          content: const LocalizedText(
+            'A new version of Sirate Mustaqeem is available on the store with improvements and fixes.',
+          ),
+          actions: [
+            FilledButton.icon(
+              onPressed: () async {
+                try {
+                  if (info.immediateUpdateAllowed) {
+                    final result = await InAppUpdate.performImmediateUpdate();
+                    if (result == AppUpdateResult.success &&
+                        dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop();
+                      return;
+                    }
+                  }
+                } catch (_) {}
+                final packageInfo = await PackageInfo.fromPlatform();
+                final marketUri = Uri.parse(
+                  'https://play.google.com/store/apps/details?id=${packageInfo.packageName}',
+                );
+                await launchUrl(marketUri, mode: LaunchMode.externalApplication);
+              },
+              icon: const Icon(Icons.system_update_rounded),
+              label: const LocalizedText('Update now'),
+            ),
+          ],
+        ),
+      ),
     );
-    await launchUrl(marketUri, mode: LaunchMode.externalApplication);
   }
 }

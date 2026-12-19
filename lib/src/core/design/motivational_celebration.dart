@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../localization/app_localization.dart';
+import '../update/app_update_service.dart';
 import 'app_design_system.dart';
 
 /// Tracks daily worship activities performed anywhere in the app so
@@ -104,6 +105,11 @@ class MotivationalCelebration {
     HapticFeedback.mediumImpact();
     final totalPoints = await _incrementPoints(points);
     WorshipAutoTracker.revision.value++;
+    if (!context.mounted) return;
+    Future<void>.delayed(
+      const Duration(seconds: 2),
+      () => AppUpdateService.instance.maybeAutoPromptReview(totalPoints),
+    );
     if (!context.mounted) return;
     final overlay = Overlay.maybeOf(context);
     if (overlay == null) return;

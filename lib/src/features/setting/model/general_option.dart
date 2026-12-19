@@ -1,7 +1,6 @@
 import '../../../../routes/routes.dart';
-import '../../../core/util/constants.dart';
+import '../../../core/update/app_update_service.dart';
 import '../../../core/util/controller/share_controller.dart';
-import '../../../core/util/controller/url_launcher_controller.dart';
 
 class GeneralOption {
   final String imagePath;
@@ -58,7 +57,7 @@ final List<GeneralOption> generalOptions = [
   GeneralOption(
     imagePath: 'assets/images/setting_icon/svg/star.svg',
     onTap: () async {
-      await launchURL(PLAY_STORE_URL);
+      await AppUpdateService.instance.requestStoreReview();
     },
     title: 'Rate on Google Play',
     subtitle:
