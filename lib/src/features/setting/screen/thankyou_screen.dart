@@ -27,9 +27,9 @@ class ThankyouScreen extends StatelessWidget {
       ),
       (
         icon: Icons.language_rounded,
-        title: isArabic ? 'الموقع الرسمي للتطبيق' : 'Official App Website',
-        subtitle: 'Sirat-E-Mustaqeem • Releases',
-        url: PROJECT_GITHUB_URL,
+        title: isArabic ? 'الموقع الرسمي' : 'Official Website',
+        subtitle: 'ahmedalgabri.com',
+        url: WEBSITE_URL,
       ),
       (
         icon: Icons.support_agent_rounded,

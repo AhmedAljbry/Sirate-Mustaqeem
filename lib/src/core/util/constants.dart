@@ -13,7 +13,7 @@ const String DEVELOPER_GITHUB_URL = 'https://github.com/AhmedAljbry';
 const String PROJECT_GITHUB_URL =
     'https://github.com/AhmedAljbry/Sirate-Mustaqeem';
 const String PLAY_STORE_URL = PROJECT_GITHUB_URL;
-const String WEBSITE_URL = DEVELOPER_GITHUB_URL;
+const String WEBSITE_URL = 'https://www.ahmedalgabri.com/';
 const String EMAIL_URL = PROJECT_GITHUB_URL;
 const String MEDIUM_URL = DEVELOPER_GITHUB_URL;
 const String YOUTUBE_URL = DEVELOPER_GITHUB_URL;
