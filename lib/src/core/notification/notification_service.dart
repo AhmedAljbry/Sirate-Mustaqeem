@@ -827,7 +827,7 @@ class NotificationService {
         priority: Priority.high,
         audioAttributesUsage: audioAttributesUsage,
         channelBypassDnd: channelBypassDnd,
-        category: fullScreenIntent
+        category: (fullScreenIntent || useAdhanSound)
             ? AndroidNotificationCategory.alarm
             : AndroidNotificationCategory.reminder,
         fullScreenIntent: fullScreenIntent,
@@ -863,7 +863,9 @@ class NotificationService {
       body: body,
       scheduledDate: scheduledDate,
       notificationDetails: details,
-      androidScheduleMode: await _getAndroidScheduleMode(),
+      androidScheduleMode: await _getAndroidScheduleMode(
+        isAdhanAlarm: useAdhanSound,
+      ),
       matchDateTimeComponents: DateTimeComponents.time,
       payload: payload,
     );
@@ -893,19 +895,28 @@ class NotificationService {
   /// Full-screen prayer alerts are disabled for Google Play compliance.
   Future<bool> requestFullScreenPrayerPermission() async => false;
 
-  Future<AndroidScheduleMode> _getAndroidScheduleMode() async {
+  Future<AndroidScheduleMode> _getAndroidScheduleMode({
+    bool isAdhanAlarm = false,
+  }) async {
     final androidPlugin = flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
-    if (androidPlugin == null) return AndroidScheduleMode.exactAllowWhileIdle;
+    if (androidPlugin == null) {
+      return isAdhanAlarm
+          ? AndroidScheduleMode.alarmClock
+          : AndroidScheduleMode.exactAllowWhileIdle;
+    }
 
     try {
       final canScheduleExactly = await androidPlugin
           .canScheduleExactNotifications();
-      return canScheduleExactly == true
-          ? AndroidScheduleMode.exactAllowWhileIdle
-          : AndroidScheduleMode.inexactAllowWhileIdle;
+      if (canScheduleExactly == true) {
+        return isAdhanAlarm
+            ? AndroidScheduleMode.alarmClock
+            : AndroidScheduleMode.exactAllowWhileIdle;
+      }
+      return AndroidScheduleMode.inexactAllowWhileIdle;
     } catch (error, stackTrace) {
       log(
         'Could not check exact alarm access; using inexact delivery.',
@@ -951,12 +962,25 @@ class NotificationService {
   }
 
   static (int, int)? _parsePrayerTime(String value) {
-    final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(value.trim());
+    final trimmed = value.trim();
+    final match = RegExp(
+      r'^(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*([AaPp][Mm]|[صم]))?',
+    ).firstMatch(trimmed);
     if (match == null) return null;
-    final hour = int.tryParse(match.group(1)!);
+    var hour = int.tryParse(match.group(1)!);
     final minute = int.tryParse(match.group(2)!);
     if (hour == null || minute == null || hour > 23 || minute > 59) {
       return null;
+    }
+    final period = match.group(3)?.toLowerCase();
+    if (period != null) {
+      if (hour > 12) return null;
+      final isPm = period == 'pm' || period == 'م';
+      if (isPm && hour < 12) {
+        hour += 12;
+      } else if (!isPm && hour == 12) {
+        hour = 0;
+      }
     }
     return (hour, minute);
   }
