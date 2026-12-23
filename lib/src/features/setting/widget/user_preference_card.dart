@@ -413,32 +413,68 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const LocalizedText('Repeat reminder'),
-                  DropdownButtonHideUnderline(
-                    child: DropdownButton<int>(
-                      value: _salawatInterval,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: '-',
+                        onPressed:
+                            _savingReminderSettings ||
+                                intervals.indexOf(_salawatInterval) <= 0
+                            ? null
+                            : () {
+                                final idx = intervals.indexOf(_salawatInterval);
+                                _updateSalawatReminder(
+                                  intervalHours: intervals[idx - 1],
+                                );
+                              },
+                        icon: const Icon(Icons.remove_circle_outline_rounded),
                       ),
-                      onChanged: _savingReminderSettings
-                          ? null
-                          : (value) {
-                              if (value != null) {
-                                _updateSalawatReminder(intervalHours: value);
-                              }
-                            },
-                      items: intervals
-                          .map(
-                            (hours) => DropdownMenuItem(
-                              value: hours,
-                              child: LocalizedText(
-                                hours == 1
-                                    ? 'Every 1 hour'
-                                    : 'Every $hours hours',
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
+                      DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          value: _salawatInterval,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                          ),
+                          onChanged: _savingReminderSettings
+                              ? null
+                              : (value) {
+                                  if (value != null) {
+                                    _updateSalawatReminder(
+                                      intervalHours: value,
+                                    );
+                                  }
+                                },
+                          items: intervals
+                              .map(
+                                (hours) => DropdownMenuItem(
+                                  value: hours,
+                                  child: LocalizedText(
+                                    hours == 1
+                                        ? 'Every 1 hour'
+                                        : 'Every $hours hours',
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: '+',
+                        onPressed:
+                            _savingReminderSettings ||
+                                intervals.indexOf(_salawatInterval) >=
+                                    intervals.length - 1
+                            ? null
+                            : () {
+                                final idx = intervals.indexOf(_salawatInterval);
+                                _updateSalawatReminder(
+                                  intervalHours: intervals[idx + 1],
+                                );
+                              },
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                      ),
+                    ],
                   ),
                 ],
               ),
