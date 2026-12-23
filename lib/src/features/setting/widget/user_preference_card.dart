@@ -180,10 +180,6 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
     await _refreshDndAccess();
   }
 
-  Future<void> _requestFullScreenPrayerAccess() async {
-    await _notifications.requestFullScreenPrayerPermission();
-  }
-
   Future<void> _setAdhanSoundMode(String mode) async {
     setState(() => _savingAdhanSound = true);
     try {
@@ -457,36 +453,6 @@ class _UserPreferenceCardState extends State<UserPreferenceCard>
                 ),
               ),
             ),
-          const Divider(),
-          Padding(
-            padding: EdgeInsetsDirectional.only(top: 4.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LocalizedText(
-                  'Full-screen prayer alert',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                const LocalizedText(
-                  'When the phone is locked, Android can open the prayer screen over the lock screen. Recent Android versions may ask you to allow full-screen alerts.',
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: _requestFullScreenPrayerAccess,
-                    icon: const Icon(Icons.open_in_full_rounded),
-                    label: const LocalizedText(
-                      'Allow full-screen prayer alerts',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           const Divider(),
           Row(
             children: [

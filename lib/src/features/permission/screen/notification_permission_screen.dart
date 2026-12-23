@@ -51,7 +51,7 @@ class NotificationPermissionScreen extends StatelessWidget {
               ),
               SizedBox(height: 8.h),
               LocalizedText(
-                'Android may ask for exact alarm access so prayer alerts arrive on time, and full-screen access so the prayer screen can wake your locked phone.',
+                'Android may ask for exact alarm access so prayer alerts arrive on time.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -68,8 +68,6 @@ class NotificationPermissionScreen extends StatelessWidget {
                     }
                     await NotificationService().init();
                     await NotificationService().requestExactAlarmPermission();
-                    await NotificationService()
-                        .requestFullScreenPrayerPermission();
                     await NotificationService().setAdhanDndBypassRequested(true);
                     if (!await NotificationService().hasAdhanDndAccess()) {
                       await NotificationService().requestAdhanDndAccess();

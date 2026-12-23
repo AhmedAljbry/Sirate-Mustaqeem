@@ -5,8 +5,8 @@ class Contributor {
 
 class Contributors {
   static List<Contributor> contributors = [
-    Contributor('أحمد الجابري — Ahmed Algabri'),
-    Contributor('تطوير وإشراف: أحمد الجابري'),
+    Contributor('أحمد الجبري — Ahmed Algabri'),
+    Contributor('تطوير وإشراف: أحمد الجبري'),
   ];
 
   static int get firstColumnCount {

@@ -187,13 +187,13 @@ class NotificationService {
         channelId: await _adhanChannelId(),
         channelName: _languageCode == 'ar' ? 'الأذان' : 'Prayer time and Adhan',
         channelDescription: _languageCode == 'ar'
-            ? 'تنبيه الصلاة والأذان مع شاشة كاملة عند قفل الهاتف.'
-            : 'Prayer and Adhan alert with a full-screen alarm when the phone is locked.',
+            ? 'تنبيه الصلاة والأذان.'
+            : 'Prayer time and Adhan alert.',
         playSound: _adhanSoundMode != 'silent',
         useAdhanSound: true,
         audioAttributesUsage: AudioAttributesUsage.alarm,
         channelBypassDnd: await _shouldBypassDnd(),
-        fullScreenIntent: true,
+        fullScreenIntent: false,
         payload: jsonEncode({
           'type': 'prayer_alarm',
           'id': _prayerIdBase + prayerIndex,
@@ -274,13 +274,13 @@ class NotificationService {
       channelId: await _adhanChannelId(),
       channelName: _languageCode == 'ar' ? 'الأذان' : 'Prayer time and Adhan',
       channelDescription: _languageCode == 'ar'
-          ? 'تنبيه الصلاة والأذان مع شاشة كاملة عند قفل الهاتف.'
-          : 'Prayer and Adhan alert with a full-screen alarm when the phone is locked.',
+          ? 'تنبيه الصلاة والأذان.'
+          : 'Prayer time and Adhan alert.',
       playSound: _adhanSoundMode != 'silent',
       useAdhanSound: true,
       audioAttributesUsage: AudioAttributesUsage.alarm,
       channelBypassDnd: await _shouldBypassDnd(),
-      fullScreenIntent: true,
+      fullScreenIntent: false,
       payload: jsonEncode({
         'type': 'prayer_alarm',
         'id': notificationId,
@@ -890,25 +890,8 @@ class NotificationService {
     }
   }
 
-  /// Requests Android's special access for full-screen prayer alarms.
-  /// On older Android versions this is a no-op handled by the plugin.
-  Future<bool> requestFullScreenPrayerPermission() async {
-    final androidPlugin = flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    if (androidPlugin == null) return true;
-    try {
-      return await androidPlugin.requestFullScreenIntentPermission() ?? false;
-    } catch (error, stackTrace) {
-      log(
-        'Full-screen prayer alerts were not enabled.',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return false;
-    }
-  }
+  /// Full-screen prayer alerts are disabled for Google Play compliance.
+  Future<bool> requestFullScreenPrayerPermission() async => false;
 
   Future<AndroidScheduleMode> _getAndroidScheduleMode() async {
     final androidPlugin = flutterLocalNotificationsPlugin
