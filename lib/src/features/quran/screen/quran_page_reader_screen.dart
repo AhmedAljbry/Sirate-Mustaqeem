@@ -322,6 +322,60 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   bool _celebratedWirdEnd = false;
+  final Set<int> _celebratedReadingMilestones = {};
+
+  int _juzForPage(int page) {
+    final ranges = quran_pkg.getPageData(page);
+    if (ranges.isEmpty) return 1;
+    final first = ranges.first;
+    return quran_pkg.getJuzNumber(
+      first['surah'] as int,
+      first['start'] as int,
+    );
+  }
+
+  void _maybeCelebrateReadingProgress(int previousPage, int page) {
+    if (page <= previousPage) return;
+    final prevJuz = _juzForPage(previousPage);
+    final currJuz = _juzForPage(page);
+    if (currJuz > prevJuz &&
+        _celebratedReadingMilestones.add(1000 + prevJuz)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        MotivationalCelebration.show(
+          context,
+          titleAr: 'ما شاء الله! أتممت الجزء $prevJuz',
+          titleEn: 'MashaAllah! Juz $prevJuz Completed',
+          messageAr:
+              'هنيئاً لك إتمام جزء كامل من كتاب الله، واصل التلاوة بارك الله فيك!',
+          messageEn:
+              'You completed a full Juz of the Quran. Keep going!',
+          points: 25,
+          icon: Icons.auto_awesome_rounded,
+        );
+      });
+      return;
+    }
+    final prevHizb = ((previousPage - 2).clamp(0, 604)) ~/ 10;
+    final currHizb = ((page - 2).clamp(0, 604)) ~/ 10;
+    if (currHizb > prevHizb &&
+        _celebratedReadingMilestones.add(currHizb)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        MotivationalCelebration.show(
+          context,
+          titleAr: 'أحسنت! أتممت حزباً من القرآن',
+          titleEn: 'Well done! Hizb Completed',
+          messageAr:
+              'خطوة مباركة في تلاوتك اليومية، زادك الله نوراً وتوفيقاً!',
+          messageEn:
+              'A blessed milestone in your daily reading. Keep it up!',
+          points: 15,
+          icon: Icons.menu_book_rounded,
+        );
+      });
+    }
+  }
 
   void _maybeCelebrateWirdEnd(int page) {
     if (!widget.isWird || page < widget.endPage || _celebratedWirdEnd) return;
@@ -343,6 +397,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   void _onPageChanged(int index) {
+    final previousPage = _currentPage;
     final page = widget.startPage + index;
     unawaited(WorshipAutoTracker.recordQuranPage(page));
     if (_autoAdvancingPage) {
@@ -350,6 +405,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       setState(() => _currentPage = page);
       widget.onPageChanged?.call(page);
       _maybeCelebrateWirdEnd(page);
+      _maybeCelebrateReadingProgress(previousPage, page);
       return;
     }
     if (_activeAudioPage != null && _activeAudioPage != page) {
@@ -359,6 +415,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     setState(() => _currentPage = page);
     widget.onPageChanged?.call(page);
     _maybeCelebrateWirdEnd(page);
+    _maybeCelebrateReadingProgress(previousPage, page);
   }
 
   void _cachePageAyahs(int page, List<QuranCloudAyah> ayahs) {
@@ -577,13 +634,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           future: _repository.getPage(_currentPage),
           builder: (context, snapshot) {
             final ayahs = snapshot.data;
+            final juzNumber = _juzForPage(_currentPage);
+            final juzLabel = context.isArabic
+                ? 'الجزء $juzNumber'
+                : 'Juz $juzNumber';
             final pageInfo = ayahs == null || ayahs.isEmpty
                 ? (context.isArabic
-                      ? 'صفحة $_currentPage'
-                      : 'Page $_currentPage')
+                      ? '$juzLabel • صفحة $_currentPage'
+                      : '$juzLabel • Page $_currentPage')
                 : context.isArabic
-                ? '${ayahs.first.surahName} • صفحة $_currentPage'
-                : '${ayahs.first.surahName} • Page $_currentPage';
+                ? '$juzLabel • ${ayahs.first.surahName} • صفحة $_currentPage'
+                : '$juzLabel • ${ayahs.first.surahName} • Page $_currentPage';
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

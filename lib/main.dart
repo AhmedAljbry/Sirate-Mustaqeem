@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'routes/routes.dart';
 import 'src/core/design/app_design_system.dart';
+import 'src/core/error/app_error_reporter.dart';
 import 'src/core/notification/notification_service.dart';
 import 'src/core/localization/language_cubit.dart';
 import 'src/core/util/bloc/allah_names/allah_name_bloc.dart';
@@ -36,6 +37,7 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppErrorReporter.install();
   GoogleFonts.config.allowRuntimeFetching = false;
   await ScreenUtil.ensureScreenSize();
   HydratedBloc.storage = await HydratedStorage.build(
