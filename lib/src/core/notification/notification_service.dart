@@ -679,7 +679,7 @@ class NotificationService {
         title: prompt.$1,
         body: prompt.$2,
         scheduledDate: _nextDailyTime(now, hour, 0),
-        channelId: 'salawat_reminders_${_languageCode}_v3',
+        channelId: 'salawat_reminders_${_languageCode}_v4',
         channelName: _languageCode == 'ar'
             ? 'تذكيرات الذكر والتسبيح'
             : 'Dhikr and Tasbih reminders',
@@ -687,6 +687,7 @@ class NotificationService {
             ? 'تذكيرات متجددة بالتسبيح والاستغفار والصلاة على النبي ﷺ.'
             : 'Rotating reminders for dhikr, tasbih, and salawat.',
         playSound: true,
+        customSound: 'salawat',
         payload: 'salawat',
       );
       index++;
@@ -813,6 +814,7 @@ class NotificationService {
     required bool playSound,
     required String payload,
     bool useAdhanSound = false,
+    String customSound = 'slow_spring_board',
     bool fullScreenIntent = false,
     AudioAttributesUsage audioAttributesUsage =
         AudioAttributesUsage.notification,
@@ -841,7 +843,7 @@ class NotificationService {
                       AdhanCatalog.byId(_adhanVoiceId).androidRawSound,
                     )
                   : null)
-            : const RawResourceAndroidNotificationSound('slow_spring_board'),
+            : RawResourceAndroidNotificationSound(customSound),
         largeIcon: const DrawableResourceAndroidBitmap('sirate_logo'),
         styleInformation: BigTextStyleInformation(
           body,

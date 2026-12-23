@@ -19,10 +19,39 @@ class AppUpdateService {
   static const String _remoteVersionUrl =
       'https://raw.githubusercontent.com/AhmedAljbry/Sirate-Mustaqeem/main/version.json';
   static const String _lastReviewPromptKey = 'last_in_app_review_prompt_ms';
+  static const String _firstLaunchMsKey = 'app_first_launch_ms_v1';
+  static const String _openCountKey = 'app_open_count_v1';
 
   bool _checkedOnLaunch = false;
 
   static const MethodChannel _reviewChannel = MethodChannel('sirat/play_review');
+
+  /// Tracks app usage (days since install and open count) and automatically
+  /// prompts Google Play In-App Review after 3+ days and 5+ opens.
+  Future<void> maybeTrackUsageAndPromptReview() async {
+    if (!Platform.isAndroid) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      var firstMs = prefs.getInt(_firstLaunchMsKey);
+      if (firstMs == null) {
+        firstMs = nowMs;
+        await prefs.setInt(_firstLaunchMsKey, firstMs);
+      }
+      final opens = (prefs.getInt(_openCountKey) ?? 0) + 1;
+      await prefs.setInt(_openCountKey, opens);
+
+      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+      if (nowMs - firstMs < threeDaysMs || opens < 5) return;
+
+      final lastMs = prefs.getInt(_lastReviewPromptKey) ?? 0;
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      if (nowMs - lastMs < thirtyDaysMs) return;
+
+      await prefs.setInt(_lastReviewPromptKey, nowMs);
+      await _reviewChannel.invokeMethod<bool>('requestReview');
+    } catch (_) {}
+  }
 
   /// Requests Google Play's native In-App Review sheet when the user hits
   /// a worship milestone (>= 30 points) and has not been prompted in 30 days.
@@ -75,6 +104,9 @@ class AppUpdateService {
   }) async {
     if (!userInitiated && _checkedOnLaunch) return;
     _checkedOnLaunch = true;
+    if (!userInitiated) {
+      unawaited(maybeTrackUsageAndPromptReview());
+    }
 
     if (Platform.isAndroid) {
       try {
@@ -194,6 +226,14 @@ class AppUpdateService {
       try {
         final result = await InAppUpdate.performImmediateUpdate();
         if (result == AppUpdateResult.success) return;
+      } catch (_) {}
+    } else if (info.flexibleUpdateAllowed) {
+      try {
+        final result = await InAppUpdate.startFlexibleUpdate();
+        if (result == AppUpdateResult.success) {
+          await InAppUpdate.completeFlexibleUpdate();
+          return;
+        }
       } catch (_) {}
     }
 
